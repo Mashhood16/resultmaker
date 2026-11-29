@@ -34,6 +34,8 @@ export async function uploadManualMarksAction(data: {
 
   try {
     const schoolId = session.user.role === 'school' ? session.user.id : session.user.schoolId
+    const accountId = session.user.id
+    const senderName = session.user.name || 'Muhammad Mashhood Tariq'
 
     // Upsert Subject
     const subjectRecord = await prisma.subject.upsert({
@@ -106,7 +108,7 @@ export async function uploadManualMarksAction(data: {
           }
         }
         
-        urduMessage += '\n\nMuhammad Mashhood Tariq';
+        urduMessage += `\n\n${senderName}`;
         
         const phoneNumbers = extractPhoneNumbers(student.fatherPhone);
         for (const phone of phoneNumbers) {
@@ -115,7 +117,8 @@ export async function uploadManualMarksAction(data: {
               studentId: student.id,
               phone,
               message: urduMessage,
-              status: 'PENDING'
+              status: 'PENDING',
+              accountId: accountId
             }
           });
         }

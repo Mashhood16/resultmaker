@@ -79,9 +79,13 @@ export async function uploadCopyCheckingAction(formData: FormData) {
   }
 
   let schoolId: string
+  let accountId: string | null = null
+  let senderName = 'Muhammad Mashhood Tariq'
   try {
     const authRes = await requireSchoolOrTeacherAccess(className, undefined, subjectName)
     schoolId = authRes.schoolId
+    accountId = authRes.session.user.id
+    if (authRes.session.user.name) senderName = authRes.session.user.name
   } catch (e: any) {
     return { success: false, error: e.message }
   }
@@ -207,7 +211,7 @@ export async function uploadCopyCheckingAction(formData: FormData) {
             urduMessage = `Assalam o Alaikum! Aap ka bacha ${student.name} (Class ${classRecord.name}) aaj ${subjectName} ki copy school nahi laya jis ki wajah se checking nahi ho saki. Barae meharbani koshish karein jab copies check ka kaha jaye bache ke paas mojood ho.\n\nالسلام علیکم! آپ کا بچہ ${studentUrduName} آج ${subjectUrduName} کی کاپی سکول نہیں لایا جس کی وجہ سے چیکنگ نہیں ہو سکی۔ براہ مہربانی کوشش کریں جب کاپیاں چیک کرنے کا کہا جائے بچے کے پاس موجود ہو۔`
           }
 
-          urduMessage += '\n\nMuhammad Mashhood Tariq'
+          urduMessage += `\n\n${senderName}`
 
           const phoneNumbers = extractPhoneNumbers(student.fatherPhone)
           for (const phone of phoneNumbers) {
@@ -216,7 +220,8 @@ export async function uploadCopyCheckingAction(formData: FormData) {
                 studentId: student.id,
                 phone,
                 message: urduMessage,
-                status: 'PENDING'
+                status: 'PENDING',
+                accountId: accountId
               }
             })
             messagesQueued++
@@ -416,6 +421,8 @@ export async function saveInteractiveCopyChecksAction(data: {
 
     const authRes = await requireSchoolOrTeacherAccess(classRecord.name, data.classId, data.subjectName)
     const schoolId = authRes.schoolId
+    const accountId = session.user.id
+    const senderName = session.user.name || 'Muhammad Mashhood Tariq'
 
     let messagesQueued = 0
 
@@ -493,7 +500,7 @@ export async function saveInteractiveCopyChecksAction(data: {
           } else if (check.status === 'N') {
              urduMessage = `Assalam o Alaikum! Aap ka bacha ${student.name} (Class ${classRecord.name}) aaj ${data.subjectName} ki copy school nahi laya jis ki wajah se checking nahi ho saki. Barae meharbani koshish karein jab copies check ka kaha jaye bache ke paas mojood ho.\n\nالسلام علیکم! آپ کا بچہ ${studentUrduName} آج ${subjectUrduName} کی کاپی سکول نہیں لایا جس کی وجہ سے چیکنگ نہیں ہو سکی۔ براہ مہربانی کوشش کریں جب کاپیاں چیک کرنے کا کہا جائے بچے کے پاس موجود ہو۔`
           }
-          urduMessage += '\n\nMuhammad Mashhood Tariq'
+          urduMessage += `\n\n${senderName}`
 
           const phoneNumbers = extractPhoneNumbers(student.fatherPhone)
           for (const phone of phoneNumbers) {
@@ -502,7 +509,8 @@ export async function saveInteractiveCopyChecksAction(data: {
                 studentId: student.id,
                 phone,
                 message: urduMessage,
-                status: 'PENDING'
+                status: 'PENDING',
+                accountId: accountId
               }
             })
             messagesQueued++

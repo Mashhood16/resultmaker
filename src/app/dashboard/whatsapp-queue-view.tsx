@@ -8,8 +8,22 @@ import { WhatsAppQueueClearButton } from './whatsapp-queue-clear-button'
 import { WhatsAppQueueEditButton } from './whatsapp-queue-edit-button'
 import { WhatsAppConnector } from './whatsapp-connector'
 
-export async function WhatsAppQueueView() {
+export async function WhatsAppQueueView({
+  accountId,
+  accountName,
+  isAdmin = false
+}: {
+  accountId?: string
+  accountName?: string
+  isAdmin?: boolean
+} = {}) {
   const queue = await prisma.whatsAppQueue.findMany({
+    where: (isAdmin || !accountId) ? undefined : {
+      OR: [
+        { accountId: accountId },
+        { accountId: null }
+      ]
+    },
     orderBy: { createdAt: 'desc' },
     take: 100, // Show latest 100
     include: { student: true }
@@ -17,7 +31,7 @@ export async function WhatsAppQueueView() {
 
   return (
     <div className="w-full animate-in fade-in slide-in-from-bottom-8 duration-700">
-      <WhatsAppConnector />
+      <WhatsAppConnector accountId={accountId} accountName={accountName} />
       <Card className="w-full bg-card border-border shadow-2xl backdrop-blur-2xl overflow-hidden rounded-3xl relative">
         <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-green-500 via-emerald-400 to-teal-400" />
         
@@ -30,7 +44,9 @@ export async function WhatsAppQueueView() {
               WhatsApp Message Queue
             </CardTitle>
             <CardDescription className="text-muted-foreground text-sm mt-2">
-              View the status of the last 100 messages sent to the local WhatsApp dispatcher.
+              {isAdmin 
+                ? 'Viewing all queued WhatsApp messages across the school.' 
+                : `Viewing WhatsApp messages queued for your account (${accountName || 'Current Session'}).`}
             </CardDescription>
           </div>
           <div>

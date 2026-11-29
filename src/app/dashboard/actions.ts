@@ -27,9 +27,13 @@ export async function uploadMarksAction(formData: FormData) {
   const subjectName = formData.get('subjectName') as string | null
   
   let schoolId: string
+  let accountId: string | null = null
+  let senderName = 'Muhammad Mashhood Tariq'
   try {
     const authRes = await requireSchoolOrTeacherAccess(className || undefined, undefined, subjectName || undefined)
     schoolId = authRes.schoolId
+    accountId = authRes.session.user.id
+    if (authRes.session.user.name) senderName = authRes.session.user.name
   } catch (e: any) {
     return { success: false, error: e.message }
   }
@@ -235,7 +239,7 @@ export async function uploadMarksAction(formData: FormData) {
             }
           }
           
-          urduMessage += '\n\nMuhammad Mashhood Tariq';
+          urduMessage += `\n\n${senderName}`;
           
           const phoneNumbers = extractPhoneNumbers(student.fatherPhone);
           for (const phone of phoneNumbers) {
@@ -244,7 +248,8 @@ export async function uploadMarksAction(formData: FormData) {
                 studentId: student.id,
                 phone,
                 message: urduMessage,
-                status: 'PENDING'
+                status: 'PENDING',
+                accountId: accountId
               }
             });
           }
@@ -289,7 +294,7 @@ export async function uploadMarksAction(formData: FormData) {
           if (rosterStudent.fatherPhone) {
             const formattedDate = new Date(testDate).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' });
             let urduMessage = `Assalam o Alaikum. Aap ka bacha ${rosterStudent.name} (Class ${classRecord.name}) ${formattedDate} ko hone wale ${subjectRecord.name} ke test mein ghair hazir (absent) tha. Barae meharbani is baat ka khayal rakhein ke bacha regular test de.\n\nالسلام علیکم! آپ کا بچہ مذکورہ امتحان میں غیر حاضر تھا۔ براہ مہربانی اس بات کا خیال رکھیں کہ بچہ باقاعدگی سے امتحان دے۔`;
-            urduMessage += '\n\nMuhammad Mashhood Tariq';
+            urduMessage += `\n\n${senderName}`;
             
             const phoneNumbers = extractPhoneNumbers(rosterStudent.fatherPhone);
             for (const phone of phoneNumbers) {
@@ -298,7 +303,8 @@ export async function uploadMarksAction(formData: FormData) {
                   studentId: rosterStudent.id,
                   phone,
                   message: urduMessage,
-                  status: 'PENDING'
+                  status: 'PENDING',
+                  accountId: accountId
                 }
               });
             }

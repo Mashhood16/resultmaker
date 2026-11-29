@@ -133,7 +133,11 @@ export default async function UploadsPage() {
           </TabsContent>
           
           <TabsContent value="queue" className="mt-0 focus-visible:ring-0 w-full flex justify-center">
-            <WhatsAppQueueView />
+            <WhatsAppQueueView 
+              accountId={session.user.id} 
+              accountName={session.user.name || (role === 'school' ? 'School Admin' : 'Teacher')} 
+              isAdmin={role === 'school' || role === 'admin'} 
+            />
           </TabsContent>
           
           <TabsContent value="manage" className="mt-0 focus-visible:ring-0 w-full flex justify-center">
