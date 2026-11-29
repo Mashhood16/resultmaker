@@ -7,6 +7,7 @@ import { auth } from '@/auth'
 import { revalidatePath } from 'next/cache'
 import { requireSchoolOrTeacherAccess } from './auth-utils'
 import { extractPhoneNumbers, formatPhoneList, mergePhoneInputs } from '@/lib/phone-utils'
+import { compareRollNumbers } from '@/lib/sort-utils'
 
 function findKey(row: Record<string, any>, possibleKeys: string[]) {
   const keys = Object.keys(row)
@@ -271,7 +272,14 @@ export async function getStudentsBySchool(schoolId: string) {
     }
   }
 
-  return Array.from(map.values())
+  const result = Array.from(map.values())
+  result.sort((a, b) => {
+    const classComp = a.class.name.localeCompare(b.class.name, undefined, { numeric: true })
+    if (classComp !== 0) return classComp
+    return compareRollNumbers(a.rollNumber, b.rollNumber, a.name, b.name)
+  })
+
+  return result
 }
 
 export async function editStudentAction(studentId: string, data: {

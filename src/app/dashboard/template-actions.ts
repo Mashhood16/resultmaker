@@ -2,6 +2,7 @@
 
 import prisma from '@/lib/prisma'
 import { requireSchoolOrTeacherAccess } from './auth-utils'
+import { compareRollNumbers } from '@/lib/sort-utils'
 
 export interface TemplateClassOption {
   id: string
@@ -101,13 +102,7 @@ export async function getStudentsForClassTemplateAction(
       students.sort((a, b) => {
         const classComp = a.class.name.localeCompare(b.class.name, undefined, { numeric: true })
         if (classComp !== 0) return classComp
-
-        const rollA = parseInt(a.rollNumber || '0', 10)
-        const rollB = parseInt(b.rollNumber || '0', 10)
-        if (!isNaN(rollA) && !isNaN(rollB) && rollA !== 0 && rollB !== 0) {
-          return rollA - rollB
-        }
-        return (a.rollNumber || '').localeCompare(b.rollNumber || '', undefined, { numeric: true })
+        return compareRollNumbers(a.rollNumber, b.rollNumber, a.name, b.name)
       })
 
       return {
@@ -174,15 +169,8 @@ export async function getStudentsForClassTemplateAction(
       }
     })
 
-    // Sort naturally: 1, 2, 3... 10...
-    students.sort((a, b) => {
-      const rollA = parseInt(a.rollNumber || '0', 10)
-      const rollB = parseInt(b.rollNumber || '0', 10)
-      if (!isNaN(rollA) && !isNaN(rollB) && rollA !== 0 && rollB !== 0) {
-        return rollA - rollB
-      }
-      return (a.rollNumber || '').localeCompare(b.rollNumber || '', undefined, { numeric: true })
-    })
+    // Sort naturally by roll number: 1, 2, 3... 10...
+    students.sort((a, b) => compareRollNumbers(a.rollNumber, b.rollNumber, a.name, b.name))
 
     return {
       success: true,

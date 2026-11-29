@@ -13,6 +13,7 @@ import { toast } from 'sonner'
 import { Student, Class } from '@prisma/client'
 import * as xlsx from 'xlsx'
 import { DownloadTemplateModal } from '@/components/download-template-modal'
+import { compareRollNumbers } from '@/lib/sort-utils'
 
 type StudentWithClass = Student & { class: Class }
 
@@ -44,12 +45,16 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
   
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const filteredStudents = students.filter(s => {
+  const filteredStudents = [...students].filter(s => {
     const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                           (s.rollNumber || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                           (s.registrationNumber || '').toLowerCase().includes(searchQuery.toLowerCase())
     const matchesClass = filterClass === 'all' || s.class.name === filterClass
     return matchesSearch && matchesClass
+  }).sort((a, b) => {
+    const classComp = a.class.name.localeCompare(b.class.name, undefined, { numeric: true })
+    if (classComp !== 0) return classComp
+    return compareRollNumbers(a.rollNumber, b.rollNumber, a.name, b.name)
   })
 
   const toggleSelectAll = () => {

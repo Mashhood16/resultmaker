@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { compareRollNumbers } from '@/lib/sort-utils'
 import { Label } from '@/components/ui/label'
 import {
   Download,
@@ -211,7 +212,8 @@ export function DownloadTemplateModal({
       const cleanClassName = resolvedClassName.replace(/[^\w\d-_]/g, '_')
       const wb = xlsx.utils.book_new()
 
-      // Build data array according to actionType
+      // Build data array according to actionType (sorted naturally by roll number)
+      students.sort((a, b) => compareRollNumbers(a.rollNumber, b.rollNumber, a.name, b.name))
       let sheetData: Record<string, any>[] = []
       let colWidths: { wch: number }[] = []
 

@@ -8,6 +8,7 @@ import { auth } from '@/auth'
 import { revalidatePath } from 'next/cache'
 import { requireSchoolOrTeacherAccess } from './auth-utils'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
+import { compareRollNumbers } from '@/lib/sort-utils'
 
 function findKey(row: Record<string, any>, possibleKeys: string[]) {
   const keys = Object.keys(row)
@@ -287,6 +288,7 @@ export async function getStudentsByClass(classId: string) {
     where: { classId },
     orderBy: { rollNumber: 'asc' }
   })
+  students.sort((a, b) => compareRollNumbers(a.rollNumber, b.rollNumber, a.name, b.name))
   return students
 }
 
@@ -309,6 +311,7 @@ export async function getStudentsForCopyCheckAction(
       where: { classId },
       orderBy: { rollNumber: 'asc' }
     })
+    students.sort((a, b) => compareRollNumbers(a.rollNumber, b.rollNumber, a.name, b.name))
 
     if (!subjectName || !checkDate) {
       return {

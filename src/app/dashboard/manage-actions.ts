@@ -3,6 +3,7 @@
 import prisma from '@/lib/prisma'
 import { auth } from '@/auth'
 import { revalidatePath } from 'next/cache'
+import { compareRollNumbers } from '@/lib/sort-utils'
 
 export async function fetchFilterOptions() {
   const session = await auth()
@@ -74,6 +75,8 @@ export async function fetchScores(classId: string, subjectId: string, testName: 
       student: { name: 'asc' }
     }
   })
+
+  scores.sort((a, b) => compareRollNumbers(a.student.rollNumber, b.student.rollNumber, a.student.name, b.student.name))
 
   return scores.map(s => ({
     id: s.id,

@@ -3,6 +3,7 @@ import { getStudentsBySchool } from '../student-actions'
 import { auth } from '@/auth'
 import { redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
+import { compareRollNumbers } from '@/lib/sort-utils'
 
 export default async function RosterPage() {
   const session = await auth()
@@ -22,6 +23,11 @@ export default async function RosterPage() {
       where: { class: { schoolId, id: { in: session.user.classIds || [] } } },
       include: { class: true },
       orderBy: [{ classId: 'asc' }, { name: 'asc' }]
+    })
+    rawStudents.sort((a, b) => {
+      const classComp = a.class.name.localeCompare(b.class.name, undefined, { numeric: true })
+      if (classComp !== 0) return classComp
+      return compareRollNumbers(a.rollNumber, b.rollNumber, a.name, b.name)
     })
   } else {
     rawStudents = await getStudentsBySchool(schoolId)

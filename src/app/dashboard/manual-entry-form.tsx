@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { getStudentsByClassId, uploadManualMarksAction } from './manual-entry-actions'
+import { compareRollNumbers } from '@/lib/sort-utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -36,9 +37,10 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
       setIsLoadingStudents(true)
       const res = await getStudentsByClassId(selectedClassId)
       if (res.success && res.students) {
-        setStudents(res.students)
+        const sorted = [...res.students].sort((a, b) => compareRollNumbers(a.rollNumber, b.rollNumber, a.name, b.name))
+        setStudents(sorted)
         const initialData: Record<string, { marksObtained: number | '', isAbsent: boolean }> = {}
-        res.students.forEach(s => {
+        sorted.forEach(s => {
           initialData[s.id] = { marksObtained: '', isAbsent: false }
         })
         setMarksData(initialData)

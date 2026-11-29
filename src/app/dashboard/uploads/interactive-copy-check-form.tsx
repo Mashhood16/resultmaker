@@ -8,6 +8,7 @@ import { Loader2, Save, Search, Check, X, UserMinus, BookX, BookOpen, CheckCheck
 import { toast } from 'sonner'
 import { Class, Subject } from '@prisma/client'
 import { getStudentsForCopyCheckAction, saveInteractiveCopyChecksAction } from '../copy-actions'
+import { compareRollNumbers } from '@/lib/sort-utils'
 
 type StudentCheck = {
   id: string
@@ -147,10 +148,10 @@ export function InteractiveCopyCheckForm({
     setIsSaving(false)
   }
 
-  const filteredStudents = students.filter(s => 
+  const filteredStudents = [...students].filter(s => 
     s.name.toLowerCase().includes(search.toLowerCase()) || 
     (s.rollNumber && s.rollNumber.toLowerCase().includes(search.toLowerCase()))
-  )
+  ).sort((a, b) => compareRollNumbers(a.rollNumber, b.rollNumber, a.name, b.name))
 
   const stats = {
     total: students.length,

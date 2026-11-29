@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Class, Subject, NotebookCheck, Student } from '@prisma/client'
 import { deleteNotebookLogsAction } from './copy-actions'
 import { toast } from 'sonner'
+import { compareRollNumbers } from '@/lib/sort-utils'
 
 type EnrichedCheck = NotebookCheck & {
   student: Student & { class: Class }
@@ -26,7 +27,7 @@ export function NotebookLogView({ checks, classes, subjects }: { checks: Enriche
   const [delDate, setDelDate] = useState('')
   const [isDeleting, setIsDeleting] = useState(false)
 
-  const filteredChecks = checks.filter(c => {
+  const filteredChecks = [...checks].filter(c => {
     if (selectedClass !== 'all' && c.student.classId !== selectedClass) return false
     if (search) {
       const q = search.toLowerCase()
@@ -35,6 +36,12 @@ export function NotebookLogView({ checks, classes, subjects }: { checks: Enriche
              c.subject.name.toLowerCase().includes(q)
     }
     return true
+  }).sort((a, b) => {
+    const dateComp = new Date(b.checkDate).getTime() - new Date(a.checkDate).getTime()
+    if (dateComp !== 0) return dateComp
+    const classComp = a.student.class.name.localeCompare(b.student.class.name, undefined, { numeric: true })
+    if (classComp !== 0) return classComp
+    return compareRollNumbers(a.student.rollNumber, b.student.rollNumber, a.student.name, b.student.name)
   })
 
   async function handleDelete(e: React.FormEvent) {

@@ -5,6 +5,7 @@ import { translateToUrdu } from '@/lib/translate'
 import { auth } from '@/auth'
 import { revalidatePath } from 'next/cache'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
+import { compareRollNumbers } from '@/lib/sort-utils'
 
 export async function getStudentsByClassId(classId: string) {
   const session = await auth()
@@ -15,6 +16,7 @@ export async function getStudentsByClassId(classId: string) {
       where: { classId },
       orderBy: { rollNumber: 'asc' }
     })
+    students.sort((a, b) => compareRollNumbers(a.rollNumber, b.rollNumber, a.name, b.name))
     return { success: true, students }
   } catch (error: any) {
     return { success: false, error: error.message }
