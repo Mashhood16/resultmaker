@@ -151,16 +151,44 @@ export async function uploadStudentRosterAction(formData: FormData) {
         }
 
         let existingStudent = null
-        if (data.rollNumber) {
+        if (data.registrationNumber) {
+          existingStudent = await tx.student.findFirst({
+            where: { classId: classRecord.id, registrationNumber: data.registrationNumber }
+          })
+        }
+
+        if (!existingStudent) {
+          existingStudent = await tx.student.findFirst({
+            where: {
+              classId: classRecord.id,
+              name: { equals: data.name, mode: 'insensitive' },
+              ...(data.section ? { section: data.section } : {})
+            }
+          })
+        }
+
+        if (!existingStudent && data.rollNumber) {
           existingStudent = await tx.student.findFirst({
             where: { classId: classRecord.id, rollNumber: data.rollNumber }
           })
         }
-        
-        if (!existingStudent) {
-          existingStudent = await tx.student.findFirst({
-            where: { classId: classRecord.id, name: data.name, section: data.section || '' }
+
+        // Before updating or creating, check if data.rollNumber conflicts with ANOTHER student in this class
+        if (data.rollNumber) {
+          const conflictStudent = await tx.student.findFirst({
+            where: {
+              classId: classRecord.id,
+              rollNumber: data.rollNumber,
+              ...(existingStudent ? { id: { not: existingStudent.id } } : {})
+            }
           })
+          if (conflictStudent) {
+            // Temporarily displace conflict's roll number so uniqueness check doesn't crash
+            await tx.student.update({
+              where: { id: conflictStudent.id },
+              data: { rollNumber: `__TMP_UPLOAD_${Date.now()}_${conflictStudent.id}` }
+            })
+          }
         }
 
         if (existingStudent) {
@@ -284,6 +312,7 @@ export async function getStudentsBySchool(schoolId: string) {
 
 export async function editStudentAction(studentId: string, data: {
   name: string
+  urduName?: string
   registrationNumber: string
   rollNumber: string
   section: string
@@ -297,6 +326,7 @@ export async function editStudentAction(studentId: string, data: {
     }
 
     const name = typeof data.name === 'string' ? data.name.trim() : ''
+    const urduName = typeof data.urduName === 'string' ? data.urduName.trim() : ''
     const registrationNumber = typeof data.registrationNumber === 'string' ? data.registrationNumber.trim() : ''
     const rollNumber = typeof data.rollNumber === 'string' ? data.rollNumber.trim() : ''
     const section = typeof data.section === 'string' ? data.section.trim() : ''
@@ -307,6 +337,7 @@ export async function editStudentAction(studentId: string, data: {
     if (!name || name.length > 100) {
       return { success: false, error: 'Student name is required and must not exceed 100 characters.' }
     }
+    if (urduName.length > 100) return { success: false, error: 'Urdu name must not exceed 100 characters.' }
     if (registrationNumber.length > 50) return { success: false, error: 'Registration number must not exceed 50 characters.' }
     if (rollNumber.length > 50) return { success: false, error: 'Roll number must not exceed 50 characters.' }
     if (section.length > 20) return { success: false, error: 'Section must not exceed 20 characters.' }
@@ -325,22 +356,146 @@ export async function editStudentAction(studentId: string, data: {
     if (!student) return { success: false, error: 'Student not found' }
     
     await requireSchoolOrTeacherAccess(student.class.name, student.classId)
-    await prisma.student.update({
-      where: { id: studentId },
-      data: {
-        name,
-        registrationNumber: registrationNumber || null,
-        rollNumber: rollNumber || null,
-        section: section || null,
-        fatherName: fatherName || null,
-        fatherPhone: fatherPhone || null,
-        fatherCnic: fatherCnic || null,
+
+    let swapMessage: string | null = null
+
+    await prisma.$transaction(async (tx) => {
+      // Check for roll number collision in the same class
+      if (rollNumber && rollNumber !== student.rollNumber) {
+        const conflict = await tx.student.findFirst({
+          where: {
+            classId: student.classId,
+            rollNumber: rollNumber,
+            id: { not: studentId }
+          }
+        })
+
+        if (conflict) {
+          // Displace conflicting student with temporary placeholder first
+          const tempRoll = `__TMP_SWAP_${Date.now()}_${conflict.id}`
+          await tx.student.update({
+            where: { id: conflict.id },
+            data: { rollNumber: tempRoll }
+          })
+
+          // Update current student to the desired rollNumber
+          await tx.student.update({
+            where: { id: studentId },
+            data: {
+              name,
+              urduName: urduName || null,
+              registrationNumber: registrationNumber || null,
+              rollNumber: rollNumber || null,
+              section: section || null,
+              fatherName: fatherName || null,
+              fatherPhone: fatherPhone || null,
+              fatherCnic: fatherCnic || null,
+            }
+          })
+
+          // Swap conflicting student to current student's previous roll number (or null)
+          await tx.student.update({
+            where: { id: conflict.id },
+            data: { rollNumber: student.rollNumber || null }
+          })
+
+          swapMessage = `Roll number ${rollNumber} was swapped with student ${conflict.name}.`
+          return
+        }
       }
+
+      // No conflict or rollNumber not changed
+      await tx.student.update({
+        where: { id: studentId },
+        data: {
+          name,
+          urduName: urduName || null,
+          registrationNumber: registrationNumber || null,
+          rollNumber: rollNumber || null,
+          section: section || null,
+          fatherName: fatherName || null,
+          fatherPhone: fatherPhone || null,
+          fatherCnic: fatherCnic || null,
+        }
+      })
     })
+
     revalidatePath('/dashboard')
-    return { success: true }
+    return { 
+      success: true, 
+      message: swapMessage ? `Student updated. ${swapMessage}` : 'Student updated successfully.' 
+    }
   } catch (e: any) {
-    return { success: false, error: e.message }
+    console.error('Edit student error:', e)
+    return { success: false, error: e.message || 'Failed to update student.' }
+  }
+}
+
+export async function renumberClassAction(className: string) {
+  try {
+    if (!className || typeof className !== 'string' || className.trim().length === 0 || className.length > 100) {
+      return { success: false, error: 'Invalid class name.' }
+    }
+
+    const authRes = await requireSchoolOrTeacherAccess(className.trim())
+    const schoolId = authRes.schoolId
+
+    const targetClass = await prisma.class.findUnique({
+      where: { name_schoolId: { name: className.trim(), schoolId } }
+    })
+
+    if (!targetClass) {
+      return { success: false, error: 'Class not found.' }
+    }
+
+    if (authRes.isTeacher) {
+      if (!authRes.classIds.includes(targetClass.id)) {
+        return { success: false, error: 'Forbidden: You cannot renumber students from a class you are not assigned to.' }
+      }
+    }
+
+    const students = await prisma.student.findMany({
+      where: { classId: targetClass.id }
+    })
+
+    if (students.length === 0) {
+      return { success: false, error: 'No students found in this class to renumber.' }
+    }
+
+    // Sort students using natural numeric roll ordering (1, 2, 3...)
+    students.sort((a, b) => compareRollNumbers(a.rollNumber, b.rollNumber, a.name, b.name))
+
+    await prisma.$transaction(async (tx) => {
+      const now = Date.now()
+      // Phase 1: Set temporary placeholders to avoid unique constraint violations
+      for (let i = 0; i < students.length; i++) {
+        await tx.student.update({
+          where: { id: students[i].id },
+          data: { rollNumber: `__TMP_RENUM_${now}_${i}` }
+        })
+      }
+
+      // Phase 2: Assign sequential roll numbers: 1, 2, 3, ... N
+      for (let i = 0; i < students.length; i++) {
+        await tx.student.update({
+          where: { id: students[i].id },
+          data: { rollNumber: String(i + 1) }
+        })
+      }
+    }, {
+      maxWait: 10000,
+      timeout: 60000 // 60 seconds
+    })
+
+    revalidatePath('/dashboard')
+    return { 
+      success: true, 
+      count: students.length,
+      message: `Successfully renumbered ${students.length} students in ${className.trim()} sequentially (1 to ${students.length}).` 
+    }
+  } catch (e: any) {
+    console.error('Renumber class error:', e)
+    return { success: false, error: e.message || 'Failed to renumber class.' }
   }
 }
 

@@ -7,8 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
-import { UploadCloud, Trash2, Search, Loader2, Users, Pencil, Layers, X, Eye, EyeOff, Download } from 'lucide-react'
-import { uploadStudentRosterAction, deleteStudentAction, editStudentAction, bulkMoveStudentsAction, toggleStudentVisibilityAction, bulkToggleVisibilityAction, deleteAllStudentsInClassAction, uploadSpecificClassRosterAction } from './student-actions'
+import { UploadCloud, Trash2, Search, Loader2, Users, Pencil, Layers, X, Eye, EyeOff, Download, ListOrdered } from 'lucide-react'
+import { uploadStudentRosterAction, deleteStudentAction, editStudentAction, bulkMoveStudentsAction, toggleStudentVisibilityAction, bulkToggleVisibilityAction, deleteAllStudentsInClassAction, uploadSpecificClassRosterAction, renumberClassAction } from './student-actions'
 import { toast } from 'sonner'
 import { Student, Class } from '@prisma/client'
 import * as xlsx from 'xlsx'
@@ -42,6 +42,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
   })
   const [isSavingEdit, setIsSavingEdit] = useState(false)
   const [isDeletingAll, setIsDeletingAll] = useState(false)
+  const [isRenumbering, setIsRenumbering] = useState(false)
   
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -216,6 +217,29 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
     }
   }
 
+  async function handleRenumberClass() {
+    if (filterClass === 'all') return
+    const confirmed = confirm(
+      `Are you sure you want to renumber all students in "${filterClass}" sequentially from 1 to ${filteredStudents.length}?\n\nThis will keep their natural order and close any gaps left by students who left the class.`
+    )
+    if (!confirmed) return
+
+    setIsRenumbering(true)
+    try {
+      const result = await renumberClassAction(filterClass)
+      if (result.success) {
+        toast.success(result.message)
+        window.location.reload()
+      } else {
+        toast.error(result.error)
+      }
+    } catch (e: any) {
+      toast.error(e?.message || 'Failed to renumber class')
+    } finally {
+      setIsRenumbering(false)
+    }
+  }
+
   async function handleToggleVisibility(studentId: string, currentVis: boolean) {
     try {
       // Optimistic UI update
@@ -274,14 +298,9 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
     try {
       const res = await editStudentAction(editingStudent.id, editForm)
       if (res.success) {
-        toast.success('Student updated successfully')
-        setStudents(prev => prev.map(s => {
-          if (s.id === editingStudent.id) {
-            return { ...s, ...editForm }
-          }
-          return s
-        }))
+        toast.success(res.message || 'Student updated successfully')
         setEditingStudent(null)
+        window.location.reload()
       } else {
         toast.error(res.error)
       }
@@ -344,15 +363,27 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             </Select>
           </div>
           {filterClass !== 'all' && (
-            <Button 
-              variant="destructive"
-              onClick={handleDeleteAllInClass}
-              disabled={isDeletingAll}
-              className="h-10"
-            >
-              {isDeletingAll ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Trash2 className="w-4 h-4 mr-2" />}
-              Delete All
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="outline"
+                onClick={handleRenumberClass}
+                disabled={isRenumbering || isDeletingAll}
+                className="h-10 border-primary/40 text-primary hover:bg-primary/10 font-medium"
+                title="Renumber all students in this class sequentially (1, 2, 3...) closing any gaps from departed students"
+              >
+                {isRenumbering ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ListOrdered className="w-4 h-4 mr-2" />}
+                Renumber (1, 2, 3...)
+              </Button>
+              <Button 
+                variant="destructive"
+                onClick={handleDeleteAllInClass}
+                disabled={isDeletingAll || isRenumbering}
+                className="h-10"
+              >
+                {isDeletingAll ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Trash2 className="w-4 h-4 mr-2" />}
+                Delete All
+              </Button>
+            </div>
           )}
         </div>
 
