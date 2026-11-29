@@ -9,6 +9,7 @@ import { revalidatePath } from 'next/cache'
 import { requireSchoolOrTeacherAccess } from './auth-utils'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
 import { compareRollNumbers } from '@/lib/sort-utils'
+import { getSchoolMessageTemplates, formatMessageTemplate } from '@/lib/message-templates'
 
 function findKey(row: Record<string, any>, possibleKeys: string[]) {
   const keys = Object.keys(row)
@@ -45,24 +46,49 @@ function parseMissingChapters(raw: string | null | undefined): { count: number, 
 }
 
 function buildIncompleteMessage({
+  template,
   studentName,
   className,
   subjectName,
   studentUrduName,
   subjectUrduName,
-  missingChapters
+  missingChapters,
+  schoolName,
+  checkDate
 }: {
+  template?: string
   studentName: string
   className: string
   subjectName: string
   studentUrduName: string
   subjectUrduName: string
   missingChapters?: string | null
+  schoolName?: string
+  checkDate?: string
 }): string {
   const missingInfo = parseMissingChapters(missingChapters)
+  const missingCount = missingInfo ? String(missingInfo.count) : '1'
+  const chapterWordRoman = missingInfo && missingInfo.count === 1 ? 'chapter' : 'chapters'
+  const chapterWordUrdu = missingInfo && missingInfo.count === 1 ? 'سبق' : 'اسباق'
+  const missingText = missingInfo ? missingInfo.text : ''
+
+  if (template) {
+    return formatMessageTemplate(template, {
+      studentName,
+      studentUrduName,
+      className,
+      subjectName,
+      subjectUrduName,
+      missingChapters: missingText,
+      missingCount,
+      chapterWord: chapterWordRoman,
+      chapterWordUrdu: chapterWordUrdu,
+      schoolName: schoolName || '',
+      checkDate: checkDate || ''
+    })
+  }
+
   if (missingInfo) {
-    const chapterWordRoman = missingInfo.count === 1 ? 'chapter' : 'chapters'
-    const chapterWordUrdu = missingInfo.count === 1 ? 'سبق' : 'اسباق'
     return `Assalam o Alaikum! Aap ke bache ${studentName} (Class ${className}) ki ${subjectName} ki copy namukammal (incomplete) hai. Is mein ${missingInfo.count} ${chapterWordRoman} (${missingInfo.text}) ka kaam baqi hai. Barae meharbani is par tawajah dein aur bache ka kaam mukammal karwayen.\n\nالسلام علیکم! آپ کے بچے ${studentUrduName} کی ${subjectUrduName} کی کاپی نامکمل ہے۔ اس میں ${missingInfo.count} ${chapterWordUrdu} (${missingInfo.text}) کا کام باقی ہے۔ براہ مہربانی اس پر توجہ دیں اور بچے کا کام مکمل کروائیں۔`
   }
 
@@ -90,6 +116,8 @@ export async function uploadCopyCheckingAction(formData: FormData) {
   } catch (e: any) {
     return { success: false, error: e.message }
   }
+
+  const messageTemplates = await getSchoolMessageTemplates(schoolId)
 
   if (file.size > 10 * 1024 * 1024) {
     return { success: false, error: 'File size exceeds 10MB limit' }
@@ -190,29 +218,40 @@ export async function uploadCopyCheckingAction(formData: FormData) {
              await tx.subject.update({ where: { id: subjectRecord.id }, data: { urduName: subjectUrduName } })
           }
 
+          const formattedCheckDate = new Date(checkDate).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })
+          const copyVars = {
+            studentName: student.name,
+            studentUrduName: studentUrduName,
+            className: classRecord.name,
+            subjectName,
+            subjectUrduName,
+            checkDate: formattedCheckDate,
+            schoolName: senderName
+          }
+
           let urduMessage = ''
           
           if (data.status === 'C') {
-            urduMessage = `Assalam o Alaikum! Aap ke bache ${student.name} (Class ${classRecord.name}) ki ${subjectName} ki copy mukammal (complete) hai aur check kar li gayi hai. Shabash!\n\nالسلام علیکم! آپ کے بچے ${studentUrduName} کی ${subjectUrduName} کی کاپی مکمل ہے اور چیک کر لی گئی ہے۔ شاباش!`
+            urduMessage = formatMessageTemplate(messageTemplates.COPY_COMPLETE, copyVars)
           } else if (data.status.startsWith('I')) {
             const missingChapters = data.status.includes(':') 
               ? data.status.split(':')[1]?.trim() 
               : (data.missingChapters || '')
             urduMessage = buildIncompleteMessage({
-              studentName: student.name,
-              className: classRecord.name,
-              subjectName,
-              studentUrduName,
-              subjectUrduName,
+              template: messageTemplates.COPY_INCOMPLETE,
+              ...copyVars,
               missingChapters
             })
           } else if (data.status === 'A') {
-            urduMessage = `Assalam o Alaikum! Aap ka bacha ${student.name} (Class ${classRecord.name}) aaj gair hazir (absent) tha jis ki wajah se ${subjectName} ki copy check nahi ho saki.\n\nالسلام علیکم! آپ کا بچہ ${studentUrduName} آج غیر حاضر تھا جس کی وجہ سے ${subjectUrduName} کی کاپی چیک نہیں ہو سکی۔`
+            urduMessage = formatMessageTemplate(messageTemplates.COPY_ABSENT, copyVars)
           } else if (data.status === 'N') {
-            urduMessage = `Assalam o Alaikum! Aap ka bacha ${student.name} (Class ${classRecord.name}) aaj ${subjectName} ki copy school nahi laya jis ki wajah se checking nahi ho saki. Barae meharbani koshish karein jab copies check ka kaha jaye bache ke paas mojood ho.\n\nالسلام علیکم! آپ کا بچہ ${studentUrduName} آج ${subjectUrduName} کی کاپی سکول نہیں لایا جس کی وجہ سے چیکنگ نہیں ہو سکی۔ براہ مہربانی کوشش کریں جب کاپیاں چیک کرنے کا کہا جائے بچے کے پاس موجود ہو۔`
+            urduMessage = formatMessageTemplate(messageTemplates.COPY_NOT_BROUGHT, copyVars)
           }
 
-          urduMessage += `\n\n${senderName}`
+          const footerText = formatMessageTemplate(messageTemplates.MESSAGE_FOOTER, { schoolName: senderName })
+          if (footerText && footerText.trim()) {
+            urduMessage += `\n\n${footerText.trim()}`
+          }
 
           const phoneNumbers = extractPhoneNumbers(student.fatherPhone)
           for (const phone of phoneNumbers) {
@@ -426,6 +465,7 @@ export async function saveInteractiveCopyChecksAction(data: {
     const schoolId = authRes.schoolId
     const accountId = session.user.id
     const senderName = session.user.name || 'Muhammad Mashhood Tariq'
+    const messageTemplates = await getSchoolMessageTemplates(schoolId)
 
     let messagesQueued = 0
 
@@ -486,24 +526,36 @@ export async function saveInteractiveCopyChecksAction(data: {
              await tx.subject.update({ where: { id: subject.id }, data: { urduName: subjectUrduName } })
           }
 
+          const formattedCheckDate = new Date(data.checkDate).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })
+          const copyVars = {
+            studentName: student.name,
+            studentUrduName: studentUrduName,
+            className: classRecord.name,
+            subjectName: data.subjectName,
+            subjectUrduName: subjectUrduName,
+            checkDate: formattedCheckDate,
+            schoolName: senderName
+          }
+
           let urduMessage = ''
           if (check.status === 'C') {
-            urduMessage = `Assalam o Alaikum! Aap ke bache ${student.name} (Class ${classRecord.name}) ki ${data.subjectName} ki copy mukammal (complete) hai aur check kar li gayi hai. Shabash!\n\nالسلام علیکم! آپ کے بچے ${studentUrduName} کی ${subjectUrduName} کی کاپی مکمل ہے اور چیک کر لی گئی ہے۔ شاباش!`
+            urduMessage = formatMessageTemplate(messageTemplates.COPY_COMPLETE, copyVars)
           } else if (check.status === 'I') {
             urduMessage = buildIncompleteMessage({
-              studentName: student.name,
-              className: classRecord.name,
-              subjectName: data.subjectName,
-              studentUrduName,
-              subjectUrduName,
+              template: messageTemplates.COPY_INCOMPLETE,
+              ...copyVars,
               missingChapters: check.missingChapters
             })
           } else if (check.status === 'A') {
-             urduMessage = `Assalam o Alaikum! Aap ka bacha ${student.name} (Class ${classRecord.name}) aaj gair hazir (absent) tha jis ki wajah se ${data.subjectName} ki copy check nahi ho saki.\n\nالسلام علیکم! آپ کا بچہ ${studentUrduName} آج غیر حاضر تھا جس کی وجہ سے ${subjectUrduName} کی کاپی چیک نہیں ہو سکی۔`
+             urduMessage = formatMessageTemplate(messageTemplates.COPY_ABSENT, copyVars)
           } else if (check.status === 'N') {
-             urduMessage = `Assalam o Alaikum! Aap ka bacha ${student.name} (Class ${classRecord.name}) aaj ${data.subjectName} ki copy school nahi laya jis ki wajah se checking nahi ho saki. Barae meharbani koshish karein jab copies check ka kaha jaye bache ke paas mojood ho.\n\nالسلام علیکم! آپ کا بچہ ${studentUrduName} آج ${subjectUrduName} کی کاپی سکول نہیں لایا جس کی وجہ سے چیکنگ نہیں ہو سکی۔ براہ مہربانی کوشش کریں جب کاپیاں چیک کرنے کا کہا جائے بچے کے پاس موجود ہو۔`
+             urduMessage = formatMessageTemplate(messageTemplates.COPY_NOT_BROUGHT, copyVars)
           }
-          urduMessage += `\n\n${senderName}`
+          
+          const footerText = formatMessageTemplate(messageTemplates.MESSAGE_FOOTER, { schoolName: senderName })
+          if (footerText && footerText.trim()) {
+            urduMessage += `\n\n${footerText.trim()}`
+          }
 
           const phoneNumbers = extractPhoneNumbers(student.fatherPhone)
           for (const phone of phoneNumbers) {

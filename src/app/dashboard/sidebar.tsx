@@ -10,7 +10,8 @@ import {
   LogOut,
   Settings,
   MonitorPlay,
-  BookOpen
+  BookOpen,
+  MessageSquareCode
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 
@@ -21,6 +22,7 @@ const navItems = [
   { name: "Online Tests", href: "/dashboard/online-tests", icon: MonitorPlay, roles: ["admin", "school", "teacher"] },
   { name: "Study Materials", href: "/dashboard/materials", icon: BookOpen, roles: ["admin", "school", "teacher"] },
   { name: "Manage Data", href: "/dashboard/uploads", icon: UploadCloud, roles: ["admin", "school", "teacher"] },
+  { name: "Message Templates", href: "/dashboard/templates", icon: MessageSquareCode, roles: ["admin", "school", "teacher"] },
   { name: "Manage Users", href: "/dashboard/users", icon: Settings, roles: ["admin", "school", "teacher"] },
 ];
 

@@ -8,6 +8,7 @@ import { auth } from '@/auth'
 import { revalidatePath } from 'next/cache'
 import { requireSchoolOrTeacherAccess } from './auth-utils'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
+import { getSchoolMessageTemplates, formatMessageTemplate } from '@/lib/message-templates'
 
 function findKey(row: Record<string, any>, possibleKeys: string[]) {
   const keys = Object.keys(row)
@@ -37,6 +38,8 @@ export async function uploadMarksAction(formData: FormData) {
   } catch (e: any) {
     return { success: false, error: e.message }
   }
+
+  const messageTemplates = await getSchoolMessageTemplates(schoolId)
 
   const file = formData.get('file') as File | null
   const testName = formData.get('testName') as string | null
@@ -226,20 +229,35 @@ export async function uploadMarksAction(formData: FormData) {
           const urduDate = `${d.getDate()}-${d.getMonth()+1}-${d.getFullYear()}`;
           const formattedDate = new Date(testDate).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' });
           
+          const templateVars = {
+            studentName: student.name,
+            studentUrduName: studentUrduName,
+            className: classRecord.name,
+            subjectName: subjectRecord.name,
+            subjectUrduName: subjectUrduName,
+            testDate: formattedDate,
+            urduDate: urduDate,
+            marksObtained: data.marksObtained,
+            totalMarks: data.totalMarks,
+            percentage: Math.round(data.percentage),
+            schoolName: senderName
+          };
+
           let urduMessage = '';
           if (data.isAbsent) {
-            urduMessage = `Assalam o Alaikum. Aap ka bacha ${student.name} (Class ${classRecord.name}) ${formattedDate} ko hone wale ${subjectRecord.name} ke test mein ghair hazir (absent) tha. Barae meharbani is baat ka khayal rakhein ke bacha regular test de.\n\nالسلام علیکم! آپ کا بچہ ${studentUrduName} تاریخ ${urduDate} کو ہونے والے ${subjectUrduName} کے امتحان میں غیر حاضر تھا۔ براہ مہربانی اس بات کا خیال رکھیں کہ بچہ باقاعدگی سے امتحان دے۔`;
+            urduMessage = formatMessageTemplate(messageTemplates.TEST_ABSENT, templateVars);
+          } else if (data.percentage >= 70) {
+            urduMessage = formatMessageTemplate(messageTemplates.TEST_HIGH, templateVars);
+          } else if (data.percentage >= 40) {
+            urduMessage = formatMessageTemplate(messageTemplates.TEST_AVERAGE, templateVars);
           } else {
-            if (data.percentage >= 70) {
-              urduMessage = `Assalam o Alaikum! Aap ke bache ${student.name} (Class ${classRecord.name}) ne ${formattedDate} ko hone wale ${subjectRecord.name} ke test mein bohot achi karkardagi dikhai hai. Us ne ${data.totalMarks} mein se ${data.marksObtained} marks haasil kiye hain. Shabash!\n\nالسلام علیکم! آپ کے بچے ${studentUrduName} نے تاریخ ${urduDate} کو ہونے والے ${subjectUrduName} کے امتحان میں بہت اچھی کارکردگی دکھائی ہے۔ اس نے ${data.totalMarks} میں سے ${data.marksObtained} نمبر حاصل کیے ہیں۔ شاباش!`;
-            } else if (data.percentage >= 40) {
-              urduMessage = `Assalam o Alaikum. Aap ke bache ${student.name} (Class ${classRecord.name}) ki ${formattedDate} ko hone wale ${subjectRecord.name} ke test mein karkardagi munasib (average) rahi aur us ne ${data.totalMarks} mein se ${data.marksObtained} marks haasil kiye hain. Hum umeed karte hain ke aainda tests mein karkardagi mazeed behtar hogi.\n\nالسلام علیکم! آپ کے بچے ${studentUrduName} کی تاریخ ${urduDate} کو ہونے والے ${subjectUrduName} کے امتحان میں کارکردگی مناسب رہی اور اس نے ${data.totalMarks} میں سے ${data.marksObtained} نمبر حاصل کیے ہیں۔ ہم امید کرتے ہیں کہ آئندہ امتحانات میں کارکردگی مزید بہتر ہوگی۔`;
-            } else {
-              urduMessage = `Assalam o Alaikum. Aap ke bache ${student.name} (Class ${classRecord.name}) ne ${formattedDate} ko hone wale ${subjectRecord.name} ke test mein ${data.totalMarks} mein se sirf ${data.marksObtained} marks haasil kiye hain. Barae meharbani bache ki parhai par tawajah dein.\n\nالسلام علیکم! آپ کے بچے ${studentUrduName} نے تاریخ ${urduDate} کو ہونے والے ${subjectUrduName} کے امتحان میں ${data.totalMarks} میں سے صرف ${data.marksObtained} نمبر حاصل کیے ہیں۔ براہ مہربانی بچے کی پڑھائی پر توجہ دیں۔`;
-            }
+            urduMessage = formatMessageTemplate(messageTemplates.TEST_LOW, templateVars);
           }
           
-          urduMessage += `\n\n${senderName}`;
+          const footerText = formatMessageTemplate(messageTemplates.MESSAGE_FOOTER, { schoolName: senderName });
+          if (footerText && footerText.trim()) {
+            urduMessage += `\n\n${footerText.trim()}`;
+          }
           
           const phoneNumbers = extractPhoneNumbers(student.fatherPhone);
           for (const phone of phoneNumbers) {
@@ -293,8 +311,24 @@ export async function uploadMarksAction(formData: FormData) {
           
           if (rosterStudent.fatherPhone) {
             const formattedDate = new Date(testDate).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' });
-            let urduMessage = `Assalam o Alaikum. Aap ka bacha ${rosterStudent.name} (Class ${classRecord.name}) ${formattedDate} ko hone wale ${subjectRecord.name} ke test mein ghair hazir (absent) tha. Barae meharbani is baat ka khayal rakhein ke bacha regular test de.\n\nالسلام علیکم! آپ کا بچہ مذکورہ امتحان میں غیر حاضر تھا۔ براہ مہربانی اس بات کا خیال رکھیں کہ بچہ باقاعدگی سے امتحان دے۔`;
-            urduMessage += `\n\n${senderName}`;
+            const absentVars = {
+              studentName: rosterStudent.name,
+              studentUrduName: rosterStudent.urduName || rosterStudent.name,
+              className: classRecord.name,
+              subjectName: subjectRecord.name,
+              subjectUrduName: subjectUrduName,
+              testDate: formattedDate,
+              urduDate: urduDate,
+              marksObtained: 0,
+              totalMarks: testTotalMarks,
+              percentage: 0,
+              schoolName: senderName
+            };
+            let urduMessage = formatMessageTemplate(messageTemplates.TEST_ABSENT, absentVars);
+            const footerText = formatMessageTemplate(messageTemplates.MESSAGE_FOOTER, { schoolName: senderName });
+            if (footerText && footerText.trim()) {
+              urduMessage += `\n\n${footerText.trim()}`;
+            }
             
             const phoneNumbers = extractPhoneNumbers(rosterStudent.fatherPhone);
             for (const phone of phoneNumbers) {

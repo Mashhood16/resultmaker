@@ -1,8 +1,9 @@
 import prisma from '@/lib/prisma'
+import Link from 'next/link'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
-import { MessageSquare, Clock, CheckCircle2, XCircle } from 'lucide-react'
+import { MessageSquare, Clock, CheckCircle2, XCircle, MessageSquareCode } from 'lucide-react'
 import { WhatsAppQueueDeleteButton } from './whatsapp-queue-delete-button'
 import { WhatsAppQueueClearButton } from './whatsapp-queue-clear-button'
 import { WhatsAppQueueEditButton } from './whatsapp-queue-edit-button'
@@ -49,7 +50,15 @@ export async function WhatsAppQueueView({
                 : `Viewing WhatsApp messages queued for your account (${accountName || 'Current Session'}).`}
             </CardDescription>
           </div>
-          <div>
+          <div className="flex items-center gap-2">
+            <Link 
+              href="/dashboard/templates"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-primary/30 text-primary bg-primary/10 hover:bg-primary/20 transition-colors shadow-sm"
+              title="Customize WhatsApp message templates for test marks and copy checks"
+            >
+              <MessageSquareCode className="w-3.5 h-3.5" />
+              Edit Templates
+            </Link>
             {queue.length > 0 && <WhatsAppQueueClearButton />}
           </div>
         </CardHeader>

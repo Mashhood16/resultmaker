@@ -8,17 +8,18 @@ datasource db {
 }
 
 model School {
-  id           String       @id @default(cuid())
+  id           String            @id @default(cuid())
   name         String
-  username     String       @unique
+  username     String            @unique
   passwordHash String
   classes      Class[]
   subjects     Subject[]
   users        User[]
   onlineTests  OnlineTest[]
   materials    ClassMaterial[]
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  messageTemplates MessageTemplate[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
 }
 
 model Class {
@@ -270,6 +271,18 @@ model ClassMaterial {
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model MessageTemplate {
+  id        String   @id @default(cuid())
+  schoolId  String
+  type      String   // e.g., TEST_ABSENT, TEST_HIGH, TEST_AVERAGE, TEST_LOW, COPY_COMPLETE, COPY_INCOMPLETE, COPY_ABSENT, COPY_NOT_BROUGHT, FOOTER
+  content   String   @db.Text
+  school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([schoolId, type])
 }
 
 

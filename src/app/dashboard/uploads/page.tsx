@@ -7,13 +7,19 @@ import { ManualEntryForm } from '../manual-entry-form'
 import { CopyCheckingForm } from './copy-checking-form'
 import { InteractiveCopyCheckForm } from './interactive-copy-check-form'
 import { NotebookLogView } from '../notebook-log-view'
+import { MessageTemplatesView } from '../message-templates-view'
 import { auth } from '@/auth'
 import { redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
+import { getSchoolMessageTemplates } from '@/lib/message-templates'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { UploadCloud, Database, Calendar, Phone, MessageSquare, Edit3, BookOpen, PenTool } from 'lucide-react'
+import { UploadCloud, Database, Calendar, Phone, MessageSquare, Edit3, BookOpen, PenTool, MessageSquareCode } from 'lucide-react'
 
-export default async function UploadsPage() {
+export default async function UploadsPage({
+  searchParams
+}: {
+  searchParams?: { tab?: string }
+} = {}) {
   const session = await auth()
   if (!session?.user) {
     redirect('/login')
@@ -48,6 +54,14 @@ export default async function UploadsPage() {
     orderBy: { checkDate: 'desc' }
   })
 
+  const schoolRecord = await prisma.school.findUnique({
+    where: { id: schoolId },
+    select: { name: true }
+  })
+
+  const schoolTemplates = await getSchoolMessageTemplates(schoolId)
+  const defaultTab = searchParams?.tab || "upload"
+
   return (
     <div className="p-4 md:p-8 w-full max-w-6xl mx-auto">
       <header className="mb-10">
@@ -58,7 +72,7 @@ export default async function UploadsPage() {
       </header>
       
       <main className="w-full flex justify-center flex-col items-center">
-        <Tabs defaultValue="upload" className="w-full flex-col">
+        <Tabs defaultValue={defaultTab} className="w-full flex-col">
           <TabsList className="flex w-full justify-start overflow-x-auto bg-card/50 border-b border-border rounded-none p-0 mb-8 h-14 items-end scrollbar-hide">
             <TabsTrigger value="upload" className="rounded-none border-b-2 border-transparent data-active:border-primary data-active:!bg-transparent data-active:!text-primary hover:text-muted-foreground transition-all font-semibold h-12 px-6 flex items-center justify-center text-sm bg-transparent shadow-none whitespace-nowrap">
               <UploadCloud className="w-4 h-4 mr-2" />
@@ -87,6 +101,10 @@ export default async function UploadsPage() {
             <TabsTrigger value="queue" className="rounded-none border-b-2 border-transparent data-active:border-green-500 data-active:!bg-transparent data-active:!text-green-500 hover:text-muted-foreground transition-all font-semibold h-12 px-6 flex items-center justify-center text-sm bg-transparent shadow-none whitespace-nowrap">
               <MessageSquare className="w-4 h-4 mr-2" />
               WhatsApp Queue
+            </TabsTrigger>
+            <TabsTrigger value="templates" className="rounded-none border-b-2 border-transparent data-active:border-blue-500 data-active:!bg-transparent data-active:!text-blue-500 hover:text-muted-foreground transition-all font-semibold h-12 px-6 flex items-center justify-center text-sm bg-transparent shadow-none whitespace-nowrap">
+              <MessageSquareCode className="w-4 h-4 mr-2" />
+              Message Templates
             </TabsTrigger>
             <TabsTrigger value="manage" className="rounded-none border-b-2 border-transparent data-active:border-primary data-active:!bg-transparent data-active:!text-primary hover:text-muted-foreground transition-all font-semibold h-12 px-6 flex items-center justify-center text-sm bg-transparent shadow-none whitespace-nowrap">
               <Database className="w-4 h-4 mr-2" />
@@ -137,6 +155,13 @@ export default async function UploadsPage() {
               accountId={session.user.id} 
               accountName={session.user.name || (role === 'school' ? 'School Admin' : 'Teacher')} 
               isAdmin={role === 'school' || role === 'admin'} 
+            />
+          </TabsContent>
+          
+          <TabsContent value="templates" className="mt-0 focus-visible:ring-0 w-full flex justify-center">
+            <MessageTemplatesView 
+              initialTemplates={schoolTemplates}
+              schoolName={schoolRecord?.name || session.user.name || 'Our School'} 
             />
           </TabsContent>
           
