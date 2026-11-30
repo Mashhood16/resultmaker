@@ -9,6 +9,7 @@ import { revalidatePath } from 'next/cache'
 import { requireSchoolOrTeacherAccess } from './auth-utils'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
 import { getSchoolMessageTemplates, formatMessageTemplate } from '@/lib/message-templates'
+import { buildTestRemedialMessage, RemedialTaskConfig } from '@/lib/remedial-task'
 
 function findKey(row: Record<string, any>, possibleKeys: string[]) {
   const keys = Object.keys(row)
@@ -48,6 +49,22 @@ export async function uploadMarksAction(formData: FormData) {
 
   if (!file || !className || !subjectName || !testName || !testDate) {
     return { success: false, error: 'Missing required fields including test date' }
+  }
+
+  const enableRemedialTask = formData.get('enableRemedialTask') === 'true' || formData.get('enableRemedialTask') === 'on'
+  const remedialThreshold = Number(formData.get('remedialThreshold')) || 0
+  const remedialSyllabusScope = (formData.get('remedialSyllabusScope') as 'full' | 'half' | 'custom') || 'full'
+  const remedialCustomChapters = (formData.get('remedialCustomChapters') as string) || ''
+  const remedialRepetitions = (formData.get('remedialRepetitions') as '1' | '2' | '3' | '4' | '5') || '3'
+  const remedialCallParents = formData.get('remedialCallParents') === 'true' || formData.get('remedialCallParents') === 'on'
+
+  const remedialConfig: RemedialTaskConfig = {
+    enabled: enableRemedialTask,
+    thresholdMarks: remedialThreshold,
+    syllabusScope: remedialSyllabusScope,
+    customChapters: remedialCustomChapters,
+    repetitions: remedialRepetitions,
+    callParents: remedialCallParents
   }
 
   if (file.size > 10 * 1024 * 1024) {
@@ -252,6 +269,13 @@ export async function uploadMarksAction(formData: FormData) {
             urduMessage = formatMessageTemplate(messageTemplates.TEST_AVERAGE, templateVars);
           } else {
             urduMessage = formatMessageTemplate(messageTemplates.TEST_LOW, templateVars);
+          }
+          
+          if (!data.isAbsent && remedialConfig.enabled && data.marksObtained < remedialConfig.thresholdMarks) {
+            const remedialClause = buildTestRemedialMessage(remedialConfig, data.marksObtained);
+            if (remedialClause) {
+              urduMessage += remedialClause;
+            }
           }
           
           const footerText = formatMessageTemplate(messageTemplates.MESSAGE_FOOTER, { schoolName: senderName });

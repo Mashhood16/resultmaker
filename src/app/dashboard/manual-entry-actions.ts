@@ -7,6 +7,7 @@ import { revalidatePath } from 'next/cache'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
 import { compareRollNumbers } from '@/lib/sort-utils'
 import { getSchoolMessageTemplates, formatMessageTemplate } from '@/lib/message-templates'
+import { buildTestRemedialMessage, RemedialTaskConfig } from '@/lib/remedial-task'
 
 export async function getStudentsByClassId(classId: string) {
   const session = await auth()
@@ -31,6 +32,7 @@ export async function uploadManualMarksAction(data: {
   testDate: string
   totalMarks: number
   students: { id: string, marksObtained: number, isAbsent: boolean }[]
+  remedialConfig?: RemedialTaskConfig
 }) {
   const session = await auth()
   if (!session?.user) return { success: false, error: 'Unauthorized' }
@@ -122,6 +124,13 @@ export async function uploadManualMarksAction(data: {
           urduMessage = formatMessageTemplate(messageTemplates.TEST_AVERAGE, templateVars);
         } else {
           urduMessage = formatMessageTemplate(messageTemplates.TEST_LOW, templateVars);
+        }
+        
+        if (!studentData.isAbsent && data.remedialConfig?.enabled && studentData.marksObtained < data.remedialConfig.thresholdMarks) {
+          const remedialClause = buildTestRemedialMessage(data.remedialConfig, studentData.marksObtained);
+          if (remedialClause) {
+            urduMessage += remedialClause;
+          }
         }
         
         const footerText = formatMessageTemplate(messageTemplates.MESSAGE_FOOTER, { schoolName: senderName });

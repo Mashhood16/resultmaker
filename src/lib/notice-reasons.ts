@@ -223,8 +223,8 @@ export const PUNISHMENT_SCENARIOS: PunishmentScenario[] = [
   },
   {
     id: 'WRITE_N_TIMES_ONLY',
-    title: 'Write & Submit N Times (سزا کے طور پر کام لکھ کر لائیں)',
-    urduTitle: 'بطور سزا کام مکمل لکھ کر لائیں',
+    title: 'Write & Submit N Times (بہتری کے لیے لکھ کر لائیں)',
+    urduTitle: 'بہتری اور مشق کے لیے کام مکمل لکھ کر لائیں',
     description: 'Student must complete the specified repetitions and submit first thing tomorrow.',
     defaultMeetingTiming: '',
     strictWarning: true,
@@ -295,8 +295,8 @@ export const PUNISHMENT_SCENARIOS: PunishmentScenario[] = [
   },
   {
     id: 'CUSTOM_PUNISHMENT',
-    title: 'Custom Action / Punishment',
-    urduTitle: 'دیگر سزا یا کارروائی',
+    title: 'Custom Action / Instruction',
+    urduTitle: 'دیگر کارروائی یا ہدایت',
     description: 'Specify any custom disciplinary measure or instructions.',
     defaultMeetingTiming: '',
     strictWarning: false,
@@ -401,8 +401,8 @@ export function buildDynamicNoticeTemplate(input: NoticeBuilderInput): string {
   let urduTask = ''
 
   if (rep.value !== 'none' && rep.romanUrdu) {
-    romanUrduTask = `\n\n📌 Task / Saza: Bache ko ye kaam ${rep.romanUrdu} aur kal subah school aate hi check karwana hoga.`
-    urduTask = `\n\n📌 ٹاسک / سزا: بچے کو یہ کام ${rep.urdu} اور کل صبح سکول آتے ہی چیک کروانا ہوگا۔`
+    romanUrduTask = `\n\n📌 Zaroori Task (Revision / Home Task): Bache ko ye kaam ${rep.romanUrdu} aur kal subah school aate hi check karwana hoga.`
+    urduTask = `\n\n📌 ضروری ٹاسک (ہوم ٹاسک / دہرائی): بچے کو یہ کام ${rep.urdu} اور کل صبح سکول آتے ہی چیک کروانا ہوگا۔`
   }
 
   // Build Consequence / Action Clause
@@ -481,7 +481,7 @@ export const NOTICE_REASONS: NoticeReason[] = [
   {
     id: 'WORK_INCOMPLETE',
     title: 'Work Incomplete & Chapter Penalty',
-    urduTitle: 'ہوم ورک / سبق نامکمل اور سزا',
+    urduTitle: 'ہوم ورک / سبق نامکمل اور اصلاحی کارروائی',
     category: 'Academics',
     description: 'Work not done (e.g. Chapter to write 3 times) and consequence (parents must visit).',
     badgeColor: 'bg-amber-500/15 text-amber-600 border-amber-500/30',
@@ -494,13 +494,13 @@ export const NOTICE_REASONS: NoticeReason[] = [
     ],
     defaultTemplate: `Assalam o Alaikum! Barae meharbani muttala rahein ke aap ke bache {studentName} (Class {className}) ne aaj ka matlooba kaam mukammal nahi kiya.
 
-📌 Task / Saza: Bache ko ye kaam 3 martaba (3 times) likh kar kal subah school aate hi check karwana hoga.
+📌 Zaroori Task (Revision / Home Task): Bache ko ye kaam 3 martaba (3 times) likh kar kal subah school aate hi check karwana hoga.
 
 🚨 Zaroori Action: Waldein kal subah school timing mein principal / class teacher se mulaqat ke liye lazmi tashreef layein. Kaam mukammal na hone aur waldein ke na aane ki soorat mein bache ko class mein baithne ki ijazat nahi di jaye gi.
 
 السلام علیکم! براہ مہربانی مطلع رہیں کہ آپ کے بچے {studentUrduName} نے آج کا مطلوبہ کام مکمل نہیں کیا۔
 
-📌 ٹاسک / سزا: بچے کو یہ کام 3 بار (3 times) لکھ کر کل صبح سکول آتے ہی چیک کروانا ہوگا۔
+📌 ضروری ٹاسک (ہوم ٹاسک / دہرائی): بچے کو یہ کام 3 بار (3 times) لکھ کر کل صبح سکول آتے ہی چیک کروانا ہوگا۔
 
 🚨 ضروری کارروائی: والدین کل صبح سکول اوقات میں پرنسپل / کلاس ٹیچر سے ملاقات کے لیے لازمی تشریف لائیں۔ کام مکمل نہ ہونے اور والدین کی عدم تشریف آوری کی صورت میں بچے کو کلاس میں بیٹھنے کی اجازت نہیں دی جائے گی۔`
   },

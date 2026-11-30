@@ -331,7 +331,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
                 </Badge>
               </CardTitle>
               <CardDescription className="text-muted-foreground text-sm mt-1">
-                Configure <strong>Work Not Done</strong> (e.g. Chapter to write 3 times) and <strong>Punishment / Action</strong> (e.g. Parents must come to school), select students, and review the live WhatsApp message before sending.
+                Configure <strong>Work Not Done</strong> (e.g. Chapter to write 3 times) and <strong>Required Action</strong> (e.g. Parents must come to school), select students, and review the live WhatsApp message before sending.
               </CardDescription>
             </div>
           </div>
@@ -407,13 +407,13 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
             </div>
           </div>
 
-          {/* Step 2: Two-Column Builder (Column 1: Work Not Done | Column 2: Punishment / Action) */}
+          {/* Step 2: Two-Column Builder (Column 1: Work Not Done | Column 2: Required Action) */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">2</span>
                 <label className="text-sm font-bold uppercase tracking-wider text-foreground">
-                  Two-Column Setup: Work Not Done & Punishment
+                  Two-Column Setup: Work Not Done & Required Action
                 </label>
               </div>
               {isManualEdit && (
@@ -580,7 +580,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
               </div>
 
               {/* ========================================================= */}
-              {/* COLUMN 2: Punishment / Action Required (سزا اور کارروائی)   */}
+              {/* COLUMN 2: Required Action / Consequence (مطلوبہ کارروائی) */}
               {/* ========================================================= */}
               <div className="p-5 rounded-2xl border border-rose-500/30 bg-rose-500/5 space-y-4 relative shadow-sm">
                 <div className="flex items-center justify-between border-b border-rose-500/20 pb-3">
@@ -590,23 +590,23 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
                     </span>
                     <div>
                       <h3 className="text-sm font-bold text-foreground">
-                        Column 2: Punishment & Required Action
+                        Column 2: Action & Consequence
                       </h3>
                       <p className="text-xs text-muted-foreground" dir="rtl">
-                        سزا اور مطلوبہ کارروائی (والدین کی طلبی / پابندی)
+                        مطلوبہ کارروائی اور ہدایت (والدین کی طلبی / پابندی)
                       </p>
                     </div>
                   </div>
                   <Badge variant="outline" className="text-[11px] bg-rose-500/15 text-rose-700 border-rose-500/40">
-                    Consequence
+                    Action
                   </Badge>
                 </div>
 
                 {/* Punishment Scenario Selector */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                    <span>Punishment / Consequence Type</span>
-                    <span className="text-[11px] text-muted-foreground" dir="rtl">سزا کی قسم</span>
+                    <span>Action / Consequence Type</span>
+                    <span className="text-[11px] text-muted-foreground" dir="rtl">کارروائی کی نوعیت</span>
                   </label>
                   <select
                     value={punishmentScenarioId}
@@ -684,15 +684,15 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
                   </label>
                 </div>
 
-                {/* Optional Custom Punishment Description */}
+                {/* Optional Custom Action Description */}
                 {punishmentScenarioId === 'CUSTOM_PUNISHMENT' && (
                   <div className="space-y-1.5 pt-1">
                     <label className="text-xs font-semibold text-foreground">
-                      Custom Action / Instruction (اپنی مرضی کی سزا یا کارروائی)
+                      Custom Action / Instruction (اپنی مرضی کی کارروائی یا ہدایت)
                     </label>
                     <textarea
                       rows={2}
-                      placeholder="Specify custom consequence or instructions..."
+                      placeholder="Specify custom action or instructions..."
                       value={customPunishmentText}
                       onChange={(e) => {
                         setCustomPunishmentText(e.target.value)

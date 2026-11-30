@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
-import { UploadCloud, FileSpreadsheet, Loader2 } from 'lucide-react'
+import { UploadCloud, FileSpreadsheet, Loader2, Sparkles, BookOpen } from 'lucide-react'
 import { useFormStatus } from 'react-dom'
 import { DownloadTemplateModal } from '@/components/download-template-modal'
 
@@ -24,6 +24,14 @@ function SubmitButton() {
 export function UploadForm({ classes }: { classes?: { id: string, name: string }[] }) {
   const [file, setFile] = useState<File | null>(null)
   const [classNameInput, setClassNameInput] = useState('')
+
+  // Low Marks Remedial / Revision Task configuration
+  const [enableRemedialTask, setEnableRemedialTask] = useState(false)
+  const [remedialThreshold, setRemedialThreshold] = useState<number | ''>(40)
+  const [remedialSyllabusScope, setRemedialSyllabusScope] = useState<'full' | 'half' | 'custom'>('full')
+  const [remedialCustomChapters, setRemedialCustomChapters] = useState('')
+  const [remedialRepetitions, setRemedialRepetitions] = useState<'1' | '2' | '3' | '4' | '5'>('3')
+  const [remedialCallParents, setRemedialCallParents] = useState(false)
 
   async function action(formData: FormData) {
     if (!file) {
@@ -83,6 +91,137 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
             <div className="space-y-2">
               <Label htmlFor="testDate" className="text-muted-foreground font-semibold text-xs uppercase tracking-wider">Test Date</Label>
               <Input id="testDate" name="testDate" type="date" required className="bg-transparent border-border text-foreground focus-visible:ring-blue-500/50 focus-visible:border-blue-500 transition-all rounded-xl h-12 px-4 shadow-inner" />
+            </div>
+
+            {/* Low Marks Remedial / Revision Task Section */}
+            <div className="p-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-amber-500" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+                    Low Marks Remedial Task (اصلاحی ٹاسک)
+                  </span>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer select-none">
+                  <input 
+                    type="checkbox"
+                    name="enableRemedialTask"
+                    value="true"
+                    checked={enableRemedialTask}
+                    onChange={(e) => setEnableRemedialTask(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
+                </label>
+              </div>
+
+              {enableRemedialTask && (
+                <div className="space-y-3 pt-2 border-t border-amber-500/20 text-xs">
+                  {/* Threshold */}
+                  <div className="space-y-1">
+                    <Label htmlFor="remedialThreshold" className="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>Apply for Marks Below (&lt;):</span>
+                      <span className="text-[11px] text-muted-foreground">e.g. less than 15 or 40</span>
+                    </Label>
+                    <Input 
+                      id="remedialThreshold"
+                      name="remedialThreshold"
+                      type="number"
+                      min="0"
+                      value={remedialThreshold}
+                      onChange={(e) => setRemedialThreshold(e.target.value === '' ? '' : Number(e.target.value))}
+                      required={enableRemedialTask}
+                      placeholder="e.g. 15"
+                      className="h-9 text-xs bg-background"
+                    />
+                  </div>
+
+                  {/* Syllabus Scope */}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-foreground">
+                      Syllabus Scope (سلیبس کا انتخاب):
+                    </Label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {[
+                        { id: 'full', label: 'Full Syllabus', urdu: 'مکمل سلیبس' },
+                        { id: 'half', label: 'Half Syllabus', urdu: 'نصف سلیبس' },
+                        { id: 'custom', label: 'Custom', urdu: 'چیپٹر کا نام' }
+                      ].map(scope => (
+                        <button
+                          key={scope.id}
+                          type="button"
+                          onClick={() => setRemedialSyllabusScope(scope.id as any)}
+                          className={`p-2 rounded-xl border text-center transition-all ${
+                            remedialSyllabusScope === scope.id
+                              ? 'border-amber-500 bg-amber-500/20 text-foreground font-bold'
+                              : 'border-border bg-card text-muted-foreground hover:bg-muted'
+                          }`}
+                        >
+                          <span className="block text-xs">{scope.label}</span>
+                          <span className="block text-[10px] text-muted-foreground mt-0.5">{scope.urdu}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <input type="hidden" name="remedialSyllabusScope" value={remedialSyllabusScope} />
+                  </div>
+
+                  {/* Custom Chapters input if custom */}
+                  {remedialSyllabusScope === 'custom' && (
+                    <div className="space-y-1">
+                      <Label htmlFor="remedialCustomChapters" className="text-xs font-semibold text-foreground">
+                        Write Chapter Name(s) / Topics:
+                      </Label>
+                      <Input 
+                        id="remedialCustomChapters"
+                        name="remedialCustomChapters"
+                        value={remedialCustomChapters}
+                        onChange={(e) => setRemedialCustomChapters(e.target.value)}
+                        required={remedialSyllabusScope === 'custom'}
+                        placeholder="e.g. Chapter 1, 2 or Unit 4 Short Questions"
+                        className="h-9 text-xs bg-background"
+                      />
+                    </div>
+                  )}
+
+                  {/* Repetition Dropdown */}
+                  <div className="space-y-1">
+                    <Label htmlFor="remedialRepetitions" className="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>Writing Task / Repetitions:</span>
+                      <span className="text-[11px] text-amber-600 font-bold">1x to 5x Dropdown</span>
+                    </Label>
+                    <select
+                      id="remedialRepetitions"
+                      name="remedialRepetitions"
+                      value={remedialRepetitions}
+                      onChange={(e) => setRemedialRepetitions(e.target.value as any)}
+                      className="w-full h-9 px-3 rounded-xl border border-input bg-background text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring"
+                    >
+                      <option value="1">1 time (1 بار لکھیں)</option>
+                      <option value="2">2 times (2 بار لکھیں)</option>
+                      <option value="3">3 times (3 بار لکھیں)</option>
+                      <option value="4">4 times (4 بار لکھیں)</option>
+                      <option value="5">5 times (5 بار لکھیں)</option>
+                    </select>
+                  </div>
+
+                  {/* Call Parents Checkbox */}
+                  <label className="flex items-center gap-2 pt-1 text-xs text-muted-foreground cursor-pointer select-none">
+                    <input 
+                      type="checkbox"
+                      name="remedialCallParents"
+                      value="true"
+                      checked={remedialCallParents}
+                      onChange={(e) => setRemedialCallParents(e.target.checked)}
+                      className="w-3.5 h-3.5 accent-amber-500 rounded cursor-pointer"
+                    />
+                    <span>Also request parents to visit school / meet teacher</span>
+                  </label>
+
+                  <p className="text-[11px] text-amber-600/90 dark:text-amber-400/90 pt-1 border-t border-amber-500/15">
+                    ℹ️ Students with marks &lt; {remedialThreshold || 0} will receive this revision task in their WhatsApp result notice.
+                  </p>
+                </div>
+              )}
             </div>
             
             <div>
