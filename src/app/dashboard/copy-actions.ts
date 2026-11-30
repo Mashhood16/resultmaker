@@ -112,7 +112,7 @@ export async function uploadCopyCheckingAction(formData: FormData) {
     const authRes = await requireSchoolOrTeacherAccess(className, undefined, subjectName)
     schoolId = authRes.schoolId
     accountId = authRes.session.user.id
-    if (authRes.session.user.name) senderName = authRes.session.user.name
+    senderName = 'Muhammad Mashhood Tariq'
   } catch (e: any) {
     return { success: false, error: e.message }
   }
@@ -464,7 +464,7 @@ export async function saveInteractiveCopyChecksAction(data: {
     const authRes = await requireSchoolOrTeacherAccess(classRecord.name, data.classId, data.subjectName)
     const schoolId = authRes.schoolId
     const accountId = session.user.id
-    const senderName = session.user.name || 'Muhammad Mashhood Tariq'
+    const senderName = 'Muhammad Mashhood Tariq'
     const messageTemplates = await getSchoolMessageTemplates(schoolId)
 
     let messagesQueued = 0

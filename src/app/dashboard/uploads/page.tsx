@@ -166,7 +166,7 @@ export default async function UploadsPage({
           <TabsContent value="alerts" className="mt-0 focus-visible:ring-0 w-full flex justify-center">
             <ParentAlertsForm 
               classes={rawClasses}
-              schoolName={schoolRecord?.name || session.user.name || 'Our School'}
+              schoolName="Muhammad Mashhood Tariq"
             />
           </TabsContent>
           

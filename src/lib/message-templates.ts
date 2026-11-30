@@ -180,9 +180,9 @@ export const TEMPLATE_DEFINITIONS: Record<TemplateType, TemplateDefinition> = {
     category: 'General',
     description: 'Appended at the bottom of all dispatched WhatsApp messages.',
     variables: [
-      { key: 'schoolName', label: 'School Name', sample: 'The Knowledge Academy' }
+      { key: 'schoolName', label: 'Sender / School Name', sample: 'Muhammad Mashhood Tariq' }
     ],
-    defaultContent: `{schoolName}`
+    defaultContent: `Regards\nMuhammad Mashhood Tariq`
   }
 }
 

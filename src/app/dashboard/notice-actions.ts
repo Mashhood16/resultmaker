@@ -49,15 +49,7 @@ export async function sendParentNoticeAction(data: {
     const authRes = await requireSchoolOrTeacherAccess(classRecord.name, data.classId)
     const schoolId = authRes.schoolId
     const accountId = session.user.id
-    let senderName = session.user.name || 'School Administration'
-
-    const schoolRecord = await prisma.school.findUnique({
-      where: { id: schoolId },
-      select: { name: true }
-    })
-    if (schoolRecord?.name) {
-      senderName = schoolRecord.name
-    }
+    const senderName = 'Muhammad Mashhood Tariq'
 
     const students = await prisma.student.findMany({
       where: {

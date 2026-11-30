@@ -35,7 +35,7 @@ export async function uploadMarksAction(formData: FormData) {
     const authRes = await requireSchoolOrTeacherAccess(className || undefined, undefined, subjectName || undefined)
     schoolId = authRes.schoolId
     accountId = authRes.session.user.id
-    if (authRes.session.user.name) senderName = authRes.session.user.name
+    senderName = 'Muhammad Mashhood Tariq'
   } catch (e: any) {
     return { success: false, error: e.message }
   }

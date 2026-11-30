@@ -47,7 +47,7 @@ interface ParentAlertsFormProps {
 
 const COMMON_SUBJECTS = ['Math', 'English', 'Urdu', 'Science', 'Islamiat', 'Computer', 'Physics', 'Chemistry', 'Biology', 'Pak Studies']
 
-export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentAlertsFormProps) {
+export function ParentAlertsForm({ classes, schoolName = 'Muhammad Mashhood Tariq' }: ParentAlertsFormProps) {
   const [selectedClassId, setSelectedClassId] = useState('')
   const [students, setStudents] = useState<Student[]>([])
   const [isLoadingStudents, setIsLoadingStudents] = useState(false)
@@ -269,7 +269,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
       date: today
     })
 
-    return includeFooter ? `${replaced}\n\n${schoolName}` : replaced
+    return includeFooter ? `${replaced}\n\nRegards\n${schoolName}` : replaced
   }, [customMessage, selectedStudentIds, students, selectedClass, schoolName, includeFooter])
 
   async function handleSend(e: React.FormEvent) {

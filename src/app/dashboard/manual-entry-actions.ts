@@ -40,7 +40,7 @@ export async function uploadManualMarksAction(data: {
   try {
     const schoolId = session.user.role === 'school' ? session.user.id : session.user.schoolId
     const accountId = session.user.id
-    const senderName = session.user.name || 'Muhammad Mashhood Tariq'
+    const senderName = 'Muhammad Mashhood Tariq'
     const messageTemplates = await getSchoolMessageTemplates(schoolId)
 
     // Upsert Subject
