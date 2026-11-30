@@ -1,8 +1,9 @@
 export interface RemedialTaskConfig {
   enabled: boolean
   thresholdMarks: number
-  syllabusScope: 'full' | 'half' | 'custom'
+  syllabusScope?: 'full' | 'half' | 'custom'
   customChapters?: string
+  chapters?: string
   repetitions: '1' | '2' | '3' | '4' | '5'
   checkDay?: string
   callParents?: boolean
@@ -52,17 +53,18 @@ export function buildTestRemedialClause(
   const romanDayText = isTomorrow ? 'kal' : selectedDay.romanUrdu
   const urduDayText = isTomorrow ? 'کل' : selectedDay.urdu
 
-  const scopeRoman = config.syllabusScope === 'full' 
-    ? 'test ke tamam chapters' 
-    : config.syllabusScope === 'half' 
-    ? 'test ke aadhe chapters' 
-    : (config.customChapters?.trim() ? `${config.customChapters.trim()} ko` : 'test ke chapters')
+  const rawChapters = (config.customChapters || config.chapters || '').trim()
+  let chapterText = rawChapters
+  if (rawChapters) {
+    if (!/^(chapter|unit|ch\.?|sabaq)/i.test(rawChapters)) {
+      chapterText = `Chapter ${rawChapters}`
+    }
+  } else {
+    chapterText = 'test ke chapters'
+  }
 
-  const scopeUrdu = config.syllabusScope === 'full' 
-    ? 'ٹیسٹ کے تمام چیپٹرز' 
-    : config.syllabusScope === 'half' 
-    ? 'ٹیسٹ کے نصف چیپٹرز' 
-    : (config.customChapters?.trim() ? `${config.customChapters.trim()} کو` : 'ٹیسٹ کے چیپٹرز')
+  const scopeRoman = `${chapterText} ko`
+  const scopeUrdu = `${chapterText} کو`
 
   const reasonRoman = isAbsent ? 'Test mein ghair hazir hone ki wajah se' : 'Kam number lene ki wajah se'
   const reasonUrdu = isAbsent ? 'ٹیسٹ میں غیر حاضر ہونے کی وجہ سے' : 'کم نمبر لینے کی وجہ سے'
