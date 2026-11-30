@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Loader2, Save, Search, Check, X, UserMinus, BookX, BookOpen, CheckCheck } from 'lucide-react'
+import { Loader2, Save, Search, Check, X, UserMinus, BookX, BookOpen, CheckCheck, RotateCcw, MinusCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { Class, Subject } from '@prisma/client'
 import { getStudentsForCopyCheckAction, saveInteractiveCopyChecksAction } from '../copy-actions'
@@ -14,7 +14,7 @@ type StudentCheck = {
   id: string
   name: string
   rollNumber: string | null
-  status: 'C' | 'I' | 'A' | 'N'
+  status: 'C' | 'I' | 'A' | 'N' | 'U'
   missingChapters?: string
 }
 
@@ -101,8 +101,17 @@ export function InteractiveCopyCheckForm({
     setIsLoading(false)
   }
 
-  function handleStatusToggle(studentId: string, newStatus: 'C' | 'I' | 'A' | 'N') {
-    setStudents(prev => prev.map(s => s.id === studentId ? { ...s, status: newStatus } : s))
+  function handleStatusToggle(studentId: string, clickedStatus: 'C' | 'I' | 'A' | 'N' | 'U') {
+    setStudents(prev => prev.map(s => {
+      if (s.id !== studentId) return s
+      // If clicking 'U' directly or clicking the currently active status, reset to 'U' (Unchecked)
+      const newStatus = (clickedStatus === 'U' || s.status === clickedStatus) ? 'U' : clickedStatus
+      return { 
+        ...s, 
+        status: newStatus,
+        missingChapters: newStatus === 'I' ? s.missingChapters : ''
+      }
+    }))
   }
 
   function handleMissingChaptersChange(studentId: string, missingChapters: string) {
@@ -114,6 +123,11 @@ export function InteractiveCopyCheckForm({
     toast.info('Marked all students as Complete')
   }
 
+  function handleClearAll() {
+    setStudents(prev => prev.map(s => ({ ...s, status: 'U', missingChapters: '' })))
+    toast.info('Reset all students to Unchecked')
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!selectedClassId || !effectiveSubject || !checkDate) {
@@ -122,7 +136,13 @@ export function InteractiveCopyCheckForm({
     }
 
     if (students.length === 0) {
-      toast.error('No students to save.')
+      toast.error('No students loaded.')
+      return
+    }
+
+    const checkedCount = students.filter(s => s.status !== 'U').length
+    if (checkedCount === 0) {
+      toast.error('No students have been checked. Please mark at least one student before submitting.')
       return
     }
 
@@ -155,10 +175,12 @@ export function InteractiveCopyCheckForm({
 
   const stats = {
     total: students.length,
+    checked: students.filter(s => s.status !== 'U').length,
     complete: students.filter(s => s.status === 'C').length,
     incomplete: students.filter(s => s.status === 'I').length,
     notBrought: students.filter(s => s.status === 'N').length,
     absent: students.filter(s => s.status === 'A').length,
+    unchecked: students.filter(s => s.status === 'U').length,
   }
 
   return (
@@ -298,18 +320,30 @@ export function InteractiveCopyCheckForm({
                   )}
                 </div>
                 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 flex-wrap">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={handleMarkAllComplete}
                     className="h-9 text-xs rounded-xl border-dashed"
+                    title="Mark all students as Complete"
                   >
                     <CheckCheck className="w-3.5 h-3.5 mr-1 text-green-600" />
                     All Complete
                   </Button>
-                  <div className="relative w-56 sm:w-64">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleClearAll}
+                    className="h-9 text-xs rounded-xl border-dashed text-muted-foreground hover:text-foreground"
+                    title="Reset all students to Unchecked so you can check only a few students"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 mr-1" />
+                    Clear / Reset All
+                  </Button>
+                  <div className="relative w-48 sm:w-56">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input 
                       placeholder="Search student..." 
@@ -322,7 +356,7 @@ export function InteractiveCopyCheckForm({
               </div>
 
               {/* Status Counters */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
                 <div className="p-2.5 rounded-xl bg-green-500/10 border border-green-500/20 text-green-700 dark:text-green-400 flex items-center justify-between">
                   <span className="font-medium">Complete</span>
                   <span className="font-bold text-sm">{stats.complete}</span>
@@ -338,6 +372,10 @@ export function InteractiveCopyCheckForm({
                 <div className="p-2.5 rounded-xl bg-orange-500/10 border border-orange-500/20 text-orange-700 dark:text-orange-400 flex items-center justify-between">
                   <span className="font-medium">Absent</span>
                   <span className="font-bold text-sm">{stats.absent}</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-muted/50 border border-border text-muted-foreground flex items-center justify-between col-span-2 sm:col-span-1">
+                  <span className="font-medium">Unchecked</span>
+                  <span className="font-bold text-sm">{stats.unchecked}</span>
                 </div>
               </div>
 
@@ -375,31 +413,45 @@ export function InteractiveCopyCheckForm({
                                     <button
                                       type="button"
                                       onClick={() => handleStatusToggle(student.id, 'C')}
-                                      className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${student.status === 'C' ? 'bg-green-500/20 text-green-600 border border-green-500/30 font-semibold' : 'bg-muted text-muted-foreground hover:bg-green-500/10 hover:text-green-600'}`}
+                                      className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${student.status === 'C' ? 'bg-green-500/20 text-green-600 border border-green-500/30 font-semibold shadow-sm' : 'bg-muted text-muted-foreground hover:bg-green-500/10 hover:text-green-600'}`}
+                                      title={student.status === 'C' ? 'Click to uncheck' : 'Mark Complete'}
                                     >
                                       <Check className="w-3 h-3" /> Complete
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleStatusToggle(student.id, 'I')}
-                                      className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${student.status === 'I' ? 'bg-red-500/20 text-red-600 border border-red-500/30 font-semibold' : 'bg-muted text-muted-foreground hover:bg-red-500/10 hover:text-red-600'}`}
+                                      className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${student.status === 'I' ? 'bg-red-500/20 text-red-600 border border-red-500/30 font-semibold shadow-sm' : 'bg-muted text-muted-foreground hover:bg-red-500/10 hover:text-red-600'}`}
+                                      title={student.status === 'I' ? 'Click to uncheck' : 'Mark Incomplete'}
                                     >
                                       <X className="w-3 h-3" /> Incomplete
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleStatusToggle(student.id, 'N')}
-                                      className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${student.status === 'N' ? 'bg-purple-500/20 text-purple-600 border border-purple-500/30 font-semibold' : 'bg-muted text-muted-foreground hover:bg-purple-500/10 hover:text-purple-600'}`}
+                                      className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${student.status === 'N' ? 'bg-purple-500/20 text-purple-600 border border-purple-500/30 font-semibold shadow-sm' : 'bg-muted text-muted-foreground hover:bg-purple-500/10 hover:text-purple-600'}`}
+                                      title={student.status === 'N' ? 'Click to uncheck' : 'Mark Not Brought'}
                                     >
                                       <BookX className="w-3 h-3" /> Not Brought
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleStatusToggle(student.id, 'A')}
-                                      className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${student.status === 'A' ? 'bg-orange-500/20 text-orange-600 border border-orange-500/30 font-semibold' : 'bg-muted text-muted-foreground hover:bg-orange-500/10 hover:text-orange-600'}`}
+                                      className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${student.status === 'A' ? 'bg-orange-500/20 text-orange-600 border border-orange-500/30 font-semibold shadow-sm' : 'bg-muted text-muted-foreground hover:bg-orange-500/10 hover:text-orange-600'}`}
+                                      title={student.status === 'A' ? 'Click to uncheck' : 'Mark Absent'}
                                     >
                                       <UserMinus className="w-3 h-3" /> Absent
                                     </button>
+                                    {student.status !== 'U' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => handleStatusToggle(student.id, 'U')}
+                                        className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                                        title="Uncheck this student (will not be saved or notified)"
+                                      >
+                                        <MinusCircle className="w-3 h-3" /> Uncheck
+                                      </button>
+                                    )}
                                   </div>
                                   {student.status === 'I' && (
                                     <div className="flex items-center gap-2 animate-in fade-in duration-200">
@@ -425,10 +477,26 @@ export function InteractiveCopyCheckForm({
             </div>
           )}
 
-          <div className="flex justify-end pt-4 border-t border-border">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-border">
+            <div className="text-xs text-muted-foreground">
+              {stats.checked === 0 ? (
+                <span className="text-amber-500/90 font-medium">
+                  No students marked yet. Mark checked students above to save.
+                </span>
+              ) : (
+                <span>
+                  <strong>{stats.checked}</strong> student{stats.checked === 1 ? '' : 's'} marked. 
+                  {stats.unchecked > 0 ? (
+                    <span className="text-muted-foreground/80"> ({stats.unchecked} unchecked students will remain untouched with no messages sent)</span>
+                  ) : (
+                    <span className="text-green-600 font-medium"> (All {stats.total} students checked)</span>
+                  )}
+                </span>
+              )}
+            </div>
             <Button 
               type="submit" 
-              disabled={isSaving || !selectedClassId || !effectiveSubject || students.length === 0}
+              disabled={isSaving || !selectedClassId || !effectiveSubject || stats.checked === 0}
               className="h-11 px-8 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-lg shadow-primary/25 transition-all"
             >
               {isSaving ? (
@@ -439,7 +507,9 @@ export function InteractiveCopyCheckForm({
               ) : (
                 <>
                   <Save className="w-4 h-4 mr-2" />
-                  Submit Checks
+                  {stats.checked === stats.total 
+                    ? 'Submit All Checks' 
+                    : `Submit ${stats.checked} ${stats.checked === 1 ? 'Check' : 'Checks'}`}
                 </>
               )}
             </Button>

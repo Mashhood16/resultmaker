@@ -8,18 +8,19 @@ import { CopyCheckingForm } from './copy-checking-form'
 import { InteractiveCopyCheckForm } from './interactive-copy-check-form'
 import { NotebookLogView } from '../notebook-log-view'
 import { MessageTemplatesView } from '../message-templates-view'
+import { ParentAlertsForm } from './parent-alerts-form'
 import { auth } from '@/auth'
 import { redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
 import { getSchoolMessageTemplates } from '@/lib/message-templates'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { UploadCloud, Database, Calendar, Phone, MessageSquare, Edit3, BookOpen, PenTool, MessageSquareCode } from 'lucide-react'
+import { UploadCloud, Database, Calendar, Phone, MessageSquare, Edit3, BookOpen, PenTool, MessageSquareCode, BellRing } from 'lucide-react'
 
 export default async function UploadsPage({
   searchParams
 }: {
-  searchParams?: { tab?: string }
-} = {}) {
+  searchParams?: { [key: string]: string | string[] | undefined }
+}) {
   const session = await auth()
   if (!session?.user) {
     redirect('/login')
@@ -60,7 +61,7 @@ export default async function UploadsPage({
   })
 
   const schoolTemplates = await getSchoolMessageTemplates(schoolId)
-  const defaultTab = searchParams?.tab || "upload"
+  const defaultTab = (typeof searchParams?.tab === 'string' ? searchParams.tab : Array.isArray(searchParams?.tab) ? searchParams.tab[0] : null) || "upload"
 
   return (
     <div className="p-4 md:p-8 w-full max-w-6xl mx-auto">
@@ -101,6 +102,10 @@ export default async function UploadsPage({
             <TabsTrigger value="queue" className="rounded-none border-b-2 border-transparent data-active:border-green-500 data-active:!bg-transparent data-active:!text-green-500 hover:text-muted-foreground transition-all font-semibold h-12 px-6 flex items-center justify-center text-sm bg-transparent shadow-none whitespace-nowrap">
               <MessageSquare className="w-4 h-4 mr-2" />
               WhatsApp Queue
+            </TabsTrigger>
+            <TabsTrigger value="alerts" className="rounded-none border-b-2 border-transparent data-active:border-rose-500 data-active:!bg-transparent data-active:!text-rose-500 hover:text-muted-foreground transition-all font-semibold h-12 px-6 flex items-center justify-center text-sm bg-transparent shadow-none whitespace-nowrap">
+              <BellRing className="w-4 h-4 mr-2" />
+              Send Parent Notice
             </TabsTrigger>
             <TabsTrigger value="templates" className="rounded-none border-b-2 border-transparent data-active:border-blue-500 data-active:!bg-transparent data-active:!text-blue-500 hover:text-muted-foreground transition-all font-semibold h-12 px-6 flex items-center justify-center text-sm bg-transparent shadow-none whitespace-nowrap">
               <MessageSquareCode className="w-4 h-4 mr-2" />
@@ -155,6 +160,13 @@ export default async function UploadsPage({
               accountId={session.user.id} 
               accountName={session.user.name || (role === 'school' ? 'School Admin' : 'Teacher')} 
               isAdmin={role === 'school' || role === 'admin'} 
+            />
+          </TabsContent>
+          
+          <TabsContent value="alerts" className="mt-0 focus-visible:ring-0 w-full flex justify-center">
+            <ParentAlertsForm 
+              classes={rawClasses}
+              schoolName={schoolRecord?.name || session.user.name || 'Our School'}
             />
           </TabsContent>
           

@@ -377,7 +377,7 @@ export async function getStudentsForCopyCheckAction(
           id: s.id,
           name: s.name,
           rollNumber: s.rollNumber,
-          status: 'C' as const,
+          status: 'U' as const,
           missingChapters: ''
         })),
         hasExistingChecks: false
@@ -404,7 +404,7 @@ export async function getStudentsForCopyCheckAction(
 
     const resultStudents = students.map(s => {
       const rawStatus = checkMap.get(s.id)
-      let status: 'C' | 'I' | 'A' | 'N' = 'C'
+      let status: 'C' | 'I' | 'A' | 'N' | 'U' = 'U'
       let missingChapters = ''
 
       if (rawStatus) {
@@ -468,6 +468,7 @@ export async function saveInteractiveCopyChecksAction(data: {
     const messageTemplates = await getSchoolMessageTemplates(schoolId)
 
     let messagesQueued = 0
+    let checksSaved = 0
 
     await prisma.$transaction(async (tx) => {
       const subject = await tx.subject.upsert({
@@ -481,6 +482,26 @@ export async function saveInteractiveCopyChecksAction(data: {
       for (const check of data.studentChecks) {
         const student = await tx.student.findUnique({ where: { id: check.studentId } })
         if (!student) continue
+
+        // If status is 'U' (Unchecked) or empty, remove any existing check for this date and skip alert
+        if (!check.status || check.status === 'U') {
+          const existingCheck = await tx.notebookCheck.findFirst({
+            where: {
+              studentId: student.id,
+              subjectId: subject.id,
+              checkDate: {
+                gte: startOfDay,
+                lte: endOfDay
+              }
+            }
+          })
+          if (existingCheck) {
+            await tx.notebookCheck.delete({ where: { id: existingCheck.id } })
+          }
+          continue
+        }
+
+        checksSaved++
 
         let finalStatus = check.status
         if (check.status === 'I' && check.missingChapters?.trim()) {
@@ -575,7 +596,7 @@ export async function saveInteractiveCopyChecksAction(data: {
     }, { maxWait: 10000, timeout: 60000 })
 
     revalidatePath('/dashboard/uploads')
-    return { success: true, message: `Successfully queued ${messagesQueued} messages.` }
+    return { success: true, message: `Successfully saved copy checks for ${checksSaved} student${checksSaved === 1 ? '' : 's'} (${messagesQueued} alert${messagesQueued === 1 ? '' : 's'} queued).` }
   } catch (error: any) {
     return { success: false, error: error.message }
   }

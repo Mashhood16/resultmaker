@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
-import { MessageSquare, Clock, CheckCircle2, XCircle, MessageSquareCode } from 'lucide-react'
+import { MessageSquare, Clock, CheckCircle2, XCircle, MessageSquareCode, BellRing } from 'lucide-react'
 import { WhatsAppQueueDeleteButton } from './whatsapp-queue-delete-button'
 import { WhatsAppQueueClearButton } from './whatsapp-queue-clear-button'
 import { WhatsAppQueueEditButton } from './whatsapp-queue-edit-button'
@@ -50,7 +50,15 @@ export async function WhatsAppQueueView({
                 : `Viewing WhatsApp messages queued for your account (${accountName || 'Current Session'}).`}
             </CardDescription>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Link 
+              href="/dashboard/uploads?tab=alerts"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-rose-500/30 text-rose-500 bg-rose-500/10 hover:bg-rose-500/20 transition-colors shadow-sm"
+              title="Send custom parent notice for misbehavior, incomplete work, uniform, etc."
+            >
+              <BellRing className="w-3.5 h-3.5" />
+              Send Parent Notice
+            </Link>
             <Link 
               href="/dashboard/templates"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-primary/30 text-primary bg-primary/10 hover:bg-primary/20 transition-colors shadow-sm"
