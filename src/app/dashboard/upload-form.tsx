@@ -31,7 +31,6 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
   const [remedialSyllabusScope, setRemedialSyllabusScope] = useState<'full' | 'half' | 'custom'>('full')
   const [remedialCustomChapters, setRemedialCustomChapters] = useState('')
   const [remedialRepetitions, setRemedialRepetitions] = useState<'1' | '2' | '3' | '4' | '5'>('3')
-  const [remedialCallParents, setRemedialCallParents] = useState(false)
 
   async function action(formData: FormData) {
     if (!file) {
@@ -203,19 +202,6 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
                       <option value="5">5 times (5 بار لکھیں)</option>
                     </select>
                   </div>
-
-                  {/* Call Parents Checkbox */}
-                  <label className="flex items-center gap-2 pt-1 text-xs text-muted-foreground cursor-pointer select-none">
-                    <input 
-                      type="checkbox"
-                      name="remedialCallParents"
-                      value="true"
-                      checked={remedialCallParents}
-                      onChange={(e) => setRemedialCallParents(e.target.checked)}
-                      className="w-3.5 h-3.5 accent-amber-500 rounded cursor-pointer"
-                    />
-                    <span>Also request parents to visit school / meet teacher</span>
-                  </label>
 
                   <p className="text-[11px] text-amber-600/90 dark:text-amber-400/90 pt-1 border-t border-amber-500/15">
                     ℹ️ Students with marks &lt; {remedialThreshold || 0} will receive this revision task in their WhatsApp result notice.

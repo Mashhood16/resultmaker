@@ -56,15 +56,13 @@ export async function uploadMarksAction(formData: FormData) {
   const remedialSyllabusScope = (formData.get('remedialSyllabusScope') as 'full' | 'half' | 'custom') || 'full'
   const remedialCustomChapters = (formData.get('remedialCustomChapters') as string) || ''
   const remedialRepetitions = (formData.get('remedialRepetitions') as '1' | '2' | '3' | '4' | '5') || '3'
-  const remedialCallParents = formData.get('remedialCallParents') === 'true' || formData.get('remedialCallParents') === 'on'
 
   const remedialConfig: RemedialTaskConfig = {
     enabled: enableRemedialTask,
     thresholdMarks: remedialThreshold,
     syllabusScope: remedialSyllabusScope,
     customChapters: remedialCustomChapters,
-    repetitions: remedialRepetitions,
-    callParents: remedialCallParents
+    repetitions: remedialRepetitions
   }
 
   if (file.size > 10 * 1024 * 1024) {

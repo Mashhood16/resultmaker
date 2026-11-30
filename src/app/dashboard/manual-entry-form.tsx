@@ -30,7 +30,6 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
   const [remedialSyllabusScope, setRemedialSyllabusScope] = useState<'full' | 'half' | 'custom'>('full')
   const [remedialCustomChapters, setRemedialCustomChapters] = useState('')
   const [remedialRepetitions, setRemedialRepetitions] = useState<'1' | '2' | '3' | '4' | '5'>('3')
-  const [remedialCallParents, setRemedialCallParents] = useState(false)
   
   const [marksData, setMarksData] = useState<Record<string, { marksObtained: number | '', isAbsent: boolean }>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -117,8 +116,7 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
         thresholdMarks: Number(remedialThreshold) || 0,
         syllabusScope: remedialSyllabusScope,
         customChapters: remedialCustomChapters,
-        repetitions: remedialRepetitions,
-        callParents: remedialCallParents
+        repetitions: remedialRepetitions
       }
     })
 
@@ -281,39 +279,23 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-                    {/* Repetition Dropdown */}
-                    <div className="space-y-1.5">
-                      <Label htmlFor="manualRemedialRepetitions" className="text-xs font-semibold text-foreground flex items-center justify-between">
-                        <span>Writing Task / Repetitions:</span>
-                        <span className="text-[11px] text-amber-600 font-bold">1x to 5x Dropdown</span>
-                      </Label>
-                      <select
-                        id="manualRemedialRepetitions"
-                        value={remedialRepetitions}
-                        onChange={(e) => setRemedialRepetitions(e.target.value as any)}
-                        className="w-full h-10 px-3 rounded-xl border border-input bg-background text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring"
-                      >
-                        <option value="1">1 time (1 بار لکھیں)</option>
-                        <option value="2">2 times (2 بار لکھیں)</option>
-                        <option value="3">3 times (3 بار لکھیں)</option>
-                        <option value="4">4 times (4 بار لکھیں)</option>
-                        <option value="5">5 times (5 بار لکھیں)</option>
-                      </select>
-                    </div>
-
-                    {/* Call Parents Checkbox */}
-                    <div className="pt-4">
-                      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
-                        <input 
-                          type="checkbox"
-                          checked={remedialCallParents}
-                          onChange={(e) => setRemedialCallParents(e.target.checked)}
-                          className="w-4 h-4 accent-amber-500 rounded cursor-pointer"
-                        />
-                        <span>Also request parents to visit school / meet teacher</span>
-                      </label>
-                    </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="manualRemedialRepetitions" className="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>Writing Task / Repetitions:</span>
+                      <span className="text-[11px] text-amber-600 font-bold">1x to 5x Dropdown</span>
+                    </Label>
+                    <select
+                      id="manualRemedialRepetitions"
+                      value={remedialRepetitions}
+                      onChange={(e) => setRemedialRepetitions(e.target.value as any)}
+                      className="w-full h-10 px-3 rounded-xl border border-input bg-background text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring"
+                    >
+                      <option value="1">1 time (1 بار لکھیں)</option>
+                      <option value="2">2 times (2 بار لکھیں)</option>
+                      <option value="3">3 times (3 بار لکھیں)</option>
+                      <option value="4">4 times (4 بار لکھیں)</option>
+                      <option value="5">5 times (5 بار لکھیں)</option>
+                    </select>
                   </div>
 
                   <p className="text-[11px] text-amber-600/90 dark:text-amber-400/90 pt-1 border-t border-amber-500/15">

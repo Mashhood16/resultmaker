@@ -4,12 +4,12 @@ export interface RemedialTaskConfig {
   syllabusScope: 'full' | 'half' | 'custom'
   customChapters?: string
   repetitions: '1' | '2' | '3' | '4' | '5'
-  callParents?: boolean
 }
 
 /**
  * Builds the respectful, educational remedial / revision message clause.
  * STRICT RULE: Absolutely NO use of words "punishment", "saza", or "سزا".
+ * ONLY contains the syllabus writing task and repetition (no meeting requests).
  */
 export function buildTestRemedialMessage(config: RemedialTaskConfig, marksObtained: number): string | null {
   if (!config.enabled) return null
@@ -31,13 +31,8 @@ export function buildTestRemedialMessage(config: RemedialTaskConfig, marksObtain
   const repRoman = `${repNum} martaba (${repNum} time${repNum === '1' ? '' : 's'})`
   const repUrdu = `${repNum} بار (${repNum} times)`
 
-  let romanText = `📌 Zaroori Hidayat (Revision Task):\nBache ki parhai aur test mein behtari ke liye hidayat di jaati hai ke bacha ${scopeRoman} ko ${repRoman} likh kar kal school aate hi check karwaye.`
-  let urduText = `📌 ضروری ہدایت (دہرائی اور اصلاحی ٹاسک):\nبچے کی پڑھائی اور امتحان میں بہتری کے لیے ہدایت دی جاتی ہے کہ بچہ ${scopeUrdu} کو ${repUrdu} لکھ کر کل سکول آتے ہی لازمی چیک کروائے۔`
-
-  if (config.callParents) {
-    romanText += ` Waldein kal subah school timing mein principal / class teacher se mulaqat ke liye bhi tashreef layein.`
-    urduText += ` والدین کل صبح سکول اوقات میں پرنسپل / کلاس ٹیچر سے ملاقات کے لیے بھی تشریف لائیں۔`
-  }
+  const romanText = `📌 Zaroori Hidayat (Revision Task):\nBache ki parhai aur test mein behtari ke liye hidayat di jaati hai ke bacha ${scopeRoman} ko ${repRoman} likh kar kal school aate hi check karwaye.`
+  const urduText = `📌 ضروری ہدایت (دہرائی اور اصلاحی ٹاسک):\nبچے کی پڑھائی اور امتحان میں بہتری کے لیے ہدایت دی جاتی ہے کہ بچہ ${scopeUrdu} کو ${repUrdu} لکھ کر کل سکول آتے ہی لازمی چیک کروائے۔`
 
   return `\n\n${romanText}\n\n${urduText}`
 }
