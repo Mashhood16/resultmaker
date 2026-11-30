@@ -39,6 +39,7 @@ import {
 import { sendParentNoticeAction } from '../notice-actions'
 import { getStudentsByClassId } from '../manual-entry-actions'
 import { compareRollNumbers } from '@/lib/sort-utils'
+import { ConfirmCallParentsModal } from '@/components/confirm-call-parents-modal'
 
 interface ParentAlertsFormProps {
   classes: Class[]
@@ -66,7 +67,9 @@ export function ParentAlertsForm({ classes, schoolName = 'Muhammad Mashhood Tari
   // -------------------------------------------------------------
   // Column 2: Punishment / Action Required State
   // -------------------------------------------------------------
-  const [punishmentScenarioId, setPunishmentScenarioId] = useState<string>('PARENTS_CALL_AND_WORK')
+  const [punishmentScenarioId, setPunishmentScenarioId] = useState<string>('SUBMIT_TOMORROW_MORNING')
+  const [callParents, setCallParents] = useState<boolean>(false)
+  const [showCallParentsModal, setShowCallParentsModal] = useState<boolean>(false)
   const [meetingTiming, setMeetingTiming] = useState('Tomorrow morning during school hours (8:30 AM to 11:00 AM)')
   const [customPunishmentText, setCustomPunishmentText] = useState('')
   const [strictWarningNoEntry, setStrictWarningNoEntry] = useState(true)
@@ -92,7 +95,8 @@ export function ParentAlertsForm({ classes, schoolName = 'Muhammad Mashhood Tari
         punishmentScenarioId,
         meetingTiming,
         customPunishmentText,
-        strictWarningNoEntry
+        strictWarningNoEntry,
+        callParents
       })
       setCustomMessage(generated)
     }
@@ -106,6 +110,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Muhammad Mashhood Tari
     meetingTiming,
     customPunishmentText,
     strictWarningNoEntry,
+    callParents,
     isManualEdit
   ])
 
@@ -635,6 +640,60 @@ export function ParentAlertsForm({ classes, schoolName = 'Muhammad Mashhood Tari
                   </Badge>
                 </div>
 
+                {/* Crucial Toggle: Ask Parents to Come to School & Meet Me */}
+                <div className="p-3.5 rounded-2xl border border-rose-500/30 bg-rose-500/5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <Users className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                        <span className="text-xs font-bold text-foreground">
+                          Ask Parents to Come to School & Meet Me
+                        </span>
+                        {callParents ? (
+                          <Badge className="text-[10px] px-1.5 py-0 bg-rose-600 text-white font-bold">
+                            YES (بلائیں)
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-muted text-muted-foreground border-border">
+                            OFF (نہیں)
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-muted-foreground font-urdu" dir="rtl">
+                        والدین کو سکول آ کر ملاقات کرنے کا نوٹس بھیجیں
+                      </p>
+                    </div>
+
+                    <label className="relative inline-flex items-center cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={callParents}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setShowCallParentsModal(true)
+                          } else {
+                            setCallParents(false)
+                            setIsManualEdit(false)
+                            toast.info('Parent meeting request turned off')
+                          }
+                        }}
+                        className="sr-only peer"
+                      />
+                      <div className="w-10 h-6 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-600"></div>
+                    </label>
+                  </div>
+
+                  {!callParents ? (
+                    <p className="text-[11px] text-muted-foreground pt-1 border-t border-rose-500/15">
+                      🔒 <strong>OFF by default:</strong> Messages will <u>never</u> ask parents to visit school unless this toggle is explicitly turned ON.
+                    </p>
+                  ) : (
+                    <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium pt-1 border-t border-rose-500/15">
+                      ⚠️ <strong>ACTIVE:</strong> The message will ask parents to physically come to school and meet you.
+                    </p>
+                  )}
+                </div>
+
                 {/* Punishment Scenario Selector */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-foreground flex items-center justify-between">
@@ -665,34 +724,36 @@ export function ParentAlertsForm({ classes, schoolName = 'Muhammad Mashhood Tari
                   </select>
                 </div>
 
-                {/* Meeting Timing / When parents should come */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                    <span>Meeting Timing / Deadline (ملاقات کا وقت یا ڈیڈ لائن)</span>
-                    <span className="text-[11px] text-muted-foreground">Select or type</span>
-                  </label>
-                  <select
-                    value={meetingTiming}
-                    onChange={(e) => {
-                      setMeetingTiming(e.target.value)
-                      setIsManualEdit(false)
-                    }}
-                    className="w-full h-10 px-3 py-1.5 rounded-xl border border-input bg-background text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring mb-1.5"
-                  >
-                    {MEETING_TIME_PRESETS.map((timing, idx) => (
-                      <option key={idx} value={timing}>{timing}</option>
-                    ))}
-                  </select>
-                  <Input
-                    placeholder="Custom meeting timing or deadline..."
-                    value={meetingTiming}
-                    onChange={(e) => {
-                      setMeetingTiming(e.target.value)
-                      setIsManualEdit(false)
-                    }}
-                    className="h-9 text-xs bg-background"
-                  />
-                </div>
+                {/* Meeting Timing / When parents should come (Only shown when callParents is ON) */}
+                {callParents && (
+                  <div className="space-y-1.5 p-3 rounded-2xl bg-muted/40 border border-border animate-in fade-in duration-200">
+                    <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>Meeting Timing (ملاقات کا وقت)</span>
+                      <span className="text-[11px] text-muted-foreground">Select or type</span>
+                    </label>
+                    <select
+                      value={meetingTiming}
+                      onChange={(e) => {
+                        setMeetingTiming(e.target.value)
+                        setIsManualEdit(false)
+                      }}
+                      className="w-full h-10 px-3 py-1.5 rounded-xl border border-input bg-background text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring mb-1.5"
+                    >
+                      {MEETING_TIME_PRESETS.map((timing, idx) => (
+                        <option key={idx} value={timing}>{timing}</option>
+                      ))}
+                    </select>
+                    <Input
+                      placeholder="Custom meeting timing or deadline..."
+                      value={meetingTiming}
+                      onChange={(e) => {
+                        setMeetingTiming(e.target.value)
+                        setIsManualEdit(false)
+                      }}
+                      className="h-9 text-xs bg-background"
+                    />
+                  </div>
+                )}
 
                 {/* Strict Warning Checkbox */}
                 <div className="p-3 rounded-xl bg-card border border-rose-500/20 space-y-2">
@@ -1004,6 +1065,22 @@ export function ParentAlertsForm({ classes, schoolName = 'Muhammad Mashhood Tari
 
         </form>
       </CardContent>
+
+      <ConfirmCallParentsModal
+        isOpen={showCallParentsModal}
+        onConfirm={() => {
+          setCallParents(true)
+          setShowCallParentsModal(false)
+          setIsManualEdit(false)
+          toast.success('Parent meeting request enabled')
+        }}
+        onCancel={() => {
+          setShowCallParentsModal(false)
+        }}
+        title="Are you sure? (والدین کو سکول بلانا چاہتے ہیں؟)"
+        description="Are you sure you want to ask parents to come to school and meet you? This will include an in-person meeting instruction in the WhatsApp message sent to parents."
+        urduPrompt="کیا آپ واقعی والدین کو سکول بلا کر ملاقات کرنے کا نوٹس بھیجنا چاہتے ہیں؟ اس میسج میں والدین کو سکول آ کر استاد سے ملاقات کرنے کی باقاعدہ ہدایت شامل ہو گی۔"
+      />
     </Card>
   )
 }

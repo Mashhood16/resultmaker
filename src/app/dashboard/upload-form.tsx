@@ -7,10 +7,11 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
-import { UploadCloud, FileSpreadsheet, Loader2, Sparkles, BookOpen } from 'lucide-react'
+import { UploadCloud, FileSpreadsheet, Loader2, Sparkles, BookOpen, Users } from 'lucide-react'
 import { useFormStatus } from 'react-dom'
 import { DownloadTemplateModal } from '@/components/download-template-modal'
 import { CHECK_DAY_OPTIONS } from '@/lib/remedial-task'
+import { ConfirmCallParentsModal } from '@/components/confirm-call-parents-modal'
 
 function SubmitButton() {
   const { pending } = useFormStatus()
@@ -33,6 +34,8 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
   const [remedialCustomChapters, setRemedialCustomChapters] = useState('')
   const [remedialRepetitions, setRemedialRepetitions] = useState<'1' | '2' | '3' | '4' | '5'>('3')
   const [remedialCheckDay, setRemedialCheckDay] = useState('tomorrow')
+  const [remedialCallParents, setRemedialCallParents] = useState(false)
+  const [showCallParentsModal, setShowCallParentsModal] = useState(false)
 
   async function action(formData: FormData) {
     if (!file) {
@@ -224,6 +227,47 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
                     </select>
                   </div>
 
+                  {/* Ask Parents to Visit School Toggle */}
+                  <div className="p-2.5 rounded-xl border border-rose-500/25 bg-rose-500/5 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                          <Users className="w-3.5 h-3.5 text-rose-500" />
+                          <span>Ask Parents to Visit School & Meet Me</span>
+                        </span>
+                        <span className="text-[10px] text-muted-foreground block font-urdu" dir="rtl">
+                          والدین کو سکول آ کر ملاقات کی ہدایت بھیجیں
+                        </span>
+                      </div>
+                      <label className="relative inline-flex items-center cursor-pointer select-none">
+                        <input 
+                          type="checkbox"
+                          checked={remedialCallParents}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setShowCallParentsModal(true)
+                            } else {
+                              setRemedialCallParents(false)
+                              toast.info('Parent meeting request turned off')
+                            }
+                          }}
+                          className="sr-only peer"
+                        />
+                        <div className="w-8 h-4 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-rose-500"></div>
+                      </label>
+                    </div>
+                    <input type="hidden" name="remedialCallParents" value={remedialCallParents ? 'true' : 'false'} />
+                    {!remedialCallParents ? (
+                      <p className="text-[10px] text-muted-foreground pt-1 border-t border-rose-500/10">
+                        🔒 <strong>OFF by default:</strong> Notice will only give revision task without calling parents to school.
+                      </p>
+                    ) : (
+                      <p className="text-[10px] text-rose-500 font-semibold pt-1 border-t border-rose-500/15">
+                        ⚠️ <strong>ACTIVE:</strong> Result notice will instruct parents to visit school and meet you.
+                      </p>
+                    )}
+                  </div>
+
                   <p className="text-[11px] text-amber-600/90 dark:text-amber-400/90 pt-1 border-t border-amber-500/15">
                     ℹ️ Students with marks &lt; {remedialThreshold || 0} will receive this revision task in their WhatsApp result notice.
                   </p>
@@ -266,6 +310,21 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
             </div>
           </form>
         </CardContent>
+
+        <ConfirmCallParentsModal
+          isOpen={showCallParentsModal}
+          onConfirm={() => {
+            setRemedialCallParents(true)
+            setShowCallParentsModal(false)
+            toast.success('Parent meeting request enabled for low marks')
+          }}
+          onCancel={() => {
+            setShowCallParentsModal(false)
+          }}
+          title="Are you sure? (والدین کو سکول بلانا چاہتے ہیں؟)"
+          description="Are you sure you want to ask parents to visit school and meet you for students scoring below the threshold?"
+          urduPrompt="کیا آپ واقعی کم نمبر والے بچوں کے والدین کو سکول آ کر ملاقات کرنے کا میسج بھیجنا چاہتے ہیں؟"
+        />
       </Card>
     </div>
   )
