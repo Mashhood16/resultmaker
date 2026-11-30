@@ -9,7 +9,7 @@ import { revalidatePath } from 'next/cache'
 import { requireSchoolOrTeacherAccess } from './auth-utils'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
 import { getSchoolMessageTemplates, formatMessageTemplate } from '@/lib/message-templates'
-import { buildTestRemedialMessage, RemedialTaskConfig } from '@/lib/remedial-task'
+import { buildTestRemedialClause, insertRemedialIntoTestMessage, RemedialTaskConfig } from '@/lib/remedial-task'
 
 function findKey(row: Record<string, any>, possibleKeys: string[]) {
   const keys = Object.keys(row)
@@ -274,9 +274,9 @@ export async function uploadMarksAction(formData: FormData) {
           }
           
           if (!data.isAbsent && remedialConfig.enabled && data.marksObtained < remedialConfig.thresholdMarks) {
-            const remedialClause = buildTestRemedialMessage(remedialConfig, data.marksObtained);
+            const remedialClause = buildTestRemedialClause(remedialConfig, data.marksObtained);
             if (remedialClause) {
-              urduMessage += remedialClause;
+              urduMessage = insertRemedialIntoTestMessage(urduMessage, remedialClause);
             }
           }
           

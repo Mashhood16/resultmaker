@@ -440,19 +440,22 @@ export function buildDynamicNoticeTemplate(input: NoticeBuilderInput): string {
       break
   }
 
-  // Build Task / Repetition Clause
+  // 2. Task / Completion instruction
   let romanUrduTask = ''
   let urduTask = ''
 
   if (['TEST_TASK_INCOMPLETE', 'TEST_TASK_NOT_STARTED', 'TEST_TASK_COPY_NOT_BROUGHT'].includes(workScenarioId)) {
-    romanUrduTask = `\n\n📌 Zaroori Hidayat: Waldein bache se ye kaam mukammal karwa kar kal jama karwayen (ye kaam kal check ho ga).`
-    urduTask = `\n\n📌 ضروری ہدایت: والدین بچے سے یہ کام مکمل کروا کر کل جمع کروائیں (یہ کام کل چیک ہو گا)۔`
+    romanUrduTask = ` Waldein bache se ye kaam mukammal karwa kar kal jama karwayen, ye kaam kal check ho ga.`
+    urduTask = ` والدین بچے سے یہ کام مکمل کروا کر کل جمع کروائیں، یہ کام کل چیک ہو گا۔`
   } else if (rep.value !== 'none' && rep.romanUrdu) {
-    romanUrduTask = `\n\n📌 Zaroori Task (Revision / Home Task): Bache ko ye kaam ${rep.romanUrdu} aur kal jama karwana hoga (kal check ho ga).`
-    urduTask = `\n\n📌 ضروری ٹاسک (ہوم ٹاسک / دہرائی): بچے کو یہ کام ${rep.urdu} اور کل جمع کروانا ہوگا (کل چیک ہو گا)۔`
+    romanUrduTask = ` Bacha behtari ke liye ye kaam ${rep.romanUrdu} likh kar kal jama karwaye (ye kaam kal check ho ga).`
+    urduTask = ` بچہ بہتری کے لیے یہ کام ${rep.urdu} لکھ کر کل جمع کروائے (یہ کام کل چیک ہو گا۔)`
+  } else if (workScenarioId === 'NOTEBOOK_NOT_BROUGHT') {
+    romanUrduTask = ` Bacha kal copy lazmi sath laye taake checking mukammal ho sakay.`
+    urduTask = ` بچہ کل کاپی لازمی ساتھ لائے تاکہ چیکنگ مکمل ہو سکے۔`
   }
 
-  // Build Consequence / Action Clause
+  // 3. Action / Consequence (Natural sentences, NO headings or emojis!)
   let romanUrduAction = ''
   let urduAction = ''
 
@@ -460,84 +463,62 @@ export function buildDynamicNoticeTemplate(input: NoticeBuilderInput): string {
   const meetingTimeUrdu = meetingTiming.trim() ? meetingTiming.trim() : 'کل سکول اوقات میں'
 
   switch (punishmentScenarioId) {
-    case 'PARENTS_CALL_AND_WORK':
-      if (callParents) {
-        romanUrduAction = `\n\n🚨 Zaroori Action: Waldein ${meetingTimeClean} principal / class teacher se mulaqat ke liye lazmi tashreef layein aur bache ka mukammal kaam hamrah layein.`
-        urduAction = `\n\n🚨 ضروری کارروائی: والدین ${meetingTimeUrdu} پرنسپل / کلاس ٹیچر سے ملاقات کے لیے لازمی تشریف لائیں اور بچے کا مکمل کام ساتھ لائیں۔`
-      } else {
-        romanUrduAction = `\n\n📌 Hidayat: Waldein bache se ye kaam mukammal karwa kar kal jama karwayen (ye kaam kal check ho ga).`
-        urduAction = `\n\n📌 ہدایت: والدین بچے سے یہ کام مکمل کروا کر کل جمع کروائیں (یہ کام کل چیک ہو گا)۔`
-      }
-      break
-    case 'PARENTS_CALL_SCHOOL':
-      if (callParents) {
-        romanUrduAction = `\n\n🚨 Waldein ki Mulaqat: Waldein se iltamas hai ke bache ki talimi karkardagi ke silsile mein ${meetingTimeClean} school tashreef layein aur mulaqat karein.`
-        urduAction = `\n\n🚨 والدین کی ملاقات: والدین سے التماس ہے کہ بچے کے تعلیمی معاملات پر گفتگو کے لیے ${meetingTimeUrdu} سکول تشریف لائیں۔`
-      } else {
-        romanUrduAction = `\n\n💡 Tawajah: Waldein bache ki parhai aur karkardagi par ghar mein makhsoos tawajah dein.`
-        urduAction = `\n\n💡 توجہ: والدین بچے کی پڑھائی اور کارکردگی پر گھر میں خصوصی توجہ دیں۔`
-      }
-      break
-    case 'WRITE_N_TIMES_ONLY':
-      romanUrduAction = `\n\n⚠️ Hidayat: Ye kaam kal jama karwana hai (kal check ho ga).`
-      urduAction = `\n\n⚠️ ہدایت: یہ کام کل جمع کروانا ہے (کل چیک ہو گا)۔`
-      break
     case 'NO_CLASS_ENTRY_WORK':
-      romanUrduAction = `\n\n🚫 Notice: Kaam mukammal check karwaye baghair bache ko class mein baithne ki ijazat hargiz nahi di jaye gi (ye kaam kal check ho ga).`
-      urduAction = `\n\n🚫 نوٹس: کام مکمل چیک کروائے بغیر بچے کو کلاس میں بیٹھنے کی ہرگز اجازت نہیں دی جائے گی (یہ کام کل چیک ہو گا)۔`
-      break
-    case 'NO_CLASS_ENTRY_PARENTS':
-      if (callParents) {
-        romanUrduAction = `\n\n🚫 Strict Warning: Waldein ke school tashreef laane aur mulaqat karne tak bache ko class mein baithne ki ijazat nahi hogi.`
-        urduAction = `\n\n🚫 سخت تنبیہ: والدین کے سکول تشریف لانے اور ملاقات کرنے تک بچے کو کلاس میں بیٹھنے کی اجازت نہیں ہوگی۔`
-      } else {
-        romanUrduAction = `\n\n🚫 Notice: Kaam mukammal check karwaye baghair bache ko class mein baithne ki ijazat hargiz nahi di jaye gi (ye kaam kal check ho ga).`
-        urduAction = `\n\n🚫 نوٹس: کام مکمل چیک کروائے بغیر بچے کو کلاس میں بیٹھنے کی ہرگز اجازت نہیں دی جائے گی (یہ کام کل چیک ہو گا)۔`
-      }
+      romanUrduAction = ` Kaam mukammal check karwaye baghair bache ko class mein baithne ki ijazat nahi di jaye gi.`
+      urduAction = ` کام مکمل چیک کروائے بغیر بچے کو کلاس میں بیٹھنے کی اجازت نہیں دی جائے گی۔`
       break
     case 'DETENTION_STAY_BACK':
-      romanUrduAction = `\n\n⏱️ Detention Notice: Bache ko chutti ke baad 45 minute school mein rok kar ye kaam mukammal karwaya jaye ga.`
-      urduAction = `\n\n⏱️ ڈٹینشن نوٹس: بچے کو چھٹی کے بعد 45 منٹ سکول میں روک کر کام مکمل کروایا جائے گا۔`
-      break
-    case 'SUBMIT_TOMORROW_MORNING':
-      romanUrduAction = `\n\n⏰ Deadline: Kal ye kaam jama karwana hai (kal check ho ga).`
-      urduAction = `\n\n⏰ ڈیڈ لائن: کل یہ کام جمع کروانا ہے (کل چیک ہو گا)۔`
+      romanUrduAction = ` Bache ko chutti ke baad 45 minute school mein rok kar ye kaam mukammal karwaya jaye ga.`
+      urduAction = ` بچے کو چھٹی کے بعد 45 منٹ سکول میں روک کر کام مکمل کروایا جائے گا۔`
       break
     case 'SIGN_DIARY_DAILY':
-      romanUrduAction = `\n\n✍️ Waldein ki Nigrani: Waldein rozana bache ki school diary aur copies check karein aur baqaidgi se dastakhat karein.`
-      urduAction = `\n\n✍️ والدین کی نگرانی: والدین روزانہ بچے کی سکول ڈائری اور کاپیاں چیک کریں اور باقاعدگی سے دستخط فرمائیں۔`
+      romanUrduAction = ` Waldein rozana bache ki school diary aur copies check karein aur dastakhat karein.`
+      urduAction = ` والدین روزانہ بچے کی سکول ڈائری اور کاپیاں چیک کریں اور دستخط فرمائیں۔`
       break
     case 'FINAL_WARNING':
-      romanUrduAction = `\n\n🔴 Akhri Warning: Ye aakhri tehreeri warning hai. Dobara aisi shikayat par bache ko school se suspend kar diya jaye ga.`
-      urduAction = `\n\n🔴 آخری وارننگ: یہ آخری تحریری وارننگ ہے۔ دوبارہ ایسی شکایت پر بچے کو سکول سے معطل کر دیا جائے گا۔`
+      romanUrduAction = ` Ye aakhri tehreeri warning hai, dobara aisi shikayat par bache ko suspend kar diya jaye ga.`
+      urduAction = ` یہ آخری تحریری وارننگ ہے، دوبارہ ایسی شکایت پر بچے کو معطل کر دیا جائے گا۔`
       break
     case 'SUPERVISION_REMINDER':
-      romanUrduAction = `\n\n💡 Request: Waldein se guzarish hai ke bache ki parhai par ghar mein makhsoos waqt dein taake bache ka mustaqbil behtar ho sakay.`
-      urduAction = `\n\n💡 التماس: والدین سے گزارش ہے کہ بچے کی پڑھائی پر گھر میں خصوصی توجہ دیں تاکہ اس کا مستقبل بہتر ہو سکے۔`
+      romanUrduAction = ` Waldein se guzarish hai ke bache ki parhai par ghar mein makhsoos waqt dein taake mustaqbil behtar ho sakay.`
+      urduAction = ` والدین سے گزارش ہے کہ بچے کی پڑھائی پر گھر میں خصوصی توجہ دیں تاکہ اس کا مستقبل بہتر ہو سکے۔`
       break
     case 'CUSTOM_PUNISHMENT':
-    default:
       if (customPunishmentText.trim()) {
-        romanUrduAction = `\n\n🚨 Action: ${customPunishmentText.trim()}`
-        urduAction = `\n\n🚨 کارروائی: ${customPunishmentText.trim()}`
+        romanUrduAction = ` ${customPunishmentText.trim()}`
+        urduAction = ` ${customPunishmentText.trim()}`
       }
+      break
+    default:
       break
   }
 
-  // If callParents toggle is ON and the scenario didn't already output a meeting clause, append it!
-  if (callParents && !['PARENTS_CALL_AND_WORK', 'PARENTS_CALL_SCHOOL', 'NO_CLASS_ENTRY_PARENTS'].includes(punishmentScenarioId)) {
-    romanUrduAction += `\n\n🚨 Waldein ki Mulaqat: Waldein se iltamas hai ke bache ki talimi karkardagi ke silsile mein ${meetingTimeClean} school tashreef layein aur mulaqat karein.`
-    urduAction += `\n\n🚨 والدین کی ملاقات: والدین سے التماس ہے کہ بچے کے تعلیمی معاملات پر گفتگو کے لیے ${meetingTimeUrdu} سکول تشریف لائیں۔`
+  // 4. In-Person Parent Meeting (ONLY when callParents toggle is ON!)
+  let romanUrduMeeting = ''
+  let urduMeeting = ''
+  if (callParents) {
+    romanUrduMeeting = ` Waldein ${meetingTimeClean} mulaqat ke liye school tashreef layein.`
+    urduMeeting = ` والدین ${meetingTimeUrdu} ملاقات کے لیے سکول تشریف لائیں۔`
   }
 
-  // If strict warning is checked and not already mentioned
-  if (strictWarningNoEntry && punishmentScenarioId !== 'NO_CLASS_ENTRY_WORK' && punishmentScenarioId !== 'NO_CLASS_ENTRY_PARENTS') {
-    romanUrduAction += `\n(Wazeh rahe ke hidayat par amal na hone ki soorat mein bache ko class mein baithne ki ijazat nahi di jaye gi).`
-    urduAction += `\n(واضح رہے کہ ہدایت پر عمل نہ ہونے کی صورت میں بچے کو کلاس میں بیٹھنے کی اجازت نہیں دی جائے گی)۔`
+  // 5. Strict warning if checked
+  let romanUrduStrict = ''
+  let urduStrict = ''
+  if (strictWarningNoEntry && punishmentScenarioId !== 'NO_CLASS_ENTRY_WORK') {
+    romanUrduStrict = ` Kaam mukammal na hone par bache ko class mein baithne ki ijazat nahi di jaye gi.`
+    urduStrict = ` کام مکمل نہ ہونے پر بچے کو کلاس میں بیٹھنے کی اجازت نہیں دی جائے گی۔`
   }
 
-  const finalRomanUrdu = `Assalam o Alaikum! Barae meharbani muttala rahein ke ${romanUrduDeficiency}${romanUrduTask}${romanUrduAction}`
-  const finalUrdu = `السلام علیکم! براہ مہربانی مطلع رہیں کہ ${urduDeficiency}${urduTask}${urduAction}`
+  // Closing sentence for general cases
+  let romanUrduClosing = ''
+  let urduClosing = ''
+  if (!['TEST_TASK_INCOMPLETE', 'TEST_TASK_NOT_STARTED', 'TEST_TASK_COPY_NOT_BROUGHT', 'MISBEHAVIOR'].includes(workScenarioId)) {
+    romanUrduClosing = ` Barae meharbani bache ki parhai par tawajah dein.`
+    urduClosing = ` براہ مہربانی بچے کی پڑھائی پر توجہ دیں۔`
+  }
+
+  const finalRomanUrdu = `Assalam o Alaikum. ${romanUrduDeficiency}${romanUrduTask}${romanUrduAction}${romanUrduMeeting}${romanUrduStrict}${romanUrduClosing}`.replace(/\s+/g, ' ').trim()
+  const finalUrdu = `السلام علیکم! ${urduDeficiency}${urduTask}${urduAction}${urduMeeting}${urduStrict}${urduClosing}`.replace(/\s+/g, ' ').trim()
 
   return `${finalRomanUrdu}\n\n${finalUrdu}`
 }
@@ -560,17 +541,7 @@ export const NOTICE_REASONS: NoticeReason[] = [
       { key: 'date', label: 'Date', sample: '30 Nov 2026' },
       { key: 'schoolName', label: 'School Name', sample: 'The Knowledge Academy' }
     ],
-    defaultTemplate: `Assalam o Alaikum! Barae meharbani muttala rahein ke aap ke bache {studentName} (Class {className}) ne aaj ka matlooba kaam mukammal nahi kiya.
-
-📌 Zaroori Task (Revision / Home Task): Bache ko ye kaam 3 martaba (3 times) likh kar kal jama karwana hoga (ye kaam kal check ho ga).
-
-🚨 Zaroori Action: Waldein kal subah school timing mein principal / class teacher se mulaqat ke liye lazmi tashreef layein. Kaam mukammal na hone aur waldein ke na aane ki soorat mein bache ko class mein baithne ki ijazat nahi di jaye gi.
-
-السلام علیکم! براہ مہربانی مطلع رہیں کہ آپ کے بچے {studentUrduName} نے آج کا مطلوبہ کام مکمل نہیں کیا۔
-
-📌 ضروری ٹاسک (ہوم ٹاسک / دہرائی): بچے کو یہ کام 3 بار (3 times) لکھ کر کل جمع کروانا ہوگا (یہ کام کل چیک ہو گا)۔
-
-🚨 ضروری کارروائی: والدین کل صبح سکول اوقات میں پرنسپل / کلاس ٹیچر سے ملاقات کے لیے لازمی تشریف لائیں۔ کام مکمل نہ ہونے اور والدین کی عدم تشریف آوری کی صورت میں بچے کو کلاس میں بیٹھنے کی اجازت نہیں دی جائے گی۔`
+    defaultTemplate: `Assalam o Alaikum. Aap ke bache {studentName} (Class {className}) ne aaj ka matlooba kaam mukammal nahi kiya. Bacha ye kaam 3 martaba (3 times) likh kar kal jama karwaye, ye kaam kal check ho ga. Barae meharbani bache ki parhai par tawajah dein.\n\nالسلام علیکم! آپ کے بچے {studentUrduName} نے آج کا مطلوبہ کام مکمل نہیں کیا۔ بچہ یہ کام 3 بار (3 times) لکھ کر کل جمع کروائے، یہ کام کل چیک ہو گا۔ براہ مہربانی بچے کی پڑھائی پر توجہ دیں۔`
   },
   {
     id: 'MISBEHAVIOR',
@@ -586,13 +557,7 @@ export const NOTICE_REASONS: NoticeReason[] = [
       { key: 'date', label: 'Date', sample: '30 Nov 2026' },
       { key: 'schoolName', label: 'School Name', sample: 'The Knowledge Academy' }
     ],
-    defaultTemplate: `Assalam o Alaikum! Barae meharbani muttala rahein ke aap ke bache {studentName} (Class {className}) ka rawaiyya aaj school mein ghair munasib (misbehavior / indiscipline) raha aur us ne classroom ke mahool ko mutasir kiya.
-
-🚨 Zaroori Action: Waldein kal subah school timing mein principal / class teacher se mulaqat ke liye lazmi tashreef layein.
-
-السلام علیکم! براہ مہربانی مطلع رہیں کہ آپ کے بچے {studentUrduName} کا رویہ آج سکول میں نامناسب رہا اور اس نے کلاس کے نظم و ضبط کو متاثر کیا۔
-
-🚨 ضروری کارروائی: والدین کل صبح سکول اوقات میں پرنسپل / کلاس ٹیچر سے ملاقات کے لیے لازمی تشریف لائیں۔`
+    defaultTemplate: `Assalam o Alaikum. Aap ke bache {studentName} (Class {className}) ka rawaiyya aaj school mein ghair munasib raha aur classroom ke mahool ko mutasir kiya. Waldein kal school timing mein mulaqat ke liye school tashreef layein.\n\nالسلام علیکم! آپ کے بچے {studentUrduName} کا رویہ آج سکول میں نامناسب رہا اور اس نے کلاس کے نظم و ضبط کو متاثر کیا۔ والدین کل سکول اوقات میں پرنسپل / کلاس ٹیچر سے ملاقات کے لیے لازمی تشریف لائیں۔`
   },
   {
     id: 'PARENT_MEETING',
@@ -708,8 +673,16 @@ export function formatNoticeTemplate(
   templateContent: string,
   variables: Record<string, string | number | null | undefined>
 ): string {
+  const vars = { ...variables }
+  if (vars.className) {
+    const rawClass = String(vars.className).trim()
+    if (/class\s+\{className\}/i.test(templateContent)) {
+      vars.className = rawClass.replace(/^(class|grade)\s+/i, '')
+    }
+  }
+
   return templateContent.replace(/\{(\w+)\}/g, (match, key) => {
-    const val = variables[key]
+    const val = vars[key]
     if (val !== undefined && val !== null) {
       return String(val)
     }

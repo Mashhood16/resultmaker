@@ -7,7 +7,7 @@ import { revalidatePath } from 'next/cache'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
 import { compareRollNumbers } from '@/lib/sort-utils'
 import { getSchoolMessageTemplates, formatMessageTemplate } from '@/lib/message-templates'
-import { buildTestRemedialMessage, RemedialTaskConfig } from '@/lib/remedial-task'
+import { buildTestRemedialClause, insertRemedialIntoTestMessage, RemedialTaskConfig } from '@/lib/remedial-task'
 
 export async function getStudentsByClassId(classId: string) {
   const session = await auth()
@@ -127,9 +127,9 @@ export async function uploadManualMarksAction(data: {
         }
         
         if (!studentData.isAbsent && data.remedialConfig?.enabled && studentData.marksObtained < data.remedialConfig.thresholdMarks) {
-          const remedialClause = buildTestRemedialMessage(data.remedialConfig, studentData.marksObtained);
+          const remedialClause = buildTestRemedialClause(data.remedialConfig, studentData.marksObtained);
           if (remedialClause) {
-            urduMessage += remedialClause;
+            urduMessage = insertRemedialIntoTestMessage(urduMessage, remedialClause);
           }
         }
         

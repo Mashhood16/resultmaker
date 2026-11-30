@@ -186,7 +186,8 @@ export function ParentAlertsForm({ classes, schoolName = 'Muhammad Mashhood Tari
       punishmentScenarioId,
       meetingTiming,
       customPunishmentText,
-      strictWarningNoEntry
+      strictWarningNoEntry,
+      callParents
     })
     setCustomMessage(generated)
     setIsManualEdit(false)
@@ -293,7 +294,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Muhammad Mashhood Tari
       date: today
     })
 
-    return includeFooter ? `${replaced}\n\nRegards\n${schoolName}` : replaced
+    return includeFooter ? `${replaced}\n\n${schoolName}` : replaced
   }, [customMessage, selectedStudentIds, students, selectedClass, schoolName, includeFooter])
 
   async function handleSend(e: React.FormEvent) {

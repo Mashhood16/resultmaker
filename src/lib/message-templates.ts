@@ -182,19 +182,28 @@ export const TEMPLATE_DEFINITIONS: Record<TemplateType, TemplateDefinition> = {
     variables: [
       { key: 'schoolName', label: 'Sender / School Name', sample: 'Muhammad Mashhood Tariq' }
     ],
-    defaultContent: `Regards\nMuhammad Mashhood Tariq`
+    defaultContent: `Muhammad Mashhood Tariq`
   }
 }
 
 /**
  * Replaces placeholders like {studentName} in template with provided variable values.
+ * Automatically prevents duplicate "Class Class 7" if className already has "Class ".
  */
 export function formatMessageTemplate(
   templateContent: string,
   variables: Record<string, string | number | null | undefined>
 ): string {
+  const vars = { ...variables }
+  if (vars.className) {
+    const rawClass = String(vars.className).trim()
+    if (/class\s+\{className\}/i.test(templateContent)) {
+      vars.className = rawClass.replace(/^(class|grade)\s+/i, '')
+    }
+  }
+
   return templateContent.replace(/\{(\w+)\}/g, (match, key) => {
-    const val = variables[key]
+    const val = vars[key]
     if (val !== undefined && val !== null) {
       return String(val)
     }

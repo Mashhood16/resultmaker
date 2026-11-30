@@ -26,13 +26,16 @@ export const CHECK_DAY_OPTIONS: CheckDayOption[] = [
   { value: 'sunday', label: 'Sunday (اتوار)', romanUrdu: 'Itwar (Sunday) ko', urdu: 'اتوار (Sunday) کو' }
 ]
 
+export interface RemedialClause {
+  roman: string
+  urdu: string
+}
+
 /**
- * Builds the respectful, educational remedial / revision message clause.
+ * Builds clean, natural sentence clauses for test revision without robotic headings.
  * STRICT RULE: Absolutely NO use of words "punishment", "saza", or "سزا".
- * Incorporates the selected day of the week when the work will be checked.
- * STRICT PARENT CALL RULE: Only includes parent meeting request when callParents is explicitly TRUE.
  */
-export function buildTestRemedialMessage(config: RemedialTaskConfig, marksObtained: number): string | null {
+export function buildTestRemedialClause(config: RemedialTaskConfig, marksObtained: number): RemedialClause | null {
   if (!config.enabled) return null
   if (marksObtained >= config.thresholdMarks) return null
 
@@ -61,13 +64,66 @@ export function buildTestRemedialMessage(config: RemedialTaskConfig, marksObtain
     ? 'کل جمع کروائے (یہ کام کل چیک ہو گا)' 
     : `${selectedDay.urdu} جمع کروائے (یہ کام ${selectedDay.urdu} چیک ہو گا)`
 
-  let romanText = `📌 Zaroori Hidayat (Revision Task):\nBache ki parhai aur test mein behtari ke liye hidayat di jaati hai ke bacha ${scopeRoman} ko ${repRoman} likh kar ${romanDayText}.`
-  let urduText = `📌 ضروری ہدایت (دہرائی اور اصلاحی ٹاسک):\nبچے کی پڑھائی اور امتحان میں بہتری کے لیے ہدایت دی جاتی ہے کہ بچہ ${scopeUrdu} کو ${repUrdu} لکھ کر ${urduDayText}۔`
+  let roman = `Bacha behtari ke liye ${scopeRoman} ko ${repRoman} likh kar ${romanDayText}.`
+  let urdu = `بچہ بہتری کے لیے ${scopeUrdu} کو ${repUrdu} لکھ کر ${urduDayText}۔`
 
   if (config.callParents) {
-    romanText += `\n\n🚨 Waldein ki Mulaqat: Waldein se iltamas hai ke bache ke silsile mein kal school timing mein tashreef layein aur mulaqat karein.`
-    urduText += `\n\n🚨 والدین کی ملاقات: والدین سے التماس ہے کہ بچے کے تعلیمی معاملات پر گفتگو کے لیے کل سکول اوقات میں تشریف لائیں اور استاد سے ملاقات فرمائیں۔`
+    roman += ` Waldein kal school timing mein mulaqat ke liye school tashreef layein.`
+    urdu += ` والدین کل سکول اوقات میں ملاقات کے لیے سکول تشریف لائیں۔`
   }
 
-  return `\n\n${romanText}\n\n${urduText}`
+  return { roman, urdu }
+}
+
+/**
+ * Builds the respectful, educational remedial / revision message clause.
+ * STRICT RULE: Absolutely NO use of words "punishment", "saza", or "سزا".
+ * Incorporates the selected day of the week when the work will be checked.
+ * STRICT PARENT CALL RULE: Only includes parent meeting request when callParents is explicitly TRUE.
+ */
+export function buildTestRemedialMessage(config: RemedialTaskConfig, marksObtained: number): string | null {
+  const clause = buildTestRemedialClause(config, marksObtained)
+  if (!clause) return null
+  return `\n\n${clause.roman}\n\n${clause.urdu}`
+}
+
+/**
+ * Seamlessly integrates the remedial clause into the test low message without robotic headings.
+ * Inserts the Roman clause right before the closing "Barae meharbani" line,
+ * and the Urdu clause right before the closing "براہ مہربانی" line.
+ */
+export function insertRemedialIntoTestMessage(
+  baseMessage: string,
+  clause: RemedialClause
+): string {
+  if (!baseMessage) return `${clause.roman}\n\n${clause.urdu}`
+
+  // Standard two-paragraph structure: Part 0 is Roman Urdu, Part 1 is Urdu
+  const parts = baseMessage.split('\n\n')
+  if (parts.length >= 2) {
+    let romanPart = parts[0]
+    if (romanPart.includes('Barae meharbani')) {
+      romanPart = romanPart.replace('Barae meharbani', `${clause.roman} Barae meharbani`)
+    } else {
+      romanPart = `${romanPart} ${clause.roman}`
+    }
+
+    let urduPart = parts[1]
+    if (urduPart.includes('براہ مہربانی')) {
+      urduPart = urduPart.replace('براہ مہربانی', `${clause.urdu} براہ مہربانی`)
+    } else {
+      urduPart = `${urduPart} ${clause.urdu}`
+    }
+
+    parts[0] = romanPart
+    parts[1] = urduPart
+    return parts.join('\n\n')
+  }
+
+  // Fallback
+  if (baseMessage.includes('Barae meharbani')) {
+    return baseMessage.replace('Barae meharbani', `${clause.roman}\n\n${clause.urdu}\n\nBarae meharbani`)
+  }
+
+  return `${baseMessage}\n\n${clause.roman}\n\n${clause.urdu}`
 }
