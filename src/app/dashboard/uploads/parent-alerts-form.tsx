@@ -211,7 +211,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Muhammad Mashhood Tari
       case 'test_task_incomplete':
         setWorkScenarioId('TEST_TASK_INCOMPLETE')
         setSubject('Math')
-        setChapter('Chapter 3 & 4 (Test Syllabus)')
+        setChapter('Chapter 3 & 4')
         setRepetitionValue('3')
         setPunishmentScenarioId('SUBMIT_TOMORROW_MORNING')
         setStrictWarningNoEntry(true)
@@ -220,7 +220,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Muhammad Mashhood Tari
       case 'test_task_not_started':
         setWorkScenarioId('TEST_TASK_NOT_STARTED')
         setSubject('Math')
-        setChapter('Chapter 3 & 4 (Test Syllabus)')
+        setChapter('Chapter 3 & 4')
         setRepetitionValue('3')
         setPunishmentScenarioId('PARENTS_CALL_SCHOOL')
         setMeetingTiming('Tomorrow morning during school hours')

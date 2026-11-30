@@ -53,16 +53,16 @@ export function buildTestRemedialClause(
   const urduDayText = isTomorrow ? 'کل' : selectedDay.urdu
 
   const scopeRoman = config.syllabusScope === 'full' 
-    ? 'full syllabus' 
+    ? 'test ke tamam chapters' 
     : config.syllabusScope === 'half' 
-    ? 'half syllabus' 
-    : (config.customChapters?.trim() ? `${config.customChapters.trim()} ko` : 'test syllabus')
+    ? 'test ke aadhe chapters' 
+    : (config.customChapters?.trim() ? `${config.customChapters.trim()} ko` : 'test ke chapters')
 
   const scopeUrdu = config.syllabusScope === 'full' 
-    ? 'مکمل سلیبس' 
+    ? 'ٹیسٹ کے تمام چیپٹرز' 
     : config.syllabusScope === 'half' 
-    ? 'نصف سلیبس' 
-    : (config.customChapters?.trim() ? `${config.customChapters.trim()} کو` : 'ٹیسٹ سلیبس')
+    ? 'ٹیسٹ کے نصف چیپٹرز' 
+    : (config.customChapters?.trim() ? `${config.customChapters.trim()} کو` : 'ٹیسٹ کے چیپٹرز')
 
   const reasonRoman = isAbsent ? 'Test mein ghair hazir hone ki wajah se' : 'Kam number lene ki wajah se'
   const reasonUrdu = isAbsent ? 'ٹیسٹ میں غیر حاضر ہونے کی وجہ سے' : 'کم نمبر لینے کی وجہ سے'

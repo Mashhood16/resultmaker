@@ -239,16 +239,16 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
                       />
                     </div>
 
-                    {/* Syllabus Scope */}
+                    {/* Chapters Scope */}
                     <div className="space-y-1.5 md:col-span-2">
                       <Label className="text-xs font-semibold text-foreground">
-                        Syllabus Scope (سلیبس کا انتخاب):
+                        Chapters to Write (چیپٹرز کا انتخاب):
                       </Label>
                       <div className="grid grid-cols-3 gap-2">
                         {[
-                          { id: 'full', label: 'Full Syllabus', urdu: 'مکمل سلیبس' },
-                          { id: 'half', label: 'Half Syllabus', urdu: 'نصف سلیبس' },
-                          { id: 'custom', label: 'Custom', urdu: 'چیپٹر کا نام' }
+                          { id: 'full', label: 'All Chapters', urdu: 'تمام چیپٹرز' },
+                          { id: 'half', label: 'Half Chapters', urdu: 'آدھے چیپٹرز' },
+                          { id: 'custom', label: 'Specific Chapters', urdu: 'چیپٹر کا نام' }
                         ].map(scope => (
                           <button
                             key={scope.id}
@@ -272,14 +272,14 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
                   {remedialSyllabusScope === 'custom' && (
                     <div className="space-y-1.5">
                       <Label htmlFor="manualRemedialCustomChapters" className="text-xs font-semibold text-foreground">
-                        Write Chapter Name(s) / Topics:
+                        Write Chapter Name(s):
                       </Label>
                       <Input 
                         id="manualRemedialCustomChapters"
                         value={remedialCustomChapters}
                         onChange={(e) => setRemedialCustomChapters(e.target.value)}
                         required={remedialSyllabusScope === 'custom'}
-                        placeholder="e.g. Chapter 1, 2 or Unit 4 Short Questions"
+                        placeholder="e.g. Chapter 3 or Chapter 1, 2"
                         className="h-10 text-xs bg-background"
                       />
                     </div>
