@@ -17,13 +17,13 @@ export interface CheckDayOption {
 
 export const CHECK_DAY_OPTIONS: CheckDayOption[] = [
   { value: 'tomorrow', label: 'Tomorrow / Next Day (کل)', romanUrdu: 'kal', urdu: 'کل' },
-  { value: 'monday', label: 'Monday (پیر)', romanUrdu: 'Peer (Monday) ko', urdu: 'پیر (Monday) کو' },
-  { value: 'tuesday', label: 'Tuesday (منگل)', romanUrdu: 'Mangal (Tuesday) ko', urdu: 'منگل (Tuesday) کو' },
-  { value: 'wednesday', label: 'Wednesday (بدھ)', romanUrdu: 'Budh (Wednesday) ko', urdu: 'بدھ (Wednesday) کو' },
-  { value: 'thursday', label: 'Thursday (جمعرات)', romanUrdu: 'Jumerat (Thursday) ko', urdu: 'جمعرات (Thursday) کو' },
-  { value: 'friday', label: 'Friday (جمعہ)', romanUrdu: 'Jummah (Friday) ko', urdu: 'جمعہ (Friday) کو' },
-  { value: 'saturday', label: 'Saturday (ہفتہ)', romanUrdu: 'Hafta (Saturday) ko', urdu: 'ہفتہ (Saturday) کو' },
-  { value: 'sunday', label: 'Sunday (اتوار)', romanUrdu: 'Itwar (Sunday) ko', urdu: 'اتوار (Sunday) کو' }
+  { value: 'monday', label: 'Monday (پیر)', romanUrdu: 'Peer ko', urdu: 'پیر کو' },
+  { value: 'tuesday', label: 'Tuesday (منگل)', romanUrdu: 'Mangal ko', urdu: 'منگل کو' },
+  { value: 'wednesday', label: 'Wednesday (بدھ)', romanUrdu: 'Budh ko', urdu: 'بدھ کو' },
+  { value: 'thursday', label: 'Thursday (جمعرات)', romanUrdu: 'Jumerat ko', urdu: 'جمعرات کو' },
+  { value: 'friday', label: 'Friday (جمعہ)', romanUrdu: 'Jummah ko', urdu: 'جمعہ کو' },
+  { value: 'saturday', label: 'Saturday (ہفتہ)', romanUrdu: 'Hafta ko', urdu: 'ہفتہ کو' },
+  { value: 'sunday', label: 'Sunday (اتوار)', romanUrdu: 'Itwar ko', urdu: 'اتوار کو' }
 ]
 
 export interface RemedialClause {
@@ -32,40 +32,36 @@ export interface RemedialClause {
 }
 
 /**
- * Builds clean, natural sentence clauses for test revision without robotic headings.
+ * Builds clean, natural sentence clauses for test revision without robotic headings or awkward repetitions.
  * STRICT RULE: Absolutely NO use of words "punishment", "saza", or "سزا".
  */
 export function buildTestRemedialClause(config: RemedialTaskConfig, marksObtained: number): RemedialClause | null {
   if (!config.enabled) return null
   if (marksObtained >= config.thresholdMarks) return null
 
-  const scopeRoman = config.syllabusScope === 'full' 
-    ? 'Full Syllabus' 
-    : config.syllabusScope === 'half' 
-    ? 'Half Syllabus' 
-    : (config.customChapters?.trim() ? `"${config.customChapters.trim()}"` : 'Test Syllabus')
-
-  const scopeUrdu = config.syllabusScope === 'full' 
-    ? 'مکمل سلیبس' 
-    : config.syllabusScope === 'half' 
-    ? 'نصف سلیبس' 
-    : (config.customChapters?.trim() ? `"${config.customChapters.trim()}"` : 'ٹیسٹ سلیبس')
-
   const repNum = config.repetitions || '1'
-  const repRoman = `${repNum} martaba (${repNum} time${repNum === '1' ? '' : 's'})`
-  const repUrdu = `${repNum} بار (${repNum} times)`
+  const repRoman = `${repNum} baar`
+  const repUrdu = `${repNum} بار`
 
   const selectedDay = CHECK_DAY_OPTIONS.find(d => d.value === (config.checkDay || 'tomorrow')) || CHECK_DAY_OPTIONS[0]
   const isTomorrow = !config.checkDay || config.checkDay === 'tomorrow'
-  const romanDayText = isTomorrow 
-    ? 'kal jama karwaye (ye kaam kal check ho ga)' 
-    : `${selectedDay.romanUrdu} jama karwaye (ye kaam ${selectedDay.romanUrdu} check ho ga)`
-  const urduDayText = isTomorrow 
-    ? 'کل جمع کروائے (یہ کام کل چیک ہو گا)' 
-    : `${selectedDay.urdu} جمع کروائے (یہ کام ${selectedDay.urdu} چیک ہو گا)`
+  const romanDayText = isTomorrow ? 'kal check karwaye' : `${selectedDay.romanUrdu} check karwaye`
+  const urduDayText = isTomorrow ? 'کل چیک کروائے' : `${selectedDay.urdu} چیک کروائے`
 
-  let roman = `Bacha behtari ke liye ${scopeRoman} ko ${repRoman} likh kar ${romanDayText}.`
-  let urdu = `بچہ بہتری کے لیے ${scopeUrdu} کو ${repUrdu} لکھ کر ${urduDayText}۔`
+  let roman: string
+  let urdu: string
+
+  if (config.syllabusScope === 'full') {
+    roman = `Bacha full syllabus ${repRoman} likh kar ${romanDayText}.`
+    urdu = `بچہ مکمل سلیبس ${repUrdu} لکھ کر ${urduDayText}۔`
+  } else if (config.syllabusScope === 'half') {
+    roman = `Bacha half syllabus ${repRoman} likh kar ${romanDayText}.`
+    urdu = `بچہ نصف سلیبس ${repUrdu} لکھ کر ${urduDayText}۔`
+  } else {
+    const customText = config.customChapters?.trim() || 'test syllabus'
+    roman = `Bacha ${customText} ko ${repRoman} likh kar ${romanDayText}.`
+    urdu = `بچہ ${customText} کو ${repUrdu} لکھ کر ${urduDayText}۔`
+  }
 
   if (config.callParents) {
     roman += ` Waldein kal school timing mein mulaqat ke liye school tashreef layein.`

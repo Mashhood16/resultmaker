@@ -160,56 +160,56 @@ export const REPETITION_OPTIONS: RepetitionOption[] = [
   {
     value: '3',
     label: 'Write 3 times (3 بار لکھیں)',
-    romanUrdu: '3 martaba (3 times) likh kar lana hoga',
-    urdu: '3 بار (3 times) لکھ کر لانا ہوگا'
+    romanUrdu: '3 baar likh kar',
+    urdu: '3 بار لکھ کر'
   },
   {
     value: '1',
     label: 'Write 1 time (1 بار لکھیں)',
-    romanUrdu: '1 martaba (1 time) mukammal likh kar lana hoga',
-    urdu: '1 بار (1 time) مکمل لکھ کر لانا ہوگا'
+    romanUrdu: '1 baar likh kar',
+    urdu: '1 بار لکھ کر'
   },
   {
     value: '2',
     label: 'Write 2 times (2 بار لکھیں)',
-    romanUrdu: '2 martaba (2 times) likh kar lana hoga',
-    urdu: '2 بار (2 times) لکھ کر لانا ہوگا'
+    romanUrdu: '2 baar likh kar',
+    urdu: '2 بار لکھ کر'
   },
   {
     value: '4',
     label: 'Write 4 times (4 بار لکھیں)',
-    romanUrdu: '4 martaba (4 times) likh kar lana hoga',
-    urdu: '4 بار (4 times) لکھ کر لانا ہوگا'
+    romanUrdu: '4 baar likh kar',
+    urdu: '4 بار لکھ کر'
   },
   {
     value: '5',
     label: 'Write 5 times (5 بار لکھیں)',
-    romanUrdu: '5 martaba (5 times) likh kar lana hoga',
-    urdu: '5 بار (5 times) لکھ کر لانا ہوگا'
+    romanUrdu: '5 baar likh kar',
+    urdu: '5 بار لکھ کر'
   },
   {
     value: '10',
     label: 'Write 10 times (10 بار لکھیں)',
-    romanUrdu: '10 martaba (10 times) likh kar lana hoga',
-    urdu: '10 بار (10 times) لکھ کر لانا ہوگا'
+    romanUrdu: '10 baar likh kar',
+    urdu: '10 بار لکھ کر'
   },
   {
     value: 'learn_write_1',
     label: 'Learn & Write 1 time (یاد کریں + 1 بار لکھیں)',
-    romanUrdu: 'zubani achi tarah yaad karke 1 martaba likhna hoga',
-    urdu: 'زبانی اچھی طرح یاد کر کے 1 بار لکھنا ہوگا'
+    romanUrdu: 'zubani yaad karke 1 baar likh kar',
+    urdu: 'زبانی یاد کر کے 1 بار لکھ کر'
   },
   {
     value: 'learn',
     label: 'Learn by Heart / Memorize (زبانی یاد کریں)',
-    romanUrdu: 'zubani mukammal yaad karke kal sunana hoga',
-    urdu: 'زبانی مکمل یاد کر کے کل سنانا ہوگا'
+    romanUrdu: 'zubani mukammal yaad karke',
+    urdu: 'زبانی مکمل یاد کر کے'
   },
   {
     value: 'complete_only',
     label: 'Complete Missing Work (صرف نامکمل کام مکمل کریں)',
-    romanUrdu: 'tamam namukammal kaam copy par mukammal karna hoga',
-    urdu: 'تمام نامکمل کام کاپی پر مکمل کرنا ہوگا'
+    romanUrdu: 'mukammal karke',
+    urdu: 'مکمل کر کے'
   },
   {
     value: 'none',
@@ -406,16 +406,16 @@ export function buildDynamicNoticeTemplate(input: NoticeBuilderInput): string {
       urduDeficiency = `آپ کے بچے {studentUrduName} نے ${subjectDisplay} کے ٹیسٹ (${chapterDisplay}) کی کوئی تیاری نہیں کی اور لاپرواہی کا مظاہرہ کیا۔`
       break
     case 'TEST_TASK_INCOMPLETE':
-      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ko ${subjectDisplay} ke test mein kam marks aane par "${chapterDisplay}" ka kaam ${rep.romanUrdu ? `${rep.romanUrdu} ka zaroori revision task` : 'likhne ka task'} diya gaya tha. Aaj checking ke waqt bache ka ye kaam mukammal nahi tha aur us ne adhoora chora hai.`
-      urduDeficiency = `آپ کے بچے {studentUrduName} کو ${subjectDisplay} کے ٹیسٹ میں کم نمبر آنے پر "${chapterDisplay}" کا کام ${rep.urdu ? `${rep.urdu} کا ضروری ٹاسک` : 'لکھنے کا ٹاسک'} دیا گیا تھا۔ آج چیکنگ کے وقت بچے کا یہ کام نامکمل تھا اور اس نے ادھورا چھوڑا ہے۔`
+      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ko ${subjectDisplay} ke test mein kam marks ki wajah se "${chapterDisplay}" ka kaam likhne ke liye diya gaya tha. Aaj checking ke waqt bache ne ye kaam mukammal nahi kiya aur adhoora chora hai.`
+      urduDeficiency = `آپ کے بچے {studentUrduName} کو ${subjectDisplay} کے ٹیسٹ میں کم نمبروں کی وجہ سے "${chapterDisplay}" کا کام لکھنے کے لیے دیا گیا تھا۔ آج چیکنگ کے وقت بچے نے یہ کام مکمل نہیں کیا اور ادھورا چھوڑا ہے۔`
       break
     case 'TEST_TASK_NOT_STARTED':
-      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ko ${subjectDisplay} ke test mein kam marks aane par "${chapterDisplay}" ka kaam ${rep.romanUrdu ? `${rep.romanUrdu} ka zaroori revision task` : 'likhne ka task'} diya gaya tha. Intehai afsos ke sath muttala kiya jata hai ke aaj checking ke din bache ne ye kaam shuru tak nahi kiya aur copy bilkul khali chori hai.`
-      urduDeficiency = `آپ کے بچے {studentUrduName} کو ${subjectDisplay} کے ٹیسٹ میں کم نمبر آنے پر "${chapterDisplay}" کا کام ${rep.urdu ? `${rep.urdu} کا ضروری ٹاسک` : 'لکھنے کا ٹاسک'} دیا گیا تھا۔ انتہائی افسوس کے ساتھ مطلع کیا جاتا ہے کہ آج چیکنگ کے دن بچے نے یہ کام شروع تک نہیں کیا اور کاپی بالکل خالی چھوڑی ہے۔`
+      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ko ${subjectDisplay} ke test mein kam marks ki wajah se "${chapterDisplay}" ka kaam likhne ke liye diya gaya tha. Aaj checking ke din bache ne ye kaam shuru tak nahi kiya aur copy khali le kar aaya.`
+      urduDeficiency = `آپ کے بچے {studentUrduName} کو ${subjectDisplay} کے ٹیسٹ میں کم نمبروں کی وجہ سے "${chapterDisplay}" کا کام لکھنے کے لیے دیا گیا تھا۔ آج چیکنگ کے دن بچے نے یہ کام شروع تک نہیں کیا اور کاپی خالی لے کر آیا۔`
       break
     case 'TEST_TASK_COPY_NOT_BROUGHT':
-      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ko ${subjectDisplay} ke test mein kam marks aane par "${chapterDisplay}" ka kaam ${rep.romanUrdu ? `${rep.romanUrdu} ka zaroori revision task` : 'likhne ka task'} diya gaya tha. Aaj checking ke din bacha checking se bachne ke liye copy hi school nahi laya.`
-      urduDeficiency = `آپ کے بچے {studentUrduName} کو ${subjectDisplay} کے ٹیسٹ میں کم نمبر آنے پر "${chapterDisplay}" کا کام ${rep.urdu ? `${rep.urdu} کا ضروری ٹاسک` : 'لکھنے کا ٹاسک'} دیا گیا تھا۔ آج چیکنگ کے دن بچہ چیکنگ سے بچنے کے لیے کاپی ہی سکول نہیں لایا۔`
+      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ko ${subjectDisplay} ke test mein kam marks ki wajah se "${chapterDisplay}" ka kaam diya gaya tha. Aaj checking ke din bacha checking se bachne ke liye copy hi school nahi laya.`
+      urduDeficiency = `آپ کے بچے {studentUrduName} کو ${subjectDisplay} کے ٹیسٹ میں کم نمبروں کی وجہ سے "${chapterDisplay}" کا کام دیا گیا تھا۔ آج چیکنگ کے دن بچہ چیکنگ سے بچنے کے لیے کاپی ہی سکول نہیں لایا۔`
       break
     case 'MISBEHAVIOR':
       romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ka rawaiyya aaj school mein ghair munasib (misbehavior / indiscipline) raha aur classroom ke mahool ko mutasir kiya.`
@@ -445,11 +445,11 @@ export function buildDynamicNoticeTemplate(input: NoticeBuilderInput): string {
   let urduTask = ''
 
   if (['TEST_TASK_INCOMPLETE', 'TEST_TASK_NOT_STARTED', 'TEST_TASK_COPY_NOT_BROUGHT'].includes(workScenarioId)) {
-    romanUrduTask = ` Waldein bache se ye kaam mukammal karwa kar kal jama karwayen, ye kaam kal check ho ga.`
-    urduTask = ` والدین بچے سے یہ کام مکمل کروا کر کل جمع کروائیں، یہ کام کل چیک ہو گا۔`
+    romanUrduTask = ` Waldein bache se ye kaam mukammal karwayen, kal ye kaam check ho ga.`
+    urduTask = ` والدین بچے سے یہ کام مکمل کروائیں، کل یہ کام چیک ہو گا۔`
   } else if (rep.value !== 'none' && rep.romanUrdu) {
-    romanUrduTask = ` Bacha behtari ke liye ye kaam ${rep.romanUrdu} likh kar kal jama karwaye (ye kaam kal check ho ga).`
-    urduTask = ` بچہ بہتری کے لیے یہ کام ${rep.urdu} لکھ کر کل جمع کروائے (یہ کام کل چیک ہو گا۔)`
+    romanUrduTask = ` Bacha ye kaam ${rep.romanUrdu} kal check karwaye.`
+    urduTask = ` بچہ یہ کام ${rep.urdu} کل چیک کروائے۔`
   } else if (workScenarioId === 'NOTEBOOK_NOT_BROUGHT') {
     romanUrduTask = ` Bacha kal copy lazmi sath laye taake checking mukammal ho sakay.`
     urduTask = ` بچہ کل کاپی لازمی ساتھ لائے تاکہ چیکنگ مکمل ہو سکے۔`
@@ -541,7 +541,7 @@ export const NOTICE_REASONS: NoticeReason[] = [
       { key: 'date', label: 'Date', sample: '30 Nov 2026' },
       { key: 'schoolName', label: 'School Name', sample: 'The Knowledge Academy' }
     ],
-    defaultTemplate: `Assalam o Alaikum. Aap ke bache {studentName} (Class {className}) ne aaj ka matlooba kaam mukammal nahi kiya. Bacha ye kaam 3 martaba (3 times) likh kar kal jama karwaye, ye kaam kal check ho ga. Barae meharbani bache ki parhai par tawajah dein.\n\nالسلام علیکم! آپ کے بچے {studentUrduName} نے آج کا مطلوبہ کام مکمل نہیں کیا۔ بچہ یہ کام 3 بار (3 times) لکھ کر کل جمع کروائے، یہ کام کل چیک ہو گا۔ براہ مہربانی بچے کی پڑھائی پر توجہ دیں۔`
+    defaultTemplate: `Assalam o Alaikum. Aap ke bache {studentName} (Class {className}) ne aaj ka matlooba kaam mukammal nahi kiya. Bacha ye kaam 3 baar likh kar kal check karwaye. Barae meharbani bache ki parhai par tawajah dein.\n\nالسلام علیکم! آپ کے بچے {studentUrduName} نے آج کا مطلوبہ کام مکمل نہیں کیا۔ بچہ یہ کام 3 بار لکھ کر کل چیک کروائے۔ براہ مہربانی بچے کی پڑھائی پر توجہ دیں۔`
   },
   {
     id: 'MISBEHAVIOR',
