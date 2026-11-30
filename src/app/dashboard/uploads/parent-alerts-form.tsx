@@ -199,9 +199,28 @@ export function ParentAlertsForm({ classes, schoolName = 'Muhammad Mashhood Tari
   }
 
   // Quick Preset Handlers
-  function applyPreset(type: 'chapter_3x_parents' | 'homework_2x_tomorrow' | 'copy_no_entry' | 'misbehavior_call' | 'test_failed_retest') {
+  function applyPreset(type: 'chapter_3x_parents' | 'homework_2x_tomorrow' | 'copy_no_entry' | 'misbehavior_call' | 'test_failed_retest' | 'test_task_incomplete' | 'test_task_not_started') {
     setIsManualEdit(false)
     switch (type) {
+      case 'test_task_incomplete':
+        setWorkScenarioId('TEST_TASK_INCOMPLETE')
+        setSubject('Math')
+        setChapter('Chapter 3 & 4 (Test Syllabus)')
+        setRepetitionValue('3')
+        setPunishmentScenarioId('SUBMIT_TOMORROW_MORNING')
+        setStrictWarningNoEntry(true)
+        toast.info('Applied preset: Test Revision Task Incomplete (Left Unfinished)')
+        break
+      case 'test_task_not_started':
+        setWorkScenarioId('TEST_TASK_NOT_STARTED')
+        setSubject('Math')
+        setChapter('Chapter 3 & 4 (Test Syllabus)')
+        setRepetitionValue('3')
+        setPunishmentScenarioId('PARENTS_CALL_SCHOOL')
+        setMeetingTiming('Tomorrow morning during school hours')
+        setStrictWarningNoEntry(true)
+        toast.info('Applied preset: Test Revision Task Not Even Started (Blank Copy)')
+        break
       case 'chapter_3x_parents':
         setWorkScenarioId('CHAPTER_HOMEWORK')
         setSubject('Math')
@@ -369,6 +388,20 @@ export function ParentAlertsForm({ classes, schoolName = 'Muhammad Mashhood Tari
               Quick One-Click Notice Presets:
             </div>
             <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => applyPreset('test_task_incomplete')}
+                className="px-3 py-1.5 text-xs rounded-xl bg-card border border-amber-500/40 hover:border-amber-500 hover:bg-amber-500/10 text-foreground transition-all flex items-center gap-1.5 font-medium shadow-xs"
+              >
+                <span>⚠️ Test Task Incomplete (ٹیسٹ کا کام ادھورا چھوڑا)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => applyPreset('test_task_not_started')}
+                className="px-3 py-1.5 text-xs rounded-xl bg-card border border-rose-500/40 hover:border-rose-500 hover:bg-rose-500/10 text-foreground transition-all flex items-center gap-1.5 font-medium shadow-xs"
+              >
+                <span>🚨 Test Task Not Started (کام شروع ہی نہیں کیا)</span>
+              </button>
               <button
                 type="button"
                 onClick={() => applyPreset('chapter_3x_parents')}

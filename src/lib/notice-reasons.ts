@@ -75,6 +75,36 @@ export const WORK_SCENARIOS: WorkScenario[] = [
     badgeColor: 'bg-red-500/15 text-red-600 border-red-500/30'
   },
   {
+    id: 'TEST_TASK_INCOMPLETE',
+    title: 'Test Revision Task Incomplete (ٹیسٹ ٹاسک ادھورا چھوڑا)',
+    urduTitle: 'ٹیسٹ کی اضافی مشق ادھوری چھوڑی',
+    description: 'Student scored below cutoff in test and was assigned revision writing, but left it incomplete on checking day.',
+    defaultSubject: 'Math',
+    defaultChapter: 'Chapter 3 & 4',
+    defaultRepetition: '3',
+    badgeColor: 'bg-amber-500/15 text-amber-600 border-amber-500/30'
+  },
+  {
+    id: 'TEST_TASK_NOT_STARTED',
+    title: 'Test Revision Task Not Even Started (کام شروع ہی نہیں کیا)',
+    urduTitle: 'ٹیسٹ کی اضافی مشق شروع تک نہیں کی',
+    description: 'Student was assigned revision work after test, but came on checking day with completely blank copy and zero work done.',
+    defaultSubject: 'Math',
+    defaultChapter: 'Chapter 3 & 4',
+    defaultRepetition: '3',
+    badgeColor: 'bg-rose-500/15 text-rose-600 border-rose-500/30'
+  },
+  {
+    id: 'TEST_TASK_COPY_NOT_BROUGHT',
+    title: 'Test Task Copy Not Brought (چیکنگ سے بچنے کے لیے کاپی نہیں لائے)',
+    urduTitle: 'ٹیسٹ ٹاسک کی کاپی نہیں لائے',
+    description: 'Student did not bring notebook to school on checking day to avoid showing unfinished test revision task.',
+    defaultSubject: 'Math',
+    defaultChapter: 'Chapter 3 & 4',
+    defaultRepetition: '3',
+    badgeColor: 'bg-orange-500/15 text-orange-600 border-orange-500/30'
+  },
+  {
     id: 'MISBEHAVIOR',
     title: 'Misbehavior & Disciplinary Issue',
     urduTitle: 'بدتمیزی / نظم و ضبط کی خلاف ورزی',
@@ -373,6 +403,18 @@ export function buildDynamicNoticeTemplate(input: NoticeBuilderInput): string {
       romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ne ${subjectDisplay} ke test (${chapterDisplay}) ki koi tayari nahi ki aur laparwahi ka muzahira kiya.`
       urduDeficiency = `آپ کے بچے {studentUrduName} نے ${subjectDisplay} کے ٹیسٹ (${chapterDisplay}) کی کوئی تیاری نہیں کی اور لاپرواہی کا مظاہرہ کیا۔`
       break
+    case 'TEST_TASK_INCOMPLETE':
+      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ko ${subjectDisplay} ke test mein kam marks aane par "${chapterDisplay}" ka kaam ${rep.romanUrdu ? `${rep.romanUrdu} ka zaroori revision task` : 'likhne ka task'} diya gaya tha. Aaj checking ke waqt bache ka ye kaam mukammal nahi tha aur us ne adhoora chora hai.`
+      urduDeficiency = `آپ کے بچے {studentUrduName} کو ${subjectDisplay} کے ٹیسٹ میں کم نمبر آنے پر "${chapterDisplay}" کا کام ${rep.urdu ? `${rep.urdu} کا ضروری ٹاسک` : 'لکھنے کا ٹاسک'} دیا گیا تھا۔ آج چیکنگ کے وقت بچے کا یہ کام نامکمل تھا اور اس نے ادھورا چھوڑا ہے۔`
+      break
+    case 'TEST_TASK_NOT_STARTED':
+      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ko ${subjectDisplay} ke test mein kam marks aane par "${chapterDisplay}" ka kaam ${rep.romanUrdu ? `${rep.romanUrdu} ka zaroori revision task` : 'likhne ka task'} diya gaya tha. Intehai afsos ke sath muttala kiya jata hai ke aaj checking ke din bache ne ye kaam shuru tak nahi kiya aur copy bilkul khali chori hai.`
+      urduDeficiency = `آپ کے بچے {studentUrduName} کو ${subjectDisplay} کے ٹیسٹ میں کم نمبر آنے پر "${chapterDisplay}" کا کام ${rep.urdu ? `${rep.urdu} کا ضروری ٹاسک` : 'لکھنے کا ٹاسک'} دیا گیا تھا۔ انتہائی افسوس کے ساتھ مطلع کیا جاتا ہے کہ آج چیکنگ کے دن بچے نے یہ کام شروع تک نہیں کیا اور کاپی بالکل خالی چھوڑی ہے۔`
+      break
+    case 'TEST_TASK_COPY_NOT_BROUGHT':
+      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ko ${subjectDisplay} ke test mein kam marks aane par "${chapterDisplay}" ka kaam ${rep.romanUrdu ? `${rep.romanUrdu} ka zaroori revision task` : 'likhne ka task'} diya gaya tha. Aaj checking ke din bacha checking se bachne ke liye copy hi school nahi laya.`
+      urduDeficiency = `آپ کے بچے {studentUrduName} کو ${subjectDisplay} کے ٹیسٹ میں کم نمبر آنے پر "${chapterDisplay}" کا کام ${rep.urdu ? `${rep.urdu} کا ضروری ٹاسک` : 'لکھنے کا ٹاسک'} دیا گیا تھا۔ آج چیکنگ کے دن بچہ چیکنگ سے بچنے کے لیے کاپی ہی سکول نہیں لایا۔`
+      break
     case 'MISBEHAVIOR':
       romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ka rawaiyya aaj school mein ghair munasib (misbehavior / indiscipline) raha aur classroom ke mahool ko mutasir kiya.`
       urduDeficiency = `آپ کے بچے {studentUrduName} کا رویہ آج سکول میں نامناسب رہا اور اس نے کلاس کے نظم و ضبط کو متاثر کیا۔`
@@ -400,7 +442,10 @@ export function buildDynamicNoticeTemplate(input: NoticeBuilderInput): string {
   let romanUrduTask = ''
   let urduTask = ''
 
-  if (rep.value !== 'none' && rep.romanUrdu) {
+  if (['TEST_TASK_INCOMPLETE', 'TEST_TASK_NOT_STARTED', 'TEST_TASK_COPY_NOT_BROUGHT'].includes(workScenarioId)) {
+    romanUrduTask = `\n\n📌 Zaroori Hidayat: Waldein bache se ye kaam mukammal karwa kar kal subah school aate hi lazmi jama karwayen.`
+    urduTask = `\n\n📌 ضروری ہدایت: والدین بچے سے یہ کام مکمل کروا کر کل صبح سکول آتے ہی لازمی جمع کروائیں۔`
+  } else if (rep.value !== 'none' && rep.romanUrdu) {
     romanUrduTask = `\n\n📌 Zaroori Task (Revision / Home Task): Bache ko ye kaam ${rep.romanUrdu} aur kal subah school aate hi check karwana hoga.`
     urduTask = `\n\n📌 ضروری ٹاسک (ہوم ٹاسک / دہرائی): بچے کو یہ کام ${rep.urdu} اور کل صبح سکول آتے ہی چیک کروانا ہوگا۔`
   }
