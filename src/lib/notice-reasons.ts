@@ -128,9 +128,9 @@ export const WORK_SCENARIOS: WorkScenario[] = [
     id: 'LATE_ARRIVAL',
     title: 'Chronic Late Arrival',
     urduTitle: 'مسلسل تاخیر سے اسکول آمد',
-    description: 'Student repeatedly arrives late to school and misses morning assembly.',
+    description: 'Student repeatedly arrives late to school.',
     defaultSubject: 'Attendance',
-    defaultChapter: 'Morning Assembly',
+    defaultChapter: 'School Timing',
     defaultRepetition: 'none',
     badgeColor: 'bg-yellow-600/15 text-yellow-600 border-yellow-600/30'
   },
@@ -289,9 +289,9 @@ export const PUNISHMENT_SCENARIOS: PunishmentScenario[] = [
   },
   {
     id: 'SUBMIT_TOMORROW_MORNING',
-    title: 'Strict Morning Assembly Deadline (کل صبح اسمبلی سے پہلے کاپی چیک کروائیں)',
-    urduTitle: 'کل صبح اسمبلی سے قبل کاپی پیش کرنا لازمی ہے',
-    description: 'Final deadline tomorrow morning before assembly; failure leads to disciplinary action.',
+    title: 'Submit Tomorrow Morning (کل صبح اسکول آتے ہی کاپی چیک کروائیں)',
+    urduTitle: 'کل صبح سکول آتے ہی کاپی پیش کرنا لازمی ہے',
+    description: 'Deadline to submit completed work tomorrow morning.',
     defaultMeetingTiming: '',
     strictWarning: true,
     badgeColor: 'bg-orange-500/15 text-orange-600 border-orange-500/30'
@@ -309,7 +309,7 @@ export const PUNISHMENT_SCENARIOS: PunishmentScenario[] = [
     id: 'FINAL_WARNING',
     title: 'Final Written Warning (آخری تحریری وارننگ)',
     urduTitle: 'آخری تحریری وارننگ جاری کی جاتی ہے',
-    description: 'Official final warning before suspension or formal fine.',
+    description: 'Official final warning before suspension.',
     defaultMeetingTiming: 'Tomorrow morning',
     strictWarning: true,
     badgeColor: 'bg-red-700/15 text-red-700 border-red-700/30'
@@ -342,7 +342,7 @@ export const MEETING_TIME_PRESETS = [
   'Tomorrow morning at 8:30 AM sharp',
   'Tomorrow morning at 9:00 AM',
   'Tomorrow morning during break time (11:00 AM)',
-  'Immediately tomorrow morning before assembly (7:45 AM)',
+  'Tomorrow morning first period',
   'Urgent: Visit school today / tomorrow'
 ]
 
@@ -424,7 +424,7 @@ export function buildDynamicNoticeTemplate(input: NoticeBuilderInput): string {
       urduDeficiency = `آپ کا بچہ {studentUrduName} آج مکمل اور معیاری یونیفارم میں نہیں تھا (${chapterDisplay || 'یونیفارم / حلیہ'})۔`
       break
     case 'LATE_ARRIVAL':
-      romanUrduDeficiency = `aap ka bacha {studentName} (Class {className}) musalsal school waqt par nahi pohanch raha aur subah assembly ke waqt late hota hai.`
+      romanUrduDeficiency = `aap ka bacha {studentName} (Class {className}) musalsal school waqt par nahi pohanch raha aur subah late hota hai.`
       urduDeficiency = `آپ کا بچہ {studentUrduName} مسلسل سکول تاخیر سے آ رہا ہے جس سے پڑھائی کا شدید حرج ہو رہا ہے۔`
       break
     case 'CUSTOM_WORK':
@@ -483,8 +483,8 @@ export function buildDynamicNoticeTemplate(input: NoticeBuilderInput): string {
       urduAction = `\n\n⏱️ ڈٹینشن نوٹس: بچے کو چھٹی کے بعد 45 منٹ سکول میں روک کر کام مکمل کروایا جائے گا۔`
       break
     case 'SUBMIT_TOMORROW_MORNING':
-      romanUrduAction = `\n\n⏰ Subah Assembly Deadline: Kal subah assembly se pehle ye kaam submit karna lazmi hai, warna fine aaid kiya jaye ga.`
-      urduAction = `\n\n⏰ اسمبلی سے قبل ڈیڈ لائن: کل صبح اسمبلی سے قبل یہ کام جمع کروانا لازمی ہے، ورنہ جرمانہ عائد کیا جائے گا۔`
+      romanUrduAction = `\n\n⏰ Deadline: Kal subah school aate hi ye kaam check karwana lazmi hai.`
+      urduAction = `\n\n⏰ ڈیڈ لائن: کل صبح سکول آتے ہی یہ کام چیک کروانا لازمی ہے۔`
       break
     case 'SIGN_DIARY_DAILY':
       romanUrduAction = `\n\n✍️ Waldein ki Nigrani: Waldein rozana bache ki school diary aur copies check karein aur baqaidgi se dastakhat karein.`
@@ -606,7 +606,7 @@ export const NOTICE_REASONS: NoticeReason[] = [
     title: 'Late Arrival / Punctuality',
     urduTitle: 'سکول میں دیر سے آمد',
     category: 'Attendance',
-    description: 'Student arrived late to school, missing assembly or first period.',
+    description: 'Student arrived late to school, missing first period.',
     badgeColor: 'bg-yellow-500/15 text-yellow-600 border-yellow-500/30',
     suggestedVariables: [
       { key: 'studentName', label: 'Student Name', sample: 'Muhammad Ali' },
