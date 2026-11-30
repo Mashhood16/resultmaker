@@ -386,54 +386,54 @@ export function buildDynamicNoticeTemplate(input: NoticeBuilderInput): string {
 
   switch (workScenarioId) {
     case 'CHAPTER_HOMEWORK':
-      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ne ${subjectDisplay} ke "${chapterDisplay}" ka kaam mukammal nahi kiya.`
+      romanUrduDeficiency = `Aap ke bache {studentName} (Class {className}) ne ${subjectDisplay} ke "${chapterDisplay}" ka kaam mukammal nahi kiya.`
       urduDeficiency = `آپ کے بچے {studentUrduName} نے ${subjectDisplay} کے "${chapterDisplay}" کا کام مکمل نہیں کیا۔`
       break
     case 'NOTEBOOK_NOT_BROUGHT':
-      romanUrduDeficiency = `aap ka bacha {studentName} (Class {className}) aaj ${subjectDisplay} ki notebook/copy (${chapterDisplay}) school nahi laya.`
+      romanUrduDeficiency = `Aap ka bacha {studentName} (Class {className}) aaj ${subjectDisplay} ki notebook/copy (${chapterDisplay}) school nahi laya.`
       urduDeficiency = `آپ کا بچہ {studentUrduName} آج ${subjectDisplay} کی کاپی (${chapterDisplay}) سکول نہیں لایا۔`
       break
     case 'CLASSWORK_INCOMPLETE':
-      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ne aaj classroom mein ${subjectDisplay} ka kaam (${chapterDisplay}) adhoora chora aur waqt zaya kiya.`
+      romanUrduDeficiency = `Aap ke bache {studentName} (Class {className}) ne aaj classroom mein ${subjectDisplay} ka kaam (${chapterDisplay}) adhoora chora aur waqt zaya kiya.`
       urduDeficiency = `آپ کے بچے {studentUrduName} نے آج کلاس روم میں ${subjectDisplay} کا کام (${chapterDisplay}) ادھورا چھوڑا اور وقت ضائع کیا۔`
       break
     case 'TEST_POOR_MARKS':
-      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ne ${subjectDisplay} ke test (${chapterDisplay}) mein intehai na-tasallibakhsh karkardagi ka muzahira kiya aur zero/bohat kam marks hasil kiye.`
+      romanUrduDeficiency = `Aap ke bache {studentName} (Class {className}) ne ${subjectDisplay} ke test (${chapterDisplay}) mein intehai na-tasallibakhsh karkardagi ka muzahira kiya aur zero/bohat kam marks hasil kiye.`
       urduDeficiency = `آپ کے بچے {studentUrduName} نے ${subjectDisplay} کے ٹیسٹ (${chapterDisplay}) میں انتہائی ناقص کارکردگی کا مظاہرہ کیا اور صفر / بہت کم نمبر لیے۔`
       break
     case 'TEST_NOT_PREPARED':
-      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ne ${subjectDisplay} ke test (${chapterDisplay}) ki koi tayari nahi ki aur laparwahi ka muzahira kiya.`
+      romanUrduDeficiency = `Aap ke bache {studentName} (Class {className}) ne ${subjectDisplay} ke test (${chapterDisplay}) ki koi tayari nahi ki aur laparwahi ka muzahira kiya.`
       urduDeficiency = `آپ کے بچے {studentUrduName} نے ${subjectDisplay} کے ٹیسٹ (${chapterDisplay}) کی کوئی تیاری نہیں کی اور لاپرواہی کا مظاہرہ کیا۔`
       break
     case 'TEST_TASK_INCOMPLETE':
-      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ko ${subjectDisplay} ke test mein kam marks ki wajah se "${chapterDisplay}" ka kaam likhne ke liye diya gaya tha. Aaj checking ke waqt bache ne ye kaam mukammal nahi kiya aur adhoora chora hai.`
+      romanUrduDeficiency = `Aap ke bache {studentName} (Class {className}) ko ${subjectDisplay} ke test mein kam marks ki wajah se "${chapterDisplay}" ka kaam likhne ke liye diya gaya tha. Aaj checking ke waqt bache ne ye kaam mukammal nahi kiya aur adhoora chora hai.`
       urduDeficiency = `آپ کے بچے {studentUrduName} کو ${subjectDisplay} کے ٹیسٹ میں کم نمبروں کی وجہ سے "${chapterDisplay}" کا کام لکھنے کے لیے دیا گیا تھا۔ آج چیکنگ کے وقت بچے نے یہ کام مکمل نہیں کیا اور ادھورا چھوڑا ہے۔`
       break
     case 'TEST_TASK_NOT_STARTED':
-      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ko ${subjectDisplay} ke test mein kam marks ki wajah se "${chapterDisplay}" ka kaam likhne ke liye diya gaya tha. Aaj checking ke din bache ne ye kaam shuru tak nahi kiya aur copy khali le kar aaya.`
+      romanUrduDeficiency = `Aap ke bache {studentName} (Class {className}) ko ${subjectDisplay} ke test mein kam marks ki wajah se "${chapterDisplay}" ka kaam likhne ke liye diya gaya tha. Aaj checking ke din bache ne ye kaam shuru tak nahi kiya aur copy khali le kar aaya.`
       urduDeficiency = `آپ کے بچے {studentUrduName} کو ${subjectDisplay} کے ٹیسٹ میں کم نمبروں کی وجہ سے "${chapterDisplay}" کا کام لکھنے کے لیے دیا گیا تھا۔ آج چیکنگ کے دن بچے نے یہ کام شروع تک نہیں کیا اور کاپی خالی لے کر آیا۔`
       break
     case 'TEST_TASK_COPY_NOT_BROUGHT':
-      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ko ${subjectDisplay} ke test mein kam marks ki wajah se "${chapterDisplay}" ka kaam diya gaya tha. Aaj checking ke din bacha checking se bachne ke liye copy hi school nahi laya.`
+      romanUrduDeficiency = `Aap ke bache {studentName} (Class {className}) ko ${subjectDisplay} ke test mein kam marks ki wajah se "${chapterDisplay}" ka kaam diya gaya tha. Aaj checking ke din bacha checking se bachne ke liye copy hi school nahi laya.`
       urduDeficiency = `آپ کے بچے {studentUrduName} کو ${subjectDisplay} کے ٹیسٹ میں کم نمبروں کی وجہ سے "${chapterDisplay}" کا کام دیا گیا تھا۔ آج چیکنگ کے دن بچہ چیکنگ سے بچنے کے لیے کاپی ہی سکول نہیں لایا۔`
       break
     case 'MISBEHAVIOR':
-      romanUrduDeficiency = `aap ke bache {studentName} (Class {className}) ka rawaiyya aaj school mein ghair munasib (misbehavior / indiscipline) raha aur classroom ke mahool ko mutasir kiya.`
+      romanUrduDeficiency = `Aap ke bache {studentName} (Class {className}) ka rawaiyya aaj school mein ghair munasib (misbehavior / indiscipline) raha aur classroom ke mahool ko mutasir kiya.`
       urduDeficiency = `آپ کے بچے {studentUrduName} کا رویہ آج سکول میں نامناسب رہا اور اس نے کلاس کے نظم و ضبط کو متاثر کیا۔`
       break
     case 'UNIFORM_ISSUE':
-      romanUrduDeficiency = `aap ka bacha {studentName} (Class {className}) aaj mukammal aur munasib school uniform mein nahi tha (${chapterDisplay || 'Uniform / Grooming'}).`
+      romanUrduDeficiency = `Aap ka bacha {studentName} (Class {className}) aaj mukammal aur munasib school uniform mein nahi tha (${chapterDisplay || 'Uniform / Grooming'}).`
       urduDeficiency = `آپ کا بچہ {studentUrduName} آج مکمل اور معیاری یونیفارم میں نہیں تھا (${chapterDisplay || 'یونیفارم / حلیہ'})۔`
       break
     case 'LATE_ARRIVAL':
-      romanUrduDeficiency = `aap ka bacha {studentName} (Class {className}) musalsal school waqt par nahi pohanch raha aur subah late hota hai.`
+      romanUrduDeficiency = `Aap ka bacha {studentName} (Class {className}) musalsal school waqt par nahi pohanch raha aur subah late hota hai.`
       urduDeficiency = `آپ کا بچہ {studentUrduName} مسلسل سکول تاخیر سے آ رہا ہے جس سے پڑھائی کا شدید حرج ہو رہا ہے۔`
       break
     case 'CUSTOM_WORK':
     default:
       romanUrduDeficiency = customWorkText.trim()
-        ? `aap ke bache {studentName} (Class {className}) ke hawalay se muttala kiya jata hai ke: ${customWorkText.trim()}.`
-        : `aap ke bache {studentName} (Class {className}) ne matlooba talimi kaam mukammal nahi kiya.`
+        ? `Aap ke bache {studentName} (Class {className}) ke hawalay se muttala kiya jata hai ke: ${customWorkText.trim()}.`
+        : `Aap ke bache {studentName} (Class {className}) ne matlooba talimi kaam mukammal nahi kiya.`
       urduDeficiency = customWorkText.trim()
         ? `آپ کے بچے {studentUrduName} کے حوالے سے مطلع کیا جاتا ہے کہ: ${customWorkText.trim()}۔`
         : `آپ کے بچے {studentUrduName} نے مطلوبہ تعلیمی کام مکمل نہیں کیا۔`
