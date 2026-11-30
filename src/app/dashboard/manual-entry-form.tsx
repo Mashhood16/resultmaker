@@ -12,7 +12,7 @@ import { Edit3, Loader2, Check, Sparkles } from 'lucide-react'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Class } from '@prisma/client'
 import { Checkbox } from '@/components/ui/checkbox'
-import { RemedialTaskConfig } from '@/lib/remedial-task'
+import { RemedialTaskConfig, CHECK_DAY_OPTIONS } from '@/lib/remedial-task'
 
 export function ManualEntryForm({ classes }: { classes: Class[] }) {
   const [selectedClassId, setSelectedClassId] = useState('')
@@ -30,6 +30,7 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
   const [remedialSyllabusScope, setRemedialSyllabusScope] = useState<'full' | 'half' | 'custom'>('full')
   const [remedialCustomChapters, setRemedialCustomChapters] = useState('')
   const [remedialRepetitions, setRemedialRepetitions] = useState<'1' | '2' | '3' | '4' | '5'>('3')
+  const [remedialCheckDay, setRemedialCheckDay] = useState('tomorrow')
   
   const [marksData, setMarksData] = useState<Record<string, { marksObtained: number | '', isAbsent: boolean }>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -116,7 +117,8 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
         thresholdMarks: Number(remedialThreshold) || 0,
         syllabusScope: remedialSyllabusScope,
         customChapters: remedialCustomChapters,
-        repetitions: remedialRepetitions
+        repetitions: remedialRepetitions,
+        checkDay: remedialCheckDay
       }
     })
 
@@ -279,23 +281,44 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
                     </div>
                   )}
 
-                  <div className="space-y-1.5">
-                    <Label htmlFor="manualRemedialRepetitions" className="text-xs font-semibold text-foreground flex items-center justify-between">
-                      <span>Writing Task / Repetitions:</span>
-                      <span className="text-[11px] text-amber-600 font-bold">1x to 5x Dropdown</span>
-                    </Label>
-                    <select
-                      id="manualRemedialRepetitions"
-                      value={remedialRepetitions}
-                      onChange={(e) => setRemedialRepetitions(e.target.value as any)}
-                      className="w-full h-10 px-3 rounded-xl border border-input bg-background text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring"
-                    >
-                      <option value="1">1 time (1 بار لکھیں)</option>
-                      <option value="2">2 times (2 بار لکھیں)</option>
-                      <option value="3">3 times (3 بار لکھیں)</option>
-                      <option value="4">4 times (4 بار لکھیں)</option>
-                      <option value="5">5 times (5 بار لکھیں)</option>
-                    </select>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Repetition Dropdown */}
+                    <div className="space-y-1.5">
+                      <Label htmlFor="manualRemedialRepetitions" className="text-xs font-semibold text-foreground flex items-center justify-between">
+                        <span>Writing Task / Repetitions:</span>
+                        <span className="text-[11px] text-amber-600 font-bold">1x to 5x Dropdown</span>
+                      </Label>
+                      <select
+                        id="manualRemedialRepetitions"
+                        value={remedialRepetitions}
+                        onChange={(e) => setRemedialRepetitions(e.target.value as any)}
+                        className="w-full h-10 px-3 rounded-xl border border-input bg-background text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring"
+                      >
+                        <option value="1">1 time (1 بار لکھیں)</option>
+                        <option value="2">2 times (2 بار لکھیں)</option>
+                        <option value="3">3 times (3 بار لکھیں)</option>
+                        <option value="4">4 times (4 بار لکھیں)</option>
+                        <option value="5">5 times (5 بار لکھیں)</option>
+                      </select>
+                    </div>
+
+                    {/* Day of Week Dropdown */}
+                    <div className="space-y-1.5">
+                      <Label htmlFor="manualRemedialCheckDay" className="text-xs font-semibold text-foreground flex items-center justify-between">
+                        <span>Checking Day (کس دن کام چیک ہوگا؟):</span>
+                        <span className="text-[11px] text-amber-600 font-bold">Day of Week</span>
+                      </Label>
+                      <select
+                        id="manualRemedialCheckDay"
+                        value={remedialCheckDay}
+                        onChange={(e) => setRemedialCheckDay(e.target.value)}
+                        className="w-full h-10 px-3 rounded-xl border border-input bg-background text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring"
+                      >
+                        {CHECK_DAY_OPTIONS.map(day => (
+                          <option key={day.value} value={day.value}>{day.label}</option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
 
                   <p className="text-[11px] text-amber-600/90 dark:text-amber-400/90 pt-1 border-t border-amber-500/15">

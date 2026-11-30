@@ -10,6 +10,7 @@ import { toast } from 'sonner'
 import { UploadCloud, FileSpreadsheet, Loader2, Sparkles, BookOpen } from 'lucide-react'
 import { useFormStatus } from 'react-dom'
 import { DownloadTemplateModal } from '@/components/download-template-modal'
+import { CHECK_DAY_OPTIONS } from '@/lib/remedial-task'
 
 function SubmitButton() {
   const { pending } = useFormStatus()
@@ -31,6 +32,7 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
   const [remedialSyllabusScope, setRemedialSyllabusScope] = useState<'full' | 'half' | 'custom'>('full')
   const [remedialCustomChapters, setRemedialCustomChapters] = useState('')
   const [remedialRepetitions, setRemedialRepetitions] = useState<'1' | '2' | '3' | '4' | '5'>('3')
+  const [remedialCheckDay, setRemedialCheckDay] = useState('tomorrow')
 
   async function action(formData: FormData) {
     if (!file) {
@@ -200,6 +202,25 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
                       <option value="3">3 times (3 بار لکھیں)</option>
                       <option value="4">4 times (4 بار لکھیں)</option>
                       <option value="5">5 times (5 بار لکھیں)</option>
+                    </select>
+                  </div>
+
+                  {/* Day of the Week Dropdown */}
+                  <div className="space-y-1">
+                    <Label htmlFor="remedialCheckDay" className="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>Checking Day (کس دن کام چیک ہوگا؟):</span>
+                      <span className="text-[11px] text-amber-600 font-bold">Day of Week</span>
+                    </Label>
+                    <select
+                      id="remedialCheckDay"
+                      name="remedialCheckDay"
+                      value={remedialCheckDay}
+                      onChange={(e) => setRemedialCheckDay(e.target.value)}
+                      className="w-full h-9 px-3 rounded-xl border border-input bg-background text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring"
+                    >
+                      {CHECK_DAY_OPTIONS.map(day => (
+                        <option key={day.value} value={day.value}>{day.label}</option>
+                      ))}
                     </select>
                   </div>
 
