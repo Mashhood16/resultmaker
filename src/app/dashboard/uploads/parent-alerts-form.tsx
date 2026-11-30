@@ -12,16 +12,30 @@ import {
   Loader2, 
   Check, 
   Sparkles, 
-  CheckCircle2, 
   AlertCircle, 
   Users, 
   MessageSquare,
   Eye,
-  Info
+  Info,
+  BookOpen,
+  AlertTriangle,
+  RotateCcw,
+  Clock,
+  ShieldAlert,
+  HelpCircle,
+  School,
+  CheckCircle2
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Class, Student } from '@prisma/client'
-import { NOTICE_REASONS, NoticeReason, formatNoticeTemplate } from '@/lib/notice-reasons'
+import { 
+  WORK_SCENARIOS, 
+  REPETITION_OPTIONS, 
+  PUNISHMENT_SCENARIOS, 
+  MEETING_TIME_PRESETS,
+  buildDynamicNoticeTemplate,
+  formatNoticeTemplate 
+} from '@/lib/notice-reasons'
 import { sendParentNoticeAction } from '../notice-actions'
 import { getStudentsByClassId } from '../manual-entry-actions'
 import { compareRollNumbers } from '@/lib/sort-utils'
@@ -31,30 +45,69 @@ interface ParentAlertsFormProps {
   schoolName?: string
 }
 
+const COMMON_SUBJECTS = ['Math', 'English', 'Urdu', 'Science', 'Islamiat', 'Computer', 'Physics', 'Chemistry', 'Biology', 'Pak Studies']
+
 export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentAlertsFormProps) {
   const [selectedClassId, setSelectedClassId] = useState('')
-  const [selectedReasonId, setSelectedReasonId] = useState<string>('MISBEHAVIOR')
   const [students, setStudents] = useState<Student[]>([])
   const [isLoadingStudents, setIsLoadingStudents] = useState(false)
   const [selectedStudentIds, setSelectedStudentIds] = useState<Set<string>>(new Set())
   const [search, setSearch] = useState('')
-  
-  // Message customization
+
+  // -------------------------------------------------------------
+  // Column 1: Work Not Done / Violation State
+  // -------------------------------------------------------------
+  const [workScenarioId, setWorkScenarioId] = useState<string>('CHAPTER_HOMEWORK')
+  const [subject, setSubject] = useState('Math')
+  const [chapter, setChapter] = useState('Chapter 3')
+  const [repetitionValue, setRepetitionValue] = useState('3')
+  const [customWorkText, setCustomWorkText] = useState('')
+
+  // -------------------------------------------------------------
+  // Column 2: Punishment / Action Required State
+  // -------------------------------------------------------------
+  const [punishmentScenarioId, setPunishmentScenarioId] = useState<string>('PARENTS_CALL_AND_WORK')
+  const [meetingTiming, setMeetingTiming] = useState('Tomorrow morning during school hours (8:30 AM to 11:00 AM)')
+  const [customPunishmentText, setCustomPunishmentText] = useState('')
+  const [strictWarningNoEntry, setStrictWarningNoEntry] = useState(true)
+
+  // -------------------------------------------------------------
+  // Template & Dispatch State
+  // -------------------------------------------------------------
   const [customMessage, setCustomMessage] = useState('')
+  const [isManualEdit, setIsManualEdit] = useState(false)
   const [includeFooter, setIncludeFooter] = useState(true)
   const [showPreview, setShowPreview] = useState(true)
   const [isSending, setIsSending] = useState(false)
 
-  // Initialize or update template when reason changes
-  const activeReason = useMemo(() => {
-    return NOTICE_REASONS.find(r => r.id === selectedReasonId) || NOTICE_REASONS[0]
-  }, [selectedReasonId])
-
+  // Auto-generate template when Column 1 or Column 2 changes (unless manually edited)
   useEffect(() => {
-    if (activeReason) {
-      setCustomMessage(activeReason.defaultTemplate)
+    if (!isManualEdit) {
+      const generated = buildDynamicNoticeTemplate({
+        workScenarioId,
+        subject,
+        chapter,
+        repetitionValue,
+        customWorkText,
+        punishmentScenarioId,
+        meetingTiming,
+        customPunishmentText,
+        strictWarningNoEntry
+      })
+      setCustomMessage(generated)
     }
-  }, [activeReason])
+  }, [
+    workScenarioId,
+    subject,
+    chapter,
+    repetitionValue,
+    customWorkText,
+    punishmentScenarioId,
+    meetingTiming,
+    customPunishmentText,
+    strictWarningNoEntry,
+    isManualEdit
+  ])
 
   // Fetch students when class changes
   useEffect(() => {
@@ -90,7 +143,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
     return classes.find(c => c.id === selectedClassId)
   }, [classes, selectedClassId])
 
-  // Filter and sort students
+  // Filter and sort students by roll number
   const filteredStudents = useMemo(() => {
     return [...students]
       .filter(s => 
@@ -118,13 +171,86 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
     }
   }
 
+  function handleReSyncTemplate() {
+    const generated = buildDynamicNoticeTemplate({
+      workScenarioId,
+      subject,
+      chapter,
+      repetitionValue,
+      customWorkText,
+      punishmentScenarioId,
+      meetingTiming,
+      customPunishmentText,
+      strictWarningNoEntry
+    })
+    setCustomMessage(generated)
+    setIsManualEdit(false)
+    toast.success('Template re-synced from Columns 1 & 2!')
+  }
+
   function insertVariable(varKey: string) {
     const placeholder = `{${varKey}}`
     setCustomMessage(prev => {
       const endsWithSpaceOrBreak = prev.endsWith(' ') || prev.endsWith('\n') || prev === ''
       return prev + (endsWithSpaceOrBreak ? '' : ' ') + placeholder
     })
+    setIsManualEdit(true)
     toast.info(`Inserted ${placeholder}`)
+  }
+
+  // Quick Preset Handlers
+  function applyPreset(type: 'chapter_3x_parents' | 'homework_2x_tomorrow' | 'copy_no_entry' | 'misbehavior_call' | 'test_failed_retest') {
+    setIsManualEdit(false)
+    switch (type) {
+      case 'chapter_3x_parents':
+        setWorkScenarioId('CHAPTER_HOMEWORK')
+        setSubject('Math')
+        setChapter('Chapter 3')
+        setRepetitionValue('3')
+        setPunishmentScenarioId('PARENTS_CALL_AND_WORK')
+        setMeetingTiming('Tomorrow morning during school hours (8:30 AM to 11:00 AM)')
+        setStrictWarningNoEntry(true)
+        toast.info('Applied preset: Chapter Incomplete (Write 3x + Parents Come)')
+        break
+      case 'homework_2x_tomorrow':
+        setWorkScenarioId('CHAPTER_HOMEWORK')
+        setSubject('English')
+        setChapter('Unit 4 Homework')
+        setRepetitionValue('2')
+        setPunishmentScenarioId('SUBMIT_TOMORROW_MORNING')
+        setStrictWarningNoEntry(true)
+        toast.info('Applied preset: Homework (Write 2x + Submit Tomorrow Morning)')
+        break
+      case 'copy_no_entry':
+        setWorkScenarioId('NOTEBOOK_NOT_BROUGHT')
+        setSubject('Science')
+        setChapter('Notebook')
+        setRepetitionValue('1')
+        setPunishmentScenarioId('NO_CLASS_ENTRY_WORK')
+        setStrictWarningNoEntry(true)
+        toast.info('Applied preset: Copy Missing (No Class Entry Without Work)')
+        break
+      case 'misbehavior_call':
+        setWorkScenarioId('MISBEHAVIOR')
+        setSubject('General')
+        setChapter('Classroom Discipline')
+        setRepetitionValue('none')
+        setPunishmentScenarioId('PARENTS_CALL_SCHOOL')
+        setMeetingTiming('Tomorrow morning at 8:30 AM sharp')
+        setStrictWarningNoEntry(true)
+        toast.info('Applied preset: Misbehavior (Parents Called to School)')
+        break
+      case 'test_failed_retest':
+        setWorkScenarioId('TEST_POOR_MARKS')
+        setSubject('Math')
+        setChapter('Chapter Test')
+        setRepetitionValue('learn_write_1')
+        setPunishmentScenarioId('PARENTS_CALL_AND_WORK')
+        setMeetingTiming('Tomorrow morning during break time (11:00 AM)')
+        setStrictWarningNoEntry(false)
+        toast.info('Applied preset: Test Failed (Learn & Re-test + Parents Meeting)')
+        break
+    }
   }
 
   // Sample preview calculation
@@ -169,7 +295,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
       const res = await sendParentNoticeAction({
         classId: selectedClassId,
         studentIds: Array.from(selectedStudentIds),
-        reasonId: selectedReasonId,
+        reasonId: workScenarioId,
         customMessage: customMessage.trim(),
         includeFooter
       })
@@ -188,31 +314,35 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
   }
 
   return (
-    <Card className="w-full max-w-5xl bg-card border-border shadow-2xl backdrop-blur-2xl overflow-hidden rounded-3xl relative animate-in fade-in slide-in-from-bottom-8 duration-700">
-      <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500" />
+    <Card className="w-full max-w-6xl bg-card border-border shadow-2xl backdrop-blur-2xl overflow-hidden rounded-3xl relative animate-in fade-in slide-in-from-bottom-8 duration-700">
+      <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-rose-500 via-amber-500 to-indigo-500" />
       
-      <CardHeader className="pb-4 pt-8 px-8">
+      <CardHeader className="pb-4 pt-8 px-6 sm:px-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-rose-500/10 rounded-xl border border-rose-500/20 text-rose-500">
+            <div className="p-3 bg-rose-500/10 rounded-2xl border border-rose-500/20 text-rose-500 shadow-sm">
               <BellRing className="w-6 h-6" />
             </div>
             <div>
-              <CardTitle className="text-2xl font-black tracking-tight text-foreground">
-                Send Notice to Parents
+              <CardTitle className="text-2xl font-black tracking-tight text-foreground flex items-center gap-2">
+                Parent Notice & Disciplinary Dispatcher
+                <Badge variant="outline" className="text-xs bg-rose-500/10 text-rose-600 border-rose-500/30 font-medium">
+                  Two-Column Builder
+                </Badge>
               </CardTitle>
               <CardDescription className="text-muted-foreground text-sm mt-1">
-                Select a notice reason (misbehavior, incomplete work, uniform, etc.), choose specific students, and customize the message before sending.
+                Configure <strong>Work Not Done</strong> (e.g. Chapter to write 3 times) and <strong>Punishment / Action</strong> (e.g. Parents must come to school), select students, and review the live WhatsApp message before sending.
               </CardDescription>
             </div>
           </div>
         </div>
       </CardHeader>
 
-      <CardContent className="px-8 pb-8">
+      <CardContent className="px-6 sm:px-8 pb-8">
         <form onSubmit={handleSend} className="space-y-8">
+          
           {/* Step 1: Select Class */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <div className="flex items-center gap-2">
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">1</span>
               <label className="text-sm font-bold uppercase tracking-wider text-foreground">
@@ -223,7 +353,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
               required
               value={selectedClassId}
               onChange={(e) => setSelectedClassId(e.target.value)}
-              className="w-full sm:w-80 h-11 px-3 py-2 rounded-xl border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full sm:w-80 h-11 px-3 py-2 rounded-xl border border-input bg-background text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring shadow-sm"
             >
               <option value="">Choose a class...</option>
               {classes.map(c => (
@@ -232,50 +362,348 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
             </select>
           </div>
 
-          {/* Step 2: Choose Notice Reason */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">2</span>
-              <label className="text-sm font-bold uppercase tracking-wider text-foreground">
-                Select Reason / Issue <span className="text-red-500">*</span>
-              </label>
+          {/* Quick Preset Shortcuts */}
+          <div className="space-y-2 p-3.5 bg-muted/40 rounded-2xl border border-border/80">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+              Quick One-Click Notice Presets:
             </div>
-            
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-              {NOTICE_REASONS.map((reason) => {
-                const isSelected = selectedReasonId === reason.id
-                return (
-                  <button
-                    key={reason.id}
-                    type="button"
-                    onClick={() => setSelectedReasonId(reason.id)}
-                    className={`p-3.5 rounded-2xl border text-left transition-all relative overflow-hidden flex flex-col justify-between ${
-                      isSelected
-                        ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary/30'
-                        : 'border-border bg-card/60 hover:border-border/80 hover:bg-accent/40'
-                    }`}
-                  >
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => applyPreset('chapter_3x_parents')}
+                className="px-3 py-1.5 text-xs rounded-xl bg-card border border-border hover:border-amber-500/50 hover:bg-amber-500/10 text-foreground transition-all flex items-center gap-1.5 font-medium shadow-xs"
+              >
+                <span>📖 Chapter Incomplete (Write 3x + Parents Come)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => applyPreset('homework_2x_tomorrow')}
+                className="px-3 py-1.5 text-xs rounded-xl bg-card border border-border hover:border-orange-500/50 hover:bg-orange-500/10 text-foreground transition-all flex items-center gap-1.5 font-medium shadow-xs"
+              >
+                <span>✍️ Homework (Write 2x + Submit Tomorrow)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => applyPreset('copy_no_entry')}
+                className="px-3 py-1.5 text-xs rounded-xl bg-card border border-border hover:border-rose-500/50 hover:bg-rose-500/10 text-foreground transition-all flex items-center gap-1.5 font-medium shadow-xs"
+              >
+                <span>🚫 Copy Missing (No Class Entry)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => applyPreset('misbehavior_call')}
+                className="px-3 py-1.5 text-xs rounded-xl bg-card border border-border hover:border-red-500/50 hover:bg-red-500/10 text-foreground transition-all flex items-center gap-1.5 font-medium shadow-xs"
+              >
+                <span>🚨 Misbehavior (Parents Called to School)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => applyPreset('test_failed_retest')}
+                className="px-3 py-1.5 text-xs rounded-xl bg-card border border-border hover:border-indigo-500/50 hover:bg-indigo-500/10 text-foreground transition-all flex items-center gap-1.5 font-medium shadow-xs"
+              >
+                <span>📊 Test Failed (Learn & Re-test + Meeting)</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Step 2: Two-Column Builder (Column 1: Work Not Done | Column 2: Punishment / Action) */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">2</span>
+                <label className="text-sm font-bold uppercase tracking-wider text-foreground">
+                  Two-Column Setup: Work Not Done & Punishment
+                </label>
+              </div>
+              {isManualEdit && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleReSyncTemplate}
+                  className="h-8 text-xs text-amber-600 border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 rounded-xl"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 mr-1" />
+                  Re-generate from Columns
+                </Button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              
+              {/* ========================================================= */}
+              {/* COLUMN 1: Work Not Done / Violation (کیا کام نہیں ہوا؟)    */}
+              {/* ========================================================= */}
+              <div className="p-5 rounded-2xl border border-amber-500/30 bg-amber-500/5 space-y-4 relative shadow-sm">
+                <div className="flex items-center justify-between border-b border-amber-500/20 pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="p-1.5 rounded-lg bg-amber-500/20 text-amber-600">
+                      <BookOpen className="w-4 h-4" />
+                    </span>
                     <div>
-                      <div className="flex items-start justify-between gap-2 mb-1">
-                        <span className="font-bold text-sm text-foreground leading-snug">
-                          {reason.title}
-                        </span>
-                        {isSelected && (
-                          <span className="p-1 rounded-full bg-primary text-primary-foreground shrink-0">
-                            <Check className="w-3 h-3" />
-                          </span>
-                        )}
-                      </div>
-                      <span className="block text-xs font-semibold text-primary/80 mb-1" dir="rtl">
-                        {reason.urduTitle}
-                      </span>
-                      <p className="text-xs text-muted-foreground line-clamp-2">
-                        {reason.description}
+                      <h3 className="text-sm font-bold text-foreground">
+                        Column 1: Work Not Done / Deficiency
+                      </h3>
+                      <p className="text-xs text-muted-foreground" dir="rtl">
+                        کیا کام نہیں ہوا؟ (وجہ اور سبق)
                       </p>
                     </div>
-                  </button>
-                )
-              })}
+                  </div>
+                  <Badge variant="outline" className="text-[11px] bg-amber-500/15 text-amber-700 border-amber-500/40">
+                    Deficiency
+                  </Badge>
+                </div>
+
+                {/* Work Scenario Selector */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>Work Scenario / Category</span>
+                    <span className="text-[11px] text-muted-foreground" dir="rtl">کام کی نوعیت</span>
+                  </label>
+                  <select
+                    value={workScenarioId}
+                    onChange={(e) => {
+                      const id = e.target.value
+                      setWorkScenarioId(id)
+                      const preset = WORK_SCENARIOS.find(w => w.id === id)
+                      if (preset) {
+                        if (preset.defaultSubject) setSubject(preset.defaultSubject)
+                        if (preset.defaultChapter) setChapter(preset.defaultChapter)
+                        if (preset.defaultRepetition) setRepetitionValue(preset.defaultRepetition)
+                      }
+                      setIsManualEdit(false)
+                    }}
+                    className="w-full h-10 px-3 py-1.5 rounded-xl border border-input bg-background text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring"
+                  >
+                    {WORK_SCENARIOS.map(s => (
+                      <option key={s.id} value={s.id}>
+                        {s.title} ({s.urduTitle})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Subject Selector & Quick Pills */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>Subject (مضمون)</span>
+                    <span className="text-[11px] text-muted-foreground">e.g. Math, English</span>
+                  </label>
+                  <Input
+                    placeholder="Enter subject (e.g. Mathematics, English)..."
+                    value={subject}
+                    onChange={(e) => {
+                      setSubject(e.target.value)
+                      setIsManualEdit(false)
+                    }}
+                    className="h-9 text-xs bg-background"
+                  />
+                  <div className="flex flex-wrap gap-1 pt-1">
+                    {COMMON_SUBJECTS.map(subj => (
+                      <button
+                        key={subj}
+                        type="button"
+                        onClick={() => {
+                          setSubject(subj)
+                          setIsManualEdit(false)
+                        }}
+                        className={`px-2 py-0.5 rounded-md text-[11px] transition-colors border ${
+                          subject.toLowerCase() === subj.toLowerCase()
+                            ? 'bg-amber-500 text-white border-amber-600 font-bold'
+                            : 'bg-card text-muted-foreground border-border hover:bg-muted'
+                        }`}
+                      >
+                        {subj}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Chapter / Topic / Exercise */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>Chapter / Topic / Task (سبق یا ٹاپک)</span>
+                    <span className="text-[11px] text-muted-foreground">e.g. Chapter 4, Exercise 4.2</span>
+                  </label>
+                  <Input
+                    placeholder="e.g. Chapter 4, Exercise 4.2, Unit 2 Words/Meanings..."
+                    value={chapter}
+                    onChange={(e) => {
+                      setChapter(e.target.value)
+                      setIsManualEdit(false)
+                    }}
+                    className="h-9 text-xs bg-background font-medium"
+                  />
+                </div>
+
+                {/* Repetition Dropdown (How many times to write/learn) */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>Writing / Learning Task (کتنی بار لکھنا ہے؟)</span>
+                    <span className="text-[11px] text-amber-600 font-bold">Repetition Dropdown</span>
+                  </label>
+                  <select
+                    value={repetitionValue}
+                    onChange={(e) => {
+                      setRepetitionValue(e.target.value)
+                      setIsManualEdit(false)
+                    }}
+                    className="w-full h-10 px-3 py-1.5 rounded-xl border border-input bg-background text-sm font-semibold text-amber-700 dark:text-amber-400 focus:outline-none focus:ring-2 focus:ring-ring"
+                  >
+                    {REPETITION_OPTIONS.map(r => (
+                      <option key={r.value} value={r.value}>
+                        {r.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Optional Custom Work Description */}
+                {workScenarioId === 'CUSTOM_WORK' && (
+                  <div className="space-y-1.5 pt-1">
+                    <label className="text-xs font-semibold text-foreground">
+                      Custom Work Details (اپنی مرضی کی تفصیل)
+                    </label>
+                    <textarea
+                      rows={2}
+                      placeholder="Describe what work was not done..."
+                      value={customWorkText}
+                      onChange={(e) => {
+                        setCustomWorkText(e.target.value)
+                        setIsManualEdit(false)
+                      }}
+                      className="w-full p-2.5 rounded-xl border border-input bg-background text-xs focus:outline-none focus:ring-2 focus:ring-ring"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* ========================================================= */}
+              {/* COLUMN 2: Punishment / Action Required (سزا اور کارروائی)   */}
+              {/* ========================================================= */}
+              <div className="p-5 rounded-2xl border border-rose-500/30 bg-rose-500/5 space-y-4 relative shadow-sm">
+                <div className="flex items-center justify-between border-b border-rose-500/20 pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="p-1.5 rounded-lg bg-rose-500/20 text-rose-600">
+                      <ShieldAlert className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-bold text-foreground">
+                        Column 2: Punishment & Required Action
+                      </h3>
+                      <p className="text-xs text-muted-foreground" dir="rtl">
+                        سزا اور مطلوبہ کارروائی (والدین کی طلبی / پابندی)
+                      </p>
+                    </div>
+                  </div>
+                  <Badge variant="outline" className="text-[11px] bg-rose-500/15 text-rose-700 border-rose-500/40">
+                    Consequence
+                  </Badge>
+                </div>
+
+                {/* Punishment Scenario Selector */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>Punishment / Consequence Type</span>
+                    <span className="text-[11px] text-muted-foreground" dir="rtl">سزا کی قسم</span>
+                  </label>
+                  <select
+                    value={punishmentScenarioId}
+                    onChange={(e) => {
+                      const id = e.target.value
+                      setPunishmentScenarioId(id)
+                      const preset = PUNISHMENT_SCENARIOS.find(p => p.id === id)
+                      if (preset?.defaultMeetingTiming !== undefined) {
+                        setMeetingTiming(preset.defaultMeetingTiming)
+                      }
+                      if (preset?.strictWarning !== undefined) {
+                        setStrictWarningNoEntry(preset.strictWarning)
+                      }
+                      setIsManualEdit(false)
+                    }}
+                    className="w-full h-10 px-3 py-1.5 rounded-xl border border-input bg-background text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring"
+                  >
+                    {PUNISHMENT_SCENARIOS.map(p => (
+                      <option key={p.id} value={p.id}>
+                        {p.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Meeting Timing / When parents should come */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <span>Meeting Timing / Deadline (ملاقات کا وقت یا ڈیڈ لائن)</span>
+                    <span className="text-[11px] text-muted-foreground">Select or type</span>
+                  </label>
+                  <select
+                    value={meetingTiming}
+                    onChange={(e) => {
+                      setMeetingTiming(e.target.value)
+                      setIsManualEdit(false)
+                    }}
+                    className="w-full h-10 px-3 py-1.5 rounded-xl border border-input bg-background text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring mb-1.5"
+                  >
+                    {MEETING_TIME_PRESETS.map((timing, idx) => (
+                      <option key={idx} value={timing}>{timing}</option>
+                    ))}
+                  </select>
+                  <Input
+                    placeholder="Custom meeting timing or deadline..."
+                    value={meetingTiming}
+                    onChange={(e) => {
+                      setMeetingTiming(e.target.value)
+                      setIsManualEdit(false)
+                    }}
+                    className="h-9 text-xs bg-background"
+                  />
+                </div>
+
+                {/* Strict Warning Checkbox */}
+                <div className="p-3 rounded-xl bg-card border border-rose-500/20 space-y-2">
+                  <label className="flex items-start gap-2.5 text-xs text-foreground font-medium cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={strictWarningNoEntry}
+                      onChange={(e) => {
+                        setStrictWarningNoEntry(e.target.checked)
+                        setIsManualEdit(false)
+                      }}
+                      className="w-4 h-4 mt-0.5 accent-rose-600 rounded cursor-pointer"
+                    />
+                    <div>
+                      <span className="font-bold text-rose-600 dark:text-rose-400 block">
+                        Strict Clause: Disallow Class Entry If Not Complied With
+                      </span>
+                      <span className="text-[11px] text-muted-foreground block mt-0.5">
+                        Appends: <em>"Bache ko class mein baithne ki ijazat nahi di jaye gi"</em> (بچے کو کلاس میں بیٹھنے کی اجازت نہیں ہوگی).
+                      </span>
+                    </div>
+                  </label>
+                </div>
+
+                {/* Optional Custom Punishment Description */}
+                {punishmentScenarioId === 'CUSTOM_PUNISHMENT' && (
+                  <div className="space-y-1.5 pt-1">
+                    <label className="text-xs font-semibold text-foreground">
+                      Custom Action / Instruction (اپنی مرضی کی سزا یا کارروائی)
+                    </label>
+                    <textarea
+                      rows={2}
+                      placeholder="Specify custom consequence or instructions..."
+                      value={customPunishmentText}
+                      onChange={(e) => {
+                        setCustomPunishmentText(e.target.value)
+                        setIsManualEdit(false)
+                      }}
+                      className="w-full p-2.5 rounded-xl border border-input bg-background text-xs focus:outline-none focus:ring-2 focus:ring-ring"
+                    />
+                  </div>
+                )}
+              </div>
+
             </div>
           </div>
 
@@ -288,7 +716,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
                   Select Students <span className="text-red-500">*</span>
                 </label>
                 {selectedClass && (
-                  <Badge variant="outline" className="text-xs font-medium">
+                  <Badge variant="outline" className="text-xs font-medium bg-primary/10 text-primary border-primary/30">
                     {selectedStudentIds.size} of {students.length} selected
                   </Badge>
                 )}
@@ -308,7 +736,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
                   <div className="relative w-48 sm:w-56">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                     <Input 
-                      placeholder="Search student..." 
+                      placeholder="Search student or roll no..." 
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       className="pl-8 h-8 text-xs bg-background"
@@ -320,7 +748,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
 
             {!selectedClassId ? (
               <div className="p-8 text-center rounded-2xl border border-dashed border-border text-sm text-muted-foreground">
-                Please select a class above to view the student list.
+                Please select a class above in Step 1 to view the roll-number student list.
               </div>
             ) : isLoadingStudents ? (
               <div className="p-8 text-center rounded-2xl border border-border flex items-center justify-center gap-2 text-sm text-muted-foreground">
@@ -332,10 +760,10 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
                 No students found in this class roster.
               </div>
             ) : (
-              <div className="border border-border rounded-2xl overflow-hidden bg-background">
+              <div className="border border-border rounded-2xl overflow-hidden bg-background shadow-xs">
                 <div className="max-h-60 overflow-y-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-muted/50 sticky top-0 z-10 backdrop-blur-md">
+                    <thead className="bg-muted/60 sticky top-0 z-10 backdrop-blur-md">
                       <tr>
                         <th className="px-4 py-2.5 w-10 text-center">
                           <input 
@@ -355,7 +783,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
                       {filteredStudents.length === 0 ? (
                         <tr>
                           <td colSpan={5} className="text-center py-6 text-xs text-muted-foreground">
-                            No students match your search.
+                            No students match your search query.
                           </td>
                         </tr>
                       ) : (
@@ -377,7 +805,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
                                   onChange={() => toggleStudent(student.id)}
                                 />
                               </td>
-                              <td className="px-4 py-2.5 font-mono text-xs">{student.rollNumber || '-'}</td>
+                              <td className="px-4 py-2.5 font-mono text-xs font-semibold">{student.rollNumber || '-'}</td>
                               <td className="px-4 py-2.5 font-medium text-foreground">{student.name}</td>
                               <td className="px-4 py-2.5 text-xs text-muted-foreground">{student.fatherName || '-'}</td>
                               <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">
@@ -396,13 +824,13 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
             )}
           </div>
 
-          {/* Step 4: Message Template Editor & Live Preview */}
-          <div className="space-y-4 pt-2 border-t border-border">
+          {/* Step 4: Review & Edit Generated Template + Live WhatsApp Chat Preview */}
+          <div className="space-y-4 pt-4 border-t border-border">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">4</span>
                 <label className="text-sm font-bold uppercase tracking-wider text-foreground">
-                  Review & Edit Message Template
+                  Review & Edit Bilingual Message Template
                 </label>
               </div>
 
@@ -424,7 +852,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
                   className="h-8 text-xs text-muted-foreground hover:text-foreground"
                 >
                   <Eye className="w-3.5 h-3.5 mr-1" />
-                  {showPreview ? 'Hide Preview' : 'Show Live Preview'}
+                  {showPreview ? 'Hide Preview' : 'Show WhatsApp Preview'}
                 </Button>
               </div>
             </div>
@@ -439,7 +867,13 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
                 <span className="text-[11px] text-muted-foreground/80">Each parent receives their child's details</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {activeReason.suggestedVariables.map(v => (
+                {[
+                  { key: 'studentName', label: 'Student Name' },
+                  { key: 'studentUrduName', label: 'Urdu Name' },
+                  { key: 'className', label: 'Class' },
+                  { key: 'date', label: 'Date' },
+                  { key: 'schoolName', label: 'School Name' }
+                ].map(v => (
                   <button
                     key={v.key}
                     type="button"
@@ -455,72 +889,86 @@ export function ParentAlertsForm({ classes, schoolName = 'Our School' }: ParentA
 
             {/* Template Textarea */}
             <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span className="font-medium">
+                  Editable Message Text (Roman Urdu + Nastaliq Urdu):
+                </span>
+                {isManualEdit && (
+                  <span className="text-amber-500 text-[11px] font-semibold">
+                    Customized manually
+                  </span>
+                )}
+              </div>
               <textarea
                 required
                 value={customMessage}
-                onChange={(e) => setCustomMessage(e.target.value)}
-                rows={6}
-                dir="auto"
-                className="w-full rounded-2xl bg-background border border-border p-4 text-sm font-sans text-foreground leading-relaxed focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all resize-y"
-                placeholder="Write your custom notice message here..."
+                onChange={(e) => {
+                  setCustomMessage(e.target.value)
+                  setIsManualEdit(true)
+                }}
+                rows={8}
+                className="w-full p-4 rounded-2xl border border-input bg-background text-sm font-sans focus:outline-none focus:ring-2 focus:ring-ring leading-relaxed"
+                placeholder="Message template will generate here based on Columns 1 & 2..."
               />
-              <div className="flex items-center justify-between text-[11px] text-muted-foreground px-1">
-                <span>Both Roman Urdu and Nastaliq Urdu scripts are fully supported. Line breaks are preserved.</span>
-                <span>{customMessage.length} characters</span>
-              </div>
             </div>
 
             {/* Live WhatsApp Bubble Preview */}
             {showPreview && (
-              <div className="animate-in fade-in duration-300 pt-1">
-                <div className="rounded-2xl bg-[#0b141a] dark:bg-[#111b21] p-4 border border-[#222e35] shadow-inner text-[#e9edef]">
-                  <div className="flex items-center justify-between mb-2 pb-2 border-b border-[#222e35] text-xs text-[#8696a0]">
-                    <span className="flex items-center gap-1.5 font-medium">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#00a884]" />
-                      Sample Parent WhatsApp Message Preview:
-                    </span>
-                    <span>Now</span>
-                  </div>
-                  <div className="bg-[#202c33] p-3.5 rounded-lg text-sm text-[#e9edef] whitespace-pre-wrap leading-relaxed shadow-sm font-sans">
+              <div className="p-4 rounded-2xl border border-border bg-muted/30 space-y-2">
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span className="font-semibold flex items-center gap-1.5 text-foreground">
+                    <MessageSquare className="w-3.5 h-3.5 text-emerald-500" />
+                    Live WhatsApp Chat Bubble Preview:
+                  </span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Simulated using sample student ({students.find(s => selectedStudentIds.has(s.id))?.name || 'Muhammad Ali'})
+                  </span>
+                </div>
+
+                <div className="max-w-xl mx-auto p-4 rounded-2xl bg-[#0b141a] text-[#e9edef] border border-[#222e35] shadow-lg relative font-sans text-sm">
+                  <div className="bg-[#005c4b] p-3.5 rounded-xl rounded-tr-none text-white whitespace-pre-wrap leading-relaxed shadow-sm">
                     {sampleRendered}
+                    <div className="flex items-center justify-end gap-1 text-[10px] text-white/70 mt-2 select-none">
+                      <span>{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                      <span>✓✓</span>
+                    </div>
                   </div>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Submit / Queue Action */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-border">
-            <div className="text-xs text-muted-foreground">
-              {selectedStudentIds.size === 0 ? (
-                <span className="text-amber-500/90 font-medium">
-                  Please select at least one student above to send notices.
-                </span>
-              ) : (
-                <span>
-                  Notice will be sent to all contact numbers of <strong>{selectedStudentIds.size}</strong> selected student{selectedStudentIds.size === 1 ? '' : 's'}.
-                </span>
-              )}
+          {/* Step 5: Submit Action */}
+          <div className="pt-4 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="text-xs text-muted-foreground flex items-center gap-2">
+              <Info className="w-4 h-4 text-primary shrink-0" />
+              <span>
+                Notices will be dispatched to all registered parent numbers under your account's active WhatsApp session.
+              </span>
             </div>
 
             <Button
               type="submit"
-              disabled={isSending || !selectedClassId || selectedStudentIds.size === 0 || !customMessage.trim()}
-              className="h-11 px-8 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-semibold shadow-lg shadow-rose-600/25 transition-all w-full sm:w-auto"
+              disabled={isSending || selectedStudentIds.size === 0 || !selectedClassId}
+              className="h-11 px-8 rounded-xl font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-lg shadow-rose-600/20 transition-all flex items-center justify-center gap-2"
             >
               {isSending ? (
                 <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Queueing Notices...
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Queuing Notices...
                 </>
               ) : (
                 <>
-                  <Send className="w-4 h-4 mr-2" />
-                  Queue Notice for {selectedStudentIds.size} Student{selectedStudentIds.size === 1 ? '' : 's'}
+                  <Send className="w-4 h-4" />
+                  {selectedStudentIds.size === 0 
+                    ? 'Select Students to Send Notice'
+                    : `Queue WhatsApp Notice for ${selectedStudentIds.size} Parent${selectedStudentIds.size === 1 ? '' : 's'}`
+                  }
                 </>
               )}
             </Button>
           </div>
+
         </form>
       </CardContent>
     </Card>
