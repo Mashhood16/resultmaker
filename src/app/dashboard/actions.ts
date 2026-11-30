@@ -273,8 +273,9 @@ export async function uploadMarksAction(formData: FormData) {
             urduMessage = formatMessageTemplate(messageTemplates.TEST_LOW, templateVars);
           }
           
-          if (!data.isAbsent && remedialConfig.enabled && data.marksObtained < remedialConfig.thresholdMarks) {
-            const remedialClause = buildTestRemedialClause(remedialConfig, data.marksObtained);
+          const effectiveMarks = data.isAbsent ? 0 : data.marksObtained;
+          if (remedialConfig.enabled && effectiveMarks < remedialConfig.thresholdMarks) {
+            const remedialClause = buildTestRemedialClause(remedialConfig, effectiveMarks, data.isAbsent);
             if (remedialClause) {
               urduMessage = insertRemedialIntoTestMessage(urduMessage, remedialClause);
             }

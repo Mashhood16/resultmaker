@@ -35,9 +35,13 @@ export interface RemedialClause {
  * Builds clean, natural sentence clauses for test revision without robotic headings or awkward repetitions.
  * STRICT RULE: Absolutely NO use of words "punishment", "saza", or "سزا".
  */
-export function buildTestRemedialClause(config: RemedialTaskConfig, marksObtained: number): RemedialClause | null {
+export function buildTestRemedialClause(
+  config: RemedialTaskConfig,
+  marksObtained: number,
+  isAbsent: boolean = false
+): RemedialClause | null {
   if (!config.enabled) return null
-  if (marksObtained >= config.thresholdMarks) return null
+  if (!isAbsent && marksObtained >= config.thresholdMarks) return null
 
   const repNum = config.repetitions || '1'
   const repRoman = `${repNum} baar`
@@ -60,8 +64,11 @@ export function buildTestRemedialClause(config: RemedialTaskConfig, marksObtaine
     ? 'نصف سلیبس' 
     : (config.customChapters?.trim() ? `${config.customChapters.trim()} کو` : 'ٹیسٹ سلیبس')
 
-  let roman = `Kam number lene ki wajah se bache ko ${scopeRoman} ${repRoman} likhne ka kaam diya gaya hai jo ${romanDayText} check ho ga. Umeed hai bacha tab tak apna kaam mukammal kar ke laye ga.`
-  let urdu = `کم نمبر لینے کی وجہ سے بچے کو ${scopeUrdu} ${repUrdu} لکھنے کا کام دیا گیا ہے جو ${urduDayText} چیک ہو گا۔ امید ہے بچہ تب تک اپنا کام مکمل کر کے لائے گا۔`
+  const reasonRoman = isAbsent ? 'Test mein ghair hazir hone ki wajah se' : 'Kam number lene ki wajah se'
+  const reasonUrdu = isAbsent ? 'ٹیسٹ میں غیر حاضر ہونے کی وجہ سے' : 'کم نمبر لینے کی وجہ سے'
+
+  let roman = `${reasonRoman} bache ko ${scopeRoman} ${repRoman} likhne ka kaam diya gaya hai jo ${romanDayText} check ho ga. Umeed hai bacha tab tak apna kaam mukammal kar ke laye ga.`
+  let urdu = `${reasonUrdu} بچے کو ${scopeUrdu} ${repUrdu} لکھنے کا کام دیا گیا ہے جو ${urduDayText} چیک ہو گا۔ امید ہے بچہ تب تک اپنا کام مکمل کر کے لائے گا۔`
 
   if (config.callParents) {
     roman += ` Waldein kal school timing mein mulaqat ke liye school tashreef layein.`
@@ -77,8 +84,8 @@ export function buildTestRemedialClause(config: RemedialTaskConfig, marksObtaine
  * Incorporates the selected day of the week when the work will be checked.
  * STRICT PARENT CALL RULE: Only includes parent meeting request when callParents is explicitly TRUE.
  */
-export function buildTestRemedialMessage(config: RemedialTaskConfig, marksObtained: number): string | null {
-  const clause = buildTestRemedialClause(config, marksObtained)
+export function buildTestRemedialMessage(config: RemedialTaskConfig, marksObtained: number, isAbsent: boolean = false): string | null {
+  const clause = buildTestRemedialClause(config, marksObtained, isAbsent)
   if (!clause) return null
   return `\n\n${clause.roman}\n\n${clause.urdu}`
 }

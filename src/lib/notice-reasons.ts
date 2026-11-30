@@ -512,7 +512,10 @@ export function buildDynamicNoticeTemplate(input: NoticeBuilderInput): string {
   // Closing sentence for general cases
   let romanUrduClosing = ''
   let urduClosing = ''
-  if (!['TEST_TASK_INCOMPLETE', 'TEST_TASK_NOT_STARTED', 'TEST_TASK_COPY_NOT_BROUGHT', 'MISBEHAVIOR'].includes(workScenarioId)) {
+  if (['CHAPTER_HOMEWORK', 'CLASSWORK_INCOMPLETE', 'NOTEBOOK_NOT_BROUGHT'].includes(workScenarioId)) {
+    romanUrduClosing = ` Barae meharbani bache ka kaam mukammal karwayen.`
+    urduClosing = ` براہ مہربانی بچے کا کام مکمل کروائیں۔`
+  } else if (!['TEST_TASK_INCOMPLETE', 'TEST_TASK_NOT_STARTED', 'TEST_TASK_COPY_NOT_BROUGHT', 'MISBEHAVIOR'].includes(workScenarioId)) {
     romanUrduClosing = ` Barae meharbani bache ki parhai par tawajah dein.`
     urduClosing = ` براہ مہربانی بچے کی پڑھائی پر توجہ دیں۔`
   }
@@ -541,7 +544,7 @@ export const NOTICE_REASONS: NoticeReason[] = [
       { key: 'date', label: 'Date', sample: '30 Nov 2026' },
       { key: 'schoolName', label: 'School Name', sample: 'The Knowledge Academy' }
     ],
-    defaultTemplate: `Assalam o Alaikum. Aap ke bache {studentName} (Class {className}) ne aaj ka matlooba kaam mukammal nahi kiya. Bacha ye kaam 3 baar likh kar kal check karwaye. Barae meharbani bache ki parhai par tawajah dein.\n\nالسلام علیکم! آپ کے بچے {studentUrduName} نے آج کا مطلوبہ کام مکمل نہیں کیا۔ بچہ یہ کام 3 بار لکھ کر کل چیک کروائے۔ براہ مہربانی بچے کی پڑھائی پر توجہ دیں۔`
+    defaultTemplate: `Assalam o Alaikum. Aap ke bache {studentName} (Class {className}) ne aaj ka matlooba kaam mukammal nahi kiya. Bacha ye kaam 3 baar likh kar kal check karwaye. Barae meharbani bache ka kaam mukammal karwayen.\n\nالسلام علیکم! آپ کے بچے {studentUrduName} نے آج کا مطلوبہ کام مکمل نہیں کیا۔ بچہ یہ کام 3 بار لکھ کر کل چیک کروائے۔ براہ مہربانی بچے کا کام مکمل کروائیں۔`
   },
   {
     id: 'MISBEHAVIOR',
