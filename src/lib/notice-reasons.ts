@@ -501,12 +501,23 @@ export function buildDynamicNoticeTemplate(input: NoticeBuilderInput): string {
     urduMeeting = ` والدین ${meetingTimeUrdu} ملاقات کے لیے سکول تشریف لائیں۔`
   }
 
-  // 5. Strict warning if checked
+  // 5. Strict warning if checked (context-aware so late/uniform/misbehavior don't mention "kaam mukammal")
   let romanUrduStrict = ''
   let urduStrict = ''
   if (strictWarningNoEntry && punishmentScenarioId !== 'NO_CLASS_ENTRY_WORK') {
-    romanUrduStrict = ` Kaam mukammal na hone par bache ko class mein baithne ki ijazat nahi di jaye gi.`
-    urduStrict = ` کام مکمل نہ ہونے پر بچے کو کلاس میں بیٹھنے کی اجازت نہیں دی جائے گی۔`
+    if (workScenarioId === 'LATE_ARRIVAL') {
+      romanUrduStrict = ` Dobara late aane par bache ko class mein baithne ki ijazat nahi di jaye gi.`
+      urduStrict = ` دوبارہ تاخیر سے آنے پر بچے کو کلاس میں بیٹھنے کی اجازت نہیں دی جائے گی۔`
+    } else if (workScenarioId === 'UNIFORM_ISSUE') {
+      romanUrduStrict = ` Mukammal uniform na hone par bache ko class mein baithne ki ijazat nahi di jaye gi.`
+      urduStrict = ` مکمل یونیفارم نہ ہونے پر بچے کو کلاس میں بیٹھنے کی اجازت نہیں دی جائے گی۔`
+    } else if (workScenarioId === 'MISBEHAVIOR') {
+      romanUrduStrict = ` Dobara aisi shikayat par bache ko class mein baithne ki ijazat nahi di jaye gi.`
+      urduStrict = ` دوبارہ ایسی شکایت پر بچے کو کلاس میں بیٹھنے کی اجازت نہیں دی جائے گی۔`
+    } else {
+      romanUrduStrict = ` Kaam mukammal na hone par bache ko class mein baithne ki ijazat nahi di jaye gi.`
+      urduStrict = ` کام مکمل نہ ہونے پر بچے کو کلاس میں بیٹھنے کی اجازت نہیں دی جائے گی۔`
+    }
   }
 
   // Closing sentence for general cases

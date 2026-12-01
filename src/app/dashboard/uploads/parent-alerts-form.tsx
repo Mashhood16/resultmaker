@@ -72,7 +72,7 @@ export function ParentAlertsForm({ classes, schoolName = 'Muhammad Mashhood Tari
   const [showCallParentsModal, setShowCallParentsModal] = useState<boolean>(false)
   const [meetingTiming, setMeetingTiming] = useState('Tomorrow morning during school hours (8:30 AM to 11:00 AM)')
   const [customPunishmentText, setCustomPunishmentText] = useState('')
-  const [strictWarningNoEntry, setStrictWarningNoEntry] = useState(true)
+  const [strictWarningNoEntry, setStrictWarningNoEntry] = useState(false)
 
   // -------------------------------------------------------------
   // Template & Dispatch State
