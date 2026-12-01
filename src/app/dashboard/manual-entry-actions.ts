@@ -155,6 +155,9 @@ export async function uploadManualMarksAction(data: {
     }
 
     revalidatePath('/dashboard/uploads')
+    revalidatePath('/dashboard')
+    revalidatePath(`/leaderboard/${encodeURIComponent(classRecord.name)}`, 'layout')
+    revalidatePath(`/public/leaderboard/${classRecord.id}`, 'layout')
     return { success: true, message: `Successfully uploaded manual results for ${data.students.length} students.` }
   } catch (error: any) {
     return { success: false, error: error.message }

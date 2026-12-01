@@ -389,7 +389,8 @@ export async function uploadMarksAction(formData: FormData) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     revalidatePath(`/${classRecordId}`)
-    revalidatePath(`/leaderboard/${encodeURIComponent(classRecordName)}/${encodeURIComponent(subjectRecordName)}`)
+    revalidatePath(`/leaderboard/${encodeURIComponent(classRecordName)}`, 'layout')
+    revalidatePath(`/public/leaderboard/${classRecordId}`, 'layout')
     return { success: true, message: `Successfully processed ${validatedData.length} records${absentCount > 0 ? ` (${absentCount} roster students marked absent)` : ''}.` }
   } catch (error: any) {
     console.error('Upload Error:', error)
@@ -433,6 +434,8 @@ export async function deleteUploadedMarksAction(className: string, subjectName: 
     })
 
     revalidatePath('/dashboard')
+    revalidatePath(`/leaderboard/${encodeURIComponent(classRecord.name)}`, 'layout')
+    revalidatePath(`/public/leaderboard/${classRecord.id}`, 'layout')
     return { success: true, message: `Deleted all scores for ${subjectName}.` }
   } catch (error: any) {
     console.error('Delete Error:', error)
