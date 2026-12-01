@@ -566,7 +566,7 @@ export async function uploadMasterMarksAction(formData: FormData) {
       return { success: false, error: 'No valid data found in the uploaded file' }
     }
 
-    const { absentStudentsCount, classRecordId } = await prisma.$transaction(async (tx) => {
+    const { absentStudentsCount, classRecordId, classRecordName } = await prisma.$transaction(async (tx) => {
       const classRecord = await tx.class.upsert({
         where: { name_schoolId: { name: className, schoolId } },
         update: {},
@@ -685,7 +685,7 @@ export async function uploadMasterMarksAction(formData: FormData) {
         }
       }
 
-      return { absentStudentsCount, classRecordId: classRecord.id }
+      return { absentStudentsCount, classRecordId: classRecord.id, classRecordName: classRecord.name }
     }, {
       maxWait: 10000,
       timeout: 60000 // 60 seconds
@@ -694,6 +694,8 @@ export async function uploadMasterMarksAction(formData: FormData) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     revalidatePath(`/${classRecordId}`)
+    revalidatePath(`/leaderboard/${encodeURIComponent(classRecordName)}`, 'layout')
+    revalidatePath(`/public/leaderboard/${classRecordId}`, 'layout')
     return { success: true, message: `Successfully processed ${validatedData.length} students across all subjects${absentStudentsCount > 0 ? ` (${absentStudentsCount} roster students marked absent)` : ''}.` }
   } catch (error: any) {
     console.error('Master Upload Error:', error)
