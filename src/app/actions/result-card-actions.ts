@@ -431,7 +431,7 @@ export async function sendReportSummariesToParents(params: {
     const subjectLines = stu.subjects
       .map(sub => {
         const subPct = sub.rawTotal > 0 ? ((sub.rawObtained / sub.rawTotal) * 100).toFixed(0) : '0'
-        return `• ${sub.subjectName}: ${sub.isAbsent ? 'Absent' : `${sub.rawObtained}/${sub.rawTotal} (${subPct}%)`}`
+        return `• ${sub.subjectName}: ${sub.isAbsent ? 'Ghair Hazir (Absent)' : `${sub.rawObtained}/${sub.rawTotal} (${subPct}%)`}`
       })
       .join('\n')
 
@@ -444,16 +444,17 @@ export async function sendReportSummariesToParents(params: {
       const best = sortedSubs[0]
       const weakest = sortedSubs[sortedSubs.length - 1]
       if (best.subjectName !== weakest.subjectName) {
-        highlightLine = `\nStrongest: ${best.subjectName} | Focus Needed: ${weakest.subjectName}`
+        highlightLine = `\nSab se Behtar Mazmoon: ${best.subjectName} | Tawajjo ki Zaroorat: ${weakest.subjectName}`
       }
     }
 
     const allAbsent = stu.subjects.length > 0 && stu.subjects.every(sub => sub.isAbsent)
-    const rankDisplay = allAbsent ? '' : ` • Rank #${i + 1}`
+    const rankDisplay = allAbsent ? '' : ` • Position: #${i + 1}`
 
     const msg =
-      `📊 *Performance Report — ${stu.name}* (${stu.className})\n` +
-      `Overall: *${stu.pct}%* (${stu.totalObtained}/${stu.totalMarks})${rankDisplay}\n` +
+      `Assalam-o-Alaikum,\n` +
+      `📊 *${stu.name}* (${stu.className}) ki Performance Report:\n` +
+      `Kul Natija: *${stu.pct}%* (${stu.totalObtained}/${stu.totalMarks})${rankDisplay}\n` +
       (subjectLines ? `\n${subjectLines}` : '') +
       highlightLine +
       `\n\n— ${senderName}`
