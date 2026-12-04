@@ -5,6 +5,40 @@ import { auth } from '@/auth'
 import { revalidatePath } from 'next/cache'
 import { TemplateType, TEMPLATE_DEFINITIONS, getSchoolMessageTemplates } from '@/lib/message-templates'
 
+export async function updateSchoolSenderNameAction(senderName: string) {
+  const session = await auth()
+  if (!session?.user) {
+    return { success: false, error: 'Unauthorized: Authentication required.' }
+  }
+
+  const role = session.user.role
+  if (role !== 'school' && role !== 'admin') {
+    return { success: false, error: 'Only school administrators can update the school sender name.' }
+  }
+
+  const schoolId = role === 'school' ? session.user.id : session.user.schoolId
+  if (!schoolId) {
+    return { success: false, error: 'No school associated with this account.' }
+  }
+
+  const trimmed = typeof senderName === 'string' ? senderName.trim() : ''
+  if (trimmed.length > 100) {
+    return { success: false, error: 'Sender name must not exceed 100 characters.' }
+  }
+
+  try {
+    await prisma.school.update({
+      where: { id: schoolId },
+      data: { senderName: trimmed || null }
+    })
+    revalidatePath('/dashboard/uploads')
+    revalidatePath('/dashboard/templates')
+    return { success: true, message: 'WhatsApp sender name updated.' }
+  } catch (error: any) {
+    return { success: false, error: error.message || 'Failed to update sender name.' }
+  }
+}
+
 export async function saveMessageTemplateAction(type: TemplateType, content: string) {
   const session = await auth()
   if (!session?.user) {

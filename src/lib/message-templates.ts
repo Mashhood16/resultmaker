@@ -180,9 +180,9 @@ export const TEMPLATE_DEFINITIONS: Record<TemplateType, TemplateDefinition> = {
     category: 'General',
     description: 'Appended at the bottom of all dispatched WhatsApp messages.',
     variables: [
-      { key: 'schoolName', label: 'Sender / School Name', sample: 'Muhammad Mashhood Tariq' }
+      { key: 'schoolName', label: 'Sender / School Name', sample: 'The Knowledge Academy' }
     ],
-    defaultContent: `Muhammad Mashhood Tariq`
+    defaultContent: `{schoolName}`
   }
 }
 
@@ -247,4 +247,22 @@ export async function getSchoolMessageTemplates(
   }
 
   return result
+}
+
+/**
+ * Resolves the WhatsApp message sender sign-off for a school from school.senderName,
+ * falling back to school.name if senderName is not configured.
+ */
+export async function getSchoolSenderName(schoolId: string): Promise<string> {
+  if (!schoolId) return 'School Administration'
+  try {
+    const school = await prisma.school.findUnique({
+      where: { id: schoolId },
+      select: { senderName: true, name: true },
+    })
+    return school?.senderName?.trim() || school?.name || 'School Administration'
+  } catch (error) {
+    console.error('Error fetching school senderName:', error)
+    return 'School Administration'
+  }
 }

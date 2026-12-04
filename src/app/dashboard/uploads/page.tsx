@@ -57,7 +57,7 @@ export default async function UploadsPage({
 
   const schoolRecord = await prisma.school.findUnique({
     where: { id: schoolId },
-    select: { name: true }
+    select: { name: true, senderName: true }
   })
 
   const schoolTemplates = await getSchoolMessageTemplates(schoolId)
@@ -166,14 +166,14 @@ export default async function UploadsPage({
           <TabsContent value="alerts" className="mt-0 focus-visible:ring-0 w-full flex justify-center">
             <ParentAlertsForm 
               classes={rawClasses}
-              schoolName="Muhammad Mashhood Tariq"
+              schoolName={schoolRecord?.senderName?.trim() || schoolRecord?.name || 'School Administration'}
             />
           </TabsContent>
           
           <TabsContent value="templates" className="mt-0 focus-visible:ring-0 w-full flex justify-center">
             <MessageTemplatesView 
               initialTemplates={schoolTemplates}
-              schoolName={schoolRecord?.name || session.user.name || 'Our School'} 
+              schoolName={schoolRecord?.senderName?.trim() || schoolRecord?.name || session.user.name || 'Our School'} 
             />
           </TabsContent>
           

@@ -13,7 +13,8 @@ import {
 import { 
   saveMessageTemplateAction, 
   resetMessageTemplateAction, 
-  resetAllMessageTemplatesAction 
+  resetAllMessageTemplatesAction,
+  updateSchoolSenderNameAction
 } from './template-setting-actions'
 import { toast } from 'sonner'
 import { 
@@ -40,6 +41,8 @@ export function MessageTemplatesView({
   schoolName
 }: MessageTemplatesViewProps) {
   const [templates, setTemplates] = useState<Record<TemplateType, string>>(initialTemplates)
+  const [senderNameInput, setSenderNameInput] = useState(schoolName)
+  const [isSavingSender, setIsSavingSender] = useState(false)
   const [activeCategory, setActiveCategory] = useState<'All' | 'Test Results' | 'Copy Checking' | 'General'>('All')
   const [savingType, setSavingType] = useState<TemplateType | null>(null)
   const [resettingType, setResettingType] = useState<TemplateType | null>(null)
@@ -196,7 +199,42 @@ export function MessageTemplatesView({
           </Button>
         </CardHeader>
 
-        <CardContent className="px-8 pb-8 pt-2">
+        <CardContent className="px-8 pb-8 pt-2 space-y-4">
+          {/* School Sender Name Setting */}
+          <div className="flex flex-col sm:flex-row sm:items-end gap-3 p-4 rounded-2xl border border-border bg-background/50">
+            <div className="flex-1 space-y-1">
+              <label className="text-xs font-bold uppercase tracking-wider text-foreground block">
+                WhatsApp Sender / Sign-off Name
+              </label>
+              <p className="text-xs text-muted-foreground">
+                Used as <code className="px-1 py-0.5 rounded bg-muted">{'{schoolName}'}</code> in the message footer for all teachers in this school.
+              </p>
+              <input
+                type="text"
+                value={senderNameInput}
+                onChange={(e) => setSenderNameInput(e.target.value)}
+                placeholder="e.g. Principal / School Name"
+                className="w-full h-9 px-3 rounded-lg border border-border bg-background text-sm text-foreground mt-1"
+              />
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              disabled={isSavingSender}
+              onClick={async () => {
+                setIsSavingSender(true)
+                const res = await updateSchoolSenderNameAction(senderNameInput)
+                if (res.success) toast.success(res.message)
+                else toast.error(res.error)
+                setIsSavingSender(false)
+              }}
+              className="h-9"
+            >
+              {isSavingSender ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <Save className="w-3.5 h-3.5 mr-1.5" />}
+              Save Sender Name
+            </Button>
+          </div>
+
           {/* Category Filter Pills */}
           <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
             {(['All', 'Test Results', 'Copy Checking', 'General'] as const).map(cat => (

@@ -9,7 +9,7 @@ import { revalidatePath } from 'next/cache'
 import { requireSchoolOrTeacherAccess } from './auth-utils'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
 import { compareRollNumbers } from '@/lib/sort-utils'
-import { getSchoolMessageTemplates, formatMessageTemplate } from '@/lib/message-templates'
+import { getSchoolMessageTemplates, formatMessageTemplate, getSchoolSenderName } from '@/lib/message-templates'
 
 function findKey(row: Record<string, any>, possibleKeys: string[]) {
   const keys = Object.keys(row)
@@ -107,12 +107,12 @@ export async function uploadCopyCheckingAction(formData: FormData) {
 
   let schoolId: string
   let accountId: string | null = null
-  let senderName = 'Muhammad Mashhood Tariq'
+  let senderName = 'School Administration'
   try {
     const authRes = await requireSchoolOrTeacherAccess(className, undefined, subjectName)
     schoolId = authRes.schoolId
     accountId = authRes.session.user.id
-    senderName = 'Muhammad Mashhood Tariq'
+    senderName = await getSchoolSenderName(schoolId)
   } catch (e: any) {
     return { success: false, error: e.message }
   }
@@ -464,7 +464,7 @@ export async function saveInteractiveCopyChecksAction(data: {
     const authRes = await requireSchoolOrTeacherAccess(classRecord.name, data.classId, data.subjectName)
     const schoolId = authRes.schoolId
     const accountId = session.user.id
-    const senderName = 'Muhammad Mashhood Tariq'
+    const senderName = await getSchoolSenderName(schoolId)
     const messageTemplates = await getSchoolMessageTemplates(schoolId)
 
     let messagesQueued = 0

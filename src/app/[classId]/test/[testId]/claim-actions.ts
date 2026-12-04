@@ -3,41 +3,7 @@
 import prisma from '@/lib/prisma'
 import { cookies } from 'next/headers'
 import crypto from 'crypto'
-
-// In-memory rate limiter for PIN brute-force protection
-const pinThrottleMap = new Map<string, { attempts: number; lockUntil: number }>()
-
-function checkPinRateLimit(deviceKey: string): { allowed: boolean; waitMinutes?: number } {
-  const now = Date.now()
-  const record = pinThrottleMap.get(deviceKey)
-  if (!record) return { allowed: true }
-
-  if (record.lockUntil > now) {
-    const remainingSeconds = Math.ceil((record.lockUntil - now) / 1000)
-    return { allowed: false, waitMinutes: Math.ceil(remainingSeconds / 60) }
-  }
-
-  if (record.lockUntil > 0 && record.lockUntil <= now) {
-    pinThrottleMap.delete(deviceKey)
-  }
-
-  return { allowed: true }
-}
-
-function recordFailedPinAttempt(deviceKey: string) {
-  const now = Date.now()
-  const record = pinThrottleMap.get(deviceKey) || { attempts: 0, lockUntil: 0 }
-  record.attempts += 1
-  if (record.attempts >= 5) {
-    record.lockUntil = now + 5 * 60 * 1000 // 5 minute cooldown
-    record.attempts = 0
-  }
-  pinThrottleMap.set(deviceKey, record)
-}
-
-function clearPinAttempts(deviceKey: string) {
-  pinThrottleMap.delete(deviceKey)
-}
+import { pinRateLimiter } from '@/lib/rate-limit'
 
 export async function claimTestAccess(classId: string, testId: string, name: string, rollNumber: string, pin: string) {
   const trimmedPin = pin?.trim()
@@ -68,9 +34,9 @@ export async function claimTestAccess(classId: string, testId: string, name: str
   const throttleKey = `${deviceToken}_${testId}`
 
   // Check rate limit
-  const rateLimitStatus = checkPinRateLimit(throttleKey)
+  const rateLimitStatus = await pinRateLimiter.check(throttleKey)
   if (!rateLimitStatus.allowed) {
-    return { error: `Too many failed attempts. Please wait ${rateLimitStatus.waitMinutes || 5} minute(s) before trying again.` }
+    return { error: `Too many failed attempts. Please wait ${rateLimitStatus.remainingMinutes || 5} minute(s) before trying again.` }
   }
 
   // Verify test exists, is active, and strictly belongs to this class
@@ -92,11 +58,11 @@ export async function claimTestAccess(classId: string, testId: string, name: str
   })
 
   if (!variant) {
-    recordFailedPinAttempt(throttleKey)
+    await pinRateLimiter.recordFailure(throttleKey)
     return { error: 'Invalid PIN. Please ask your teacher for the correct PIN.' }
   }
 
-  clearPinAttempts(throttleKey)
+  await pinRateLimiter.clear(throttleKey)
 
   // 1. Try to find by roll number
   let student = await prisma.student.findUnique({

@@ -10,6 +10,7 @@ datasource db {
 model School {
   id           String            @id @default(cuid())
   name         String
+  senderName   String?
   username     String            @unique
   passwordHash String
   classes      Class[]

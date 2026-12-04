@@ -8,7 +8,7 @@ import { auth } from '@/auth'
 import { revalidatePath } from 'next/cache'
 import { requireSchoolOrTeacherAccess } from './auth-utils'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
-import { getSchoolMessageTemplates, formatMessageTemplate } from '@/lib/message-templates'
+import { getSchoolMessageTemplates, formatMessageTemplate, getSchoolSenderName } from '@/lib/message-templates'
 import { buildTestRemedialClause, insertRemedialIntoTestMessage, RemedialTaskConfig } from '@/lib/remedial-task'
 
 function findKey(row: Record<string, any>, possibleKeys: string[]) {
@@ -30,12 +30,12 @@ export async function uploadMarksAction(formData: FormData) {
   
   let schoolId: string
   let accountId: string | null = null
-  let senderName = 'Muhammad Mashhood Tariq'
+  let senderName = 'School Administration'
   try {
     const authRes = await requireSchoolOrTeacherAccess(className || undefined, undefined, subjectName || undefined)
     schoolId = authRes.schoolId
     accountId = authRes.session.user.id
-    senderName = 'Muhammad Mashhood Tariq'
+    senderName = await getSchoolSenderName(schoolId)
   } catch (e: any) {
     return { success: false, error: e.message }
   }

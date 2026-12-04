@@ -23,7 +23,7 @@ export default async function TemplatesPage() {
 
   const schoolRecord = await prisma.school.findUnique({
     where: { id: schoolId },
-    select: { name: true }
+    select: { name: true, senderName: true }
   })
 
   const initialTemplates = await getSchoolMessageTemplates(schoolId)
@@ -32,7 +32,7 @@ export default async function TemplatesPage() {
     <div className="p-4 md:p-8 w-full max-w-6xl mx-auto">
       <MessageTemplatesView 
         initialTemplates={initialTemplates} 
-        schoolName={schoolRecord?.name || session.user.name || 'Our School'} 
+        schoolName={schoolRecord?.senderName?.trim() || schoolRecord?.name || session.user.name || 'Our School'} 
       />
     </div>
   )

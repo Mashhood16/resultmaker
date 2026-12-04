@@ -48,7 +48,7 @@ interface ParentAlertsFormProps {
 
 const COMMON_SUBJECTS = ['Math', 'English', 'Urdu', 'Science', 'Islamiat', 'Computer', 'Physics', 'Chemistry', 'Biology', 'Pak Studies', 'History', 'Geography']
 
-export function ParentAlertsForm({ classes, schoolName = 'Muhammad Mashhood Tariq' }: ParentAlertsFormProps) {
+export function ParentAlertsForm({ classes, schoolName = 'School Administration' }: ParentAlertsFormProps) {
   const [selectedClassId, setSelectedClassId] = useState('')
   const [students, setStudents] = useState<Student[]>([])
   const [isLoadingStudents, setIsLoadingStudents] = useState(false)
