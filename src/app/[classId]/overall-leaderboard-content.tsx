@@ -19,8 +19,10 @@ export async function OverallLeaderboardContent({ classId, availableSubjects, is
 
   // Group by student
   const studentMap = new Map<string, any>()
+  const allClassTestsSet = new Set<string>()
 
   scores.forEach(score => {
+    allClassTestsSet.add(score.testName)
     const key = score.student.rollNumber ? score.student.rollNumber.trim() : score.student.id
     
     if (!studentMap.has(key)) {
@@ -85,6 +87,7 @@ export async function OverallLeaderboardContent({ classId, availableSubjects, is
       initialData={finalData} 
       classId={classId} 
       availableSubjects={availableSubjects} 
+      allClassTests={Array.from(allClassTestsSet)}
       isReadOnly={isReadOnly}
     />
   )
