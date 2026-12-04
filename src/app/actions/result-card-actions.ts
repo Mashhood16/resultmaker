@@ -439,9 +439,8 @@ export async function sendReportSummariesToParents(params: {
       continue
     }
 
-    const greeting = meta?.fatherName
-      ? `Assalam-o-Alaikum *Mohtaram ${meta.fatherName.trim()} Sahib*,`
-      : `Assalam-o-Alaikum,`
+    const testCount = params.selectedTests.length
+    const introLine = `Aap ke betay *${stu.name}* (${stu.className}) ke ${testCount} imtihanaat ki report:`
 
     const subjectLines = stu.subjects
       .map(sub => {
@@ -503,15 +502,14 @@ export async function sendReportSummariesToParents(params: {
     }
 
     const msg =
-      `${greeting}\n` +
-      `Umeed hai aap khairiyat se honge. Aap ke betay/beti *${stu.name}* (${stu.className}) ki haaliya imtihanaat ki report bhej raha hoon:\n\n` +
+      `Assalam-o-Alaikum,\n` +
+      `${introLine}\n\n` +
       `• *Kul Number:* ${stu.totalMarks} mein se ${stu.totalObtained} (*${stu.pct}%*)` +
       positionLine +
       progressLine +
       (subjectLines ? `\n\n*Har Mazmoon ke Number:*\n${subjectLines}` : '') +
       bestWorstLines +
       `\n\n*Mashwara:* ${advice}\n\n` +
-      `Duaon mein yaad rakhein,\n` +
       `— *${senderName}*`
 
     for (const phone of phones) {
