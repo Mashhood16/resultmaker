@@ -112,19 +112,34 @@ function StudentSparkline({
   )
 }
 
+export interface SchoolReportBranding {
+  name: string
+  logoUrl?: string | null
+  primaryColor?: string | null
+  tagline?: string | null
+}
+
 export function ConsolidatedReport({ 
   students: initialStudents, 
   uniqueTests, 
   selectedTests,
   reportType = 'tests',
-  initialBand = 'all'
+  initialBand = 'all',
+  theme = 'dark',
+  schoolBranding = null,
+  classNameLabel
 }: { 
   students: ReportCardStudent[], 
   uniqueTests: string[], 
   selectedTests?: string[],
   reportType?: 'tests' | 'subjects',
-  initialBand?: 'all' | 'top' | 'mid' | 'low'
+  initialBand?: 'all' | 'top' | 'mid' | 'low',
+  theme?: 'dark' | 'light',
+  schoolBranding?: SchoolReportBranding | null,
+  classNameLabel?: string
 }) {
+  const isLight = theme === 'light'
+  const accentColor = schoolBranding?.primaryColor || '#4f46e5'
   const selectedPerformanceBand = initialBand
 
   // Ensure students are strictly sorted by overall percentage (highest to lowest) 
@@ -263,23 +278,68 @@ export function ConsolidatedReport({
   }
 
   return (
-    <div id="consolidated-report" className="bg-card text-foreground p-8 relative font-sans w-[900px] mx-auto overflow-hidden">
-      {/* Background Glows */}
-      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-primary/10 blur-[150px] rounded-full pointer-events-none"></div>
-      <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-blue-500/10 blur-[150px] rounded-full pointer-events-none"></div>
+    <div id="consolidated-report" className={`${isLight ? 'bg-white text-slate-900' : 'bg-card text-foreground'} p-8 relative font-sans w-[900px] mx-auto overflow-hidden`}>
+      {/* Background Glows (dark mode only) */}
+      {!isLight && (
+        <>
+          <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-primary/10 blur-[150px] rounded-full pointer-events-none"></div>
+          <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-blue-500/10 blur-[150px] rounded-full pointer-events-none"></div>
+        </>
+      )}
 
       {/* Table Section */}
-      <div id="report-table-section" className="mb-12 relative z-10 bg-background/40 backdrop-blur-2xl border border-border rounded-xl p-4 shadow-2xl">
-        {/* Header */}
-        <div className="text-center mb-8 pt-4">
-          <h1 className="text-4xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 tracking-tight mb-2 uppercase drop-shadow-sm">Class Performance Report</h1>
-          <h2 className="text-lg text-muted-foreground font-bold tracking-widest uppercase">Consolidated Result & Comparative Analysis</h2>
+      <div id="report-table-section" className={`mb-12 relative z-10 rounded-xl p-5 ${isLight ? 'bg-white border border-slate-300' : 'bg-background/40 backdrop-blur-2xl border border-border shadow-2xl'}`}>
+        {/* School Branding + Header */}
+        <div className={`mb-6 pb-5 border-b ${isLight ? 'border-slate-200' : 'border-border'}`}>
+          {schoolBranding && (
+            <div className="flex items-center justify-between gap-4 mb-4">
+              <div className="flex items-center gap-3">
+                <div
+                  className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-black text-xl shrink-0 overflow-hidden"
+                  style={{ backgroundColor: accentColor }}
+                >
+                  {schoolBranding.logoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={schoolBranding.logoUrl} alt={schoolBranding.name} className="w-full h-full object-cover" />
+                  ) : (
+                    schoolBranding.name.slice(0, 1).toUpperCase()
+                  )}
+                </div>
+                <div>
+                  <div className={`text-xl font-black tracking-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                    {schoolBranding.name}
+                  </div>
+                  {schoolBranding.tagline && (
+                    <div className={`text-xs font-medium ${isLight ? 'text-slate-500' : 'text-muted-foreground'}`}>
+                      {schoolBranding.tagline}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className={`text-right text-xs ${isLight ? 'text-slate-500' : 'text-muted-foreground'}`}>
+                {classNameLabel && <div className={`font-bold text-sm ${isLight ? 'text-slate-800' : 'text-foreground'}`}>{classNameLabel}</div>}
+                <div>{new Date().toLocaleDateString()}</div>
+              </div>
+            </div>
+          )}
+
+          <div className="text-center pt-1">
+            <h1
+              className={`text-3xl font-black tracking-tight mb-1 uppercase ${isLight ? 'text-slate-900' : 'bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 drop-shadow-sm'}`}
+              style={isLight ? { color: accentColor } : undefined}
+            >
+              Class Performance Report
+            </h1>
+            <h2 className={`text-sm font-bold tracking-widest uppercase ${isLight ? 'text-slate-500' : 'text-muted-foreground'}`}>
+              Consolidated Result & Comparative Analysis
+            </h2>
+          </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-border">
+        <div className={`overflow-hidden rounded-xl border ${isLight ? 'border-slate-300' : 'border-border'}`}>
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-card border-b border-border">
+              <tr className={isLight ? 'bg-slate-100 border-b border-slate-300' : 'bg-card border-b border-border'}>
                 <th className="py-4 px-2 font-black text-muted-foreground uppercase tracking-widest text-xs text-center w-[45px]">Rank</th>
                 <th className="py-4 px-3 font-black text-muted-foreground uppercase tracking-widest text-xs">Student Name</th>
                 <th className="py-4 px-2 font-black text-muted-foreground uppercase tracking-widest text-xs text-center whitespace-nowrap min-w-[65px]">Roll No.</th>
@@ -370,7 +430,7 @@ export function ConsolidatedReport({
       {students.length > 0 && (
         <div className="flex flex-col gap-8">
           {/* Graph 1: Total Scores Comparison in All Tests */}
-          <div id="report-bar-chart" className="relative z-10 bg-background/40 backdrop-blur-2xl border border-border rounded-xl p-6 shadow-2xl">
+          <div id="report-bar-chart" className={`relative z-10 rounded-xl p-6 ${isLight ? 'bg-white border border-slate-300' : 'bg-background/40 backdrop-blur-2xl border border-border shadow-2xl'}`}>
             <h3 className="text-xl font-black text-muted-foreground uppercase tracking-widest mb-6 text-center flex items-center justify-center gap-4">
               <span className="w-12 h-1 bg-gradient-to-r from-transparent to-purple-500/50 rounded-full"></span>
               Total Score Comparison (All Tests)
@@ -444,7 +504,7 @@ export function ConsolidatedReport({
           </div>
 
           {/* Graph 2: Comparative Trend Across All Tests Selected */}
-          <div id="report-line-chart" className="relative z-10 bg-background/40 backdrop-blur-2xl border border-border rounded-xl p-6 shadow-2xl mt-4">
+          <div id="report-line-chart" className={`relative z-10 rounded-xl p-6 mt-4 ${isLight ? 'bg-white border border-slate-300' : 'bg-background/40 backdrop-blur-2xl border border-border shadow-2xl'}`}>
             <h3 className="text-xl font-black text-muted-foreground uppercase tracking-widest mb-3 text-center flex items-center justify-center gap-4">
               <span className="w-12 h-1 bg-gradient-to-r from-transparent to-amber-500/50 rounded-full"></span>
               Comparative Performance Trend (All Tests)
@@ -687,9 +747,15 @@ export function ConsolidatedReport({
       )}
 
       {/* Footer */}
-      <div className="mt-20 text-center text-sm text-zinc-600 pt-8 font-bold uppercase tracking-widest relative z-10 flex flex-col items-center gap-4">
-        <div className="w-32 h-1 bg-card rounded-full"></div>
-        Generated securely by Leaderboard Engine
+      <div className={`mt-16 pt-6 border-t relative z-10 flex items-end justify-between text-xs ${isLight ? 'border-slate-300 text-slate-500' : 'border-border text-zinc-500'}`}>
+        <div>
+          <div className="font-bold uppercase tracking-wider">Generated on {new Date().toLocaleDateString()}</div>
+          {schoolBranding?.name && <div className="mt-0.5">{schoolBranding.name}</div>}
+        </div>
+        <div className="text-right">
+          <div className={`w-44 border-b mb-1.5 ${isLight ? 'border-slate-400' : 'border-zinc-700'}`}></div>
+          <div className="font-bold uppercase tracking-wider">Teacher / Principal Signature</div>
+        </div>
       </div>
     </div>
   )

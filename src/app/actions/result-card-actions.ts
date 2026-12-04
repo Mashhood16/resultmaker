@@ -2,6 +2,9 @@
 
 import prisma from '@/lib/prisma'
 import { auth } from '@/auth'
+import { extractPhoneNumbers } from '@/lib/phone-utils'
+import { resolveMessageSenderName } from '@/lib/message-templates'
+import { logAudit } from '@/lib/audit'
 
 export type ComprehensiveSubjectScore = {
   subjectId: string
@@ -330,4 +333,153 @@ export async function fetchOverallMonthlyTop3(classId: string, monthStr: string)
       ...r,
       rank: uniquePercentages.indexOf(r.percentage) + 1
     }))
+}
+
+export async function fetchSchoolBranding(classId: string) {
+  const cls = await prisma.class.findUnique({
+    where: { id: classId },
+    select: {
+      name: true,
+      school: {
+        select: {
+          name: true,
+          logoUrl: true,
+          primaryColor: true,
+          tagline: true,
+        },
+      },
+    },
+  })
+  if (!cls) return null
+  return {
+    className: cls.name,
+    school: {
+      name: cls.school.name,
+      logoUrl: cls.school.logoUrl,
+      primaryColor: cls.school.primaryColor,
+      tagline: cls.school.tagline,
+    },
+  }
+}
+
+export async function sendReportSummariesToParents(params: {
+  classId: string
+  studentIds: string[]
+  selectedTests: string[]
+  selectedSubjects: string[]
+}) {
+  const session = await auth()
+  if (!session?.user) throw new Error('Unauthorized')
+  const role = session.user.role
+  if (role !== 'school' && role !== 'teacher') {
+    throw new Error('Only school admins and teachers can send parent reports.')
+  }
+
+  const schoolId = role === 'school' ? session.user.id : session.user.schoolId
+  if (!schoolId) throw new Error('School context missing.')
+
+  const school = await prisma.school.findUnique({
+    where: { id: schoolId },
+    select: { name: true, senderName: true },
+  })
+  if (!school) throw new Error('School not found.')
+
+  const senderName = resolveMessageSenderName({
+    role,
+    userName: session.user.name,
+    schoolName: school.name,
+    schoolSenderName: school.senderName,
+    senderMode: role === 'teacher' ? 'personal' : 'school',
+  })
+
+  const scoresData = await fetchComprehensiveScores(
+    params.classId,
+    params.studentIds,
+    params.selectedTests,
+    params.selectedSubjects
+  )
+
+  const studentPhones = await prisma.student.findMany({
+    where: { id: { in: params.studentIds }, classId: params.classId },
+    select: { id: true, fatherPhone: true },
+  })
+  const phoneMap = new Map(studentPhones.map(s => [s.id, s.fatherPhone]))
+
+  // Rank students by overall percentage for the selected tests/subjects
+  const ranked = scoresData
+    .map(s => {
+      const totalObtained = s.subjects.reduce((sum, sub) => sum + sub.rawObtained, 0)
+      const totalMarks = s.subjects.reduce((sum, sub) => sum + sub.rawTotal, 0)
+      const pct = totalMarks > 0 ? Number(((totalObtained / totalMarks) * 100).toFixed(1)) : 0
+      return { ...s, totalObtained, totalMarks, pct }
+    })
+    .sort((a, b) => b.pct - a.pct)
+
+  const accountId = role === 'teacher' ? `teacher_${session.user.id}` : `school_${schoolId}`
+  let queued = 0
+  let skippedNoPhone = 0
+
+  for (let i = 0; i < ranked.length; i++) {
+    const stu = ranked[i]
+    const rawPhone = phoneMap.get(stu.studentId)
+    const phones = extractPhoneNumbers(rawPhone)
+    if (phones.length === 0) {
+      skippedNoPhone++
+      continue
+    }
+
+    const subjectLines = stu.subjects
+      .map(sub => {
+        const subPct = sub.rawTotal > 0 ? ((sub.rawObtained / sub.rawTotal) * 100).toFixed(0) : '0'
+        return `• ${sub.subjectName}: ${sub.isAbsent ? 'Absent' : `${sub.rawObtained}/${sub.rawTotal} (${subPct}%)`}`
+      })
+      .join('\n')
+
+    const presentSubs = stu.subjects.filter(sub => !sub.isAbsent && sub.rawTotal > 0)
+    let highlightLine = ''
+    if (presentSubs.length >= 2) {
+      const sortedSubs = [...presentSubs].sort(
+        (a, b) => b.rawObtained / b.rawTotal - a.rawObtained / a.rawTotal
+      )
+      const best = sortedSubs[0]
+      const weakest = sortedSubs[sortedSubs.length - 1]
+      if (best.subjectName !== weakest.subjectName) {
+        highlightLine = `\nStrongest: ${best.subjectName} | Focus Needed: ${weakest.subjectName}`
+      }
+    }
+
+    const msg =
+      `📊 *Performance Report — ${stu.name}* (${stu.className})\n` +
+      `Overall: *${stu.pct}%* (${stu.totalObtained}/${stu.totalMarks}) • Rank #${i + 1}\n` +
+      (subjectLines ? `\n${subjectLines}` : '') +
+      highlightLine +
+      `\n\n— ${senderName}`
+
+    for (const phone of phones) {
+      await prisma.whatsAppQueue.create({
+        data: {
+          studentId: stu.studentId,
+          phone,
+          message: msg,
+          status: 'PENDING',
+          accountId,
+        },
+      })
+      queued++
+    }
+  }
+
+  await logAudit({
+    schoolId,
+    actorId: session.user.id,
+    actorName: session.user.name || session.user.username || 'Staff',
+    actorRole: role,
+    action: 'WHATSAPP_QUEUE',
+    entityType: 'WhatsAppQueue',
+    entityId: params.classId,
+    summary: `Queued ${queued} parent performance report summaries (${ranked.length} students)`,
+    metadata: { classId: params.classId, queued, skippedNoPhone },
+  })
+
+  return { success: true, queued, skippedNoPhone, studentCount: ranked.length }
 }

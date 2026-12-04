@@ -11,7 +11,8 @@ import { ConsolidatedReport } from '@/components/consolidated-report'
 import { toPng } from 'html-to-image'
 import jsPDF from 'jspdf'
 import { toast } from 'sonner'
-import { fetchComprehensiveScores, fetchOverallMonthlyTop3 } from '@/app/actions/result-card-actions'
+import { fetchComprehensiveScores, fetchOverallMonthlyTop3, fetchSchoolBranding, sendReportSummariesToParents } from '@/app/actions/result-card-actions'
+import type { SchoolReportBranding } from '@/components/consolidated-report'
 import { MonthlyCertificate } from '@/components/monthly-certificate'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { LeaderboardPodium } from '@/components/leaderboard/leaderboard-podium'
@@ -41,12 +42,21 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
   const [reportSelectedTests, setReportSelectedTests] = useState<Set<string>>(new Set())
   const [reportSelectedSubjects, setReportSelectedSubjects] = useState<Set<string>>(new Set())
   const [reportPerformanceBand, setReportPerformanceBand] = useState<'all' | 'top' | 'mid' | 'low'>('all')
+  const [reportTheme, setReportTheme] = useState<'dark' | 'light'>('dark')
+  const [isSendingReports, setIsSendingReports] = useState(false)
+  const [schoolBrandingInfo, setSchoolBrandingInfo] = useState<{ className: string; school: SchoolReportBranding } | null>(null)
   const [reportData, setReportData] = useState<{
     students: any[]
     tableColumns: string[]
     selectedTests: string[]
     performanceBand: 'all' | 'top' | 'mid' | 'low'
   } | null>(null)
+
+  useEffect(() => {
+    fetchSchoolBranding(classId).then(info => {
+      if (info) setSchoolBrandingInfo(info)
+    }).catch(() => {})
+  }, [classId])
 
   
   const availableMonths = useMemo(() => {
@@ -186,12 +196,14 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
       const pdfWidth = pdf.internal.pageSize.getWidth()
       const pdfHeight = pdf.internal.pageSize.getHeight()
 
+      const bgHex = reportTheme === 'light' ? '#ffffff' : '#09090b'
+
       // Function to capture an element and add it to the PDF, handling potential multi-page slicing if the element itself is extremely tall (e.g. a huge table)
       const captureAndAdd = async (elementId: string, isFirstPage: boolean) => {
         const el = document.getElementById(elementId)
         if (!el) return;
         
-        const imgData = await toPng(el, { pixelRatio: 2, backgroundColor: '#09090b', cacheBust: true })
+        const imgData = await toPng(el, { pixelRatio: 2, backgroundColor: bgHex, cacheBust: true })
         const elRect = el.getBoundingClientRect()
         const canvasWidth = elRect.width || el.scrollWidth || 900
         const canvasHeight = elRect.height || el.scrollHeight
@@ -207,7 +219,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
         let position = 0
         
         // Fill background for the current page
-        pdf.setFillColor('#09090b')
+        pdf.setFillColor(bgHex)
         pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
 
         pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
@@ -218,7 +230,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
           pdf.addPage()
           
           // Fill background for the new page
-          pdf.setFillColor('#09090b')
+          pdf.setFillColor(bgHex)
           pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
           
           pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
@@ -227,7 +239,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
       }
 
       // Capture sections
-      pdf.setFillColor('#09090b')
+      pdf.setFillColor(bgHex)
       pdf.rect(0, 0, pdfWidth, pdfHeight, 'F') // Fill first page background before first capture
       
       await captureAndAdd('report-table-section', true)
@@ -242,6 +254,36 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
     } finally {
       setIsExporting(false)
       setReportData(null)
+    }
+  }
+
+  const handleSendReportToParents = async () => {
+    setIsSendingReports(true)
+    const toastId = toast.loading('Queueing parent report summaries...')
+    try {
+      if (selectedStudents.size === 0) throw new Error('No students selected')
+      if (reportSelectedTests.size === 0) throw new Error('No tests selected')
+      if (reportSelectedSubjects.size === 0) throw new Error('No subjects selected')
+
+      const orderedSelectedTests = modalTests.filter(t => reportSelectedTests.has(t))
+      const orderedSelectedSubjects = availableSubjects.map(s => s.name).filter(s => reportSelectedSubjects.has(s))
+
+      const res = await sendReportSummariesToParents({
+        classId,
+        studentIds: Array.from(selectedStudents),
+        selectedTests: orderedSelectedTests,
+        selectedSubjects: orderedSelectedSubjects,
+      })
+
+      setIsReportModalOpen(false)
+      toast.success(
+        `Queued ${res.queued} WhatsApp report summaries${res.skippedNoPhone > 0 ? ` (${res.skippedNoPhone} missing phone)` : ''}.`,
+        { id: toastId }
+      )
+    } catch (e: any) {
+      toast.error(e?.message || 'Failed to send parent reports.', { id: toastId })
+    } finally {
+      setIsSendingReports(false)
     }
   }
 
@@ -795,6 +837,9 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
             selectedTests={reportData.selectedTests}
             initialBand={reportData.performanceBand}
             reportType="tests"
+            theme={reportTheme}
+            schoolBranding={schoolBrandingInfo?.school || null}
+            classNameLabel={schoolBrandingInfo?.className}
           />
         )}
       </div>
@@ -811,8 +856,13 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
         toggleSubjectForReport={toggleSubjectForReport}
         reportPerformanceBand={reportPerformanceBand}
         setReportPerformanceBand={setReportPerformanceBand}
+        reportTheme={reportTheme}
+        setReportTheme={setReportTheme}
         isExporting={isExporting}
+        isSendingReports={isSendingReports}
+        isReadOnly={isReadOnly}
         onExport={handleExport}
+        onSendToParents={handleSendReportToParents}
       />
     </div>
   )

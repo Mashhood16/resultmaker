@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
-import { Printer } from 'lucide-react'
+import { Printer, Send, Sun, Moon } from 'lucide-react'
 
 interface ExportReportModalProps {
   open: boolean
@@ -19,8 +19,13 @@ interface ExportReportModalProps {
   toggleSubjectForReport: (subject: string) => void
   reportPerformanceBand: 'all' | 'top' | 'mid' | 'low'
   setReportPerformanceBand: (band: 'all' | 'top' | 'mid' | 'low') => void
+  reportTheme: 'dark' | 'light'
+  setReportTheme: (theme: 'dark' | 'light') => void
   isExporting: boolean
+  isSendingReports?: boolean
+  isReadOnly?: boolean
   onExport: () => void
+  onSendToParents?: () => void
 }
 
 export function ExportReportModal({
@@ -35,8 +40,13 @@ export function ExportReportModal({
   toggleSubjectForReport,
   reportPerformanceBand,
   setReportPerformanceBand,
+  reportTheme,
+  setReportTheme,
   isExporting,
+  isSendingReports = false,
+  isReadOnly = false,
   onExport,
+  onSendToParents,
 }: ExportReportModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -101,15 +111,40 @@ export function ExportReportModal({
               </Button>
             </div>
           </div>
+
+          <div className="space-y-3">
+            <h4 className="text-sm font-black tracking-widest text-muted-foreground uppercase">Report Theme</h4>
+            <div className="grid grid-cols-2 gap-2">
+              <Button type="button" size="sm" variant={reportTheme === 'dark' ? 'default' : 'outline'} onClick={() => setReportTheme('dark')} className="h-9 justify-start font-bold text-xs">
+                <Moon className="w-3.5 h-3.5 mr-2" />
+                Dark (Screen)
+              </Button>
+              <Button type="button" size="sm" variant={reportTheme === 'light' ? 'default' : 'outline'} onClick={() => setReportTheme('light')} className="h-9 justify-start font-bold text-xs">
+                <Sun className="w-3.5 h-3.5 mr-2" />
+                Print-Friendly (White)
+              </Button>
+            </div>
+          </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="flex-wrap gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)} className="bg-transparent border-zinc-700 text-muted-foreground hover:bg-accent hover:text-foreground">
             Cancel
           </Button>
+          {!isReadOnly && onSendToParents && (
+            <Button
+              type="button"
+              onClick={onSendToParents}
+              disabled={isSendingReports || isExporting || reportSelectedTests.size === 0 || reportSelectedSubjects.size === 0}
+              className="bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg"
+            >
+              <Send className="w-4 h-4 mr-2" />
+              {isSendingReports ? 'Queueing...' : 'Send to Parents'}
+            </Button>
+          )}
           <Button
             onClick={onExport}
-            disabled={isExporting || reportSelectedTests.size === 0 || reportSelectedSubjects.size === 0}
+            disabled={isExporting || isSendingReports || reportSelectedTests.size === 0 || reportSelectedSubjects.size === 0}
             className="bg-emerald-600 hover:bg-primary text-foreground shadow-lg shadow-primary/20"
           >
             <Printer className="w-4 h-4 mr-2" />
