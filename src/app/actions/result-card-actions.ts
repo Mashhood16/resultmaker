@@ -401,9 +401,9 @@ export async function sendReportSummariesToParents(params: {
 
   const studentPhones = await prisma.student.findMany({
     where: { id: { in: params.studentIds }, classId: params.classId },
-    select: { id: true, fatherPhone: true },
+    select: { id: true, fatherPhone: true, fatherName: true, rollNumber: true },
   })
-  const phoneMap = new Map(studentPhones.map(s => [s.id, s.fatherPhone]))
+  const studentMetaMap = new Map(studentPhones.map(s => [s.id, s]))
 
   // Rank students by overall percentage for the selected tests/subjects
   const ranked = scoresData
@@ -432,56 +432,60 @@ export async function sendReportSummariesToParents(params: {
 
   for (let i = 0; i < ranked.length; i++) {
     const stu = ranked[i]
-    const rawPhone = phoneMap.get(stu.studentId)
-    const phones = extractPhoneNumbers(rawPhone)
+    const meta = studentMetaMap.get(stu.studentId)
+    const phones = extractPhoneNumbers(meta?.fatherPhone)
     if (phones.length === 0) {
       skippedNoPhone++
       continue
     }
 
+    const greeting = meta?.fatherName
+      ? `Assalam-o-Alaikum *Mohtaram ${meta.fatherName.trim()} Sahib*,`
+      : `Assalam-o-Alaikum,`
+
+    const rollSuffix = meta?.rollNumber ? ` • Roll #${meta.rollNumber}` : ''
+
     const subjectLines = stu.subjects
       .map(sub => {
-        const subPct = sub.rawTotal > 0 ? ((sub.rawObtained / sub.rawTotal) * 100).toFixed(0) : '0'
-        return `• ${sub.subjectName}: ${sub.isAbsent ? 'Ghair Hazir (Absent)' : `${sub.rawObtained}/${sub.rawTotal} (${subPct}%)`}`
+        const subPct = sub.rawTotal > 0 ? Math.round((sub.rawObtained / sub.rawTotal) * 100) : 0
+        if (sub.isAbsent) {
+          return `• *${sub.subjectName}:* Ghair Hazir (Absent)`
+        }
+        const tag =
+          subPct >= 80 ? 'Mumtaz' : subPct >= 60 ? 'Acha' : subPct >= 40 ? 'Behtar' : 'Tawajjo Talab'
+        return `• *${sub.subjectName}:* ${sub.rawObtained}/${sub.rawTotal} (*${subPct}%* — ${tag})`
       })
       .join('\n')
 
     const presentSubs = stu.subjects.filter(sub => !sub.isAbsent && sub.rawTotal > 0)
-    let highlightLine = ''
-    let adviceLine = ''
-    if (presentSubs.length >= 2) {
-      const sortedSubs = [...presentSubs].sort(
-        (a, b) => b.rawObtained / b.rawTotal - a.rawObtained / a.rawTotal
-      )
-      const best = sortedSubs[0]
-      const weakest = sortedSubs[sortedSubs.length - 1]
-      const weakPct = weakest.rawTotal > 0 ? (weakest.rawObtained / weakest.rawTotal) * 100 : 0
-      if (best.subjectName !== weakest.subjectName) {
-        highlightLine = `\nSab se Behtar: ${best.subjectName} | Tawajjo ki Zaroorat: ${weakest.subjectName}`
-        if (weakPct < 60) {
-          adviceLine = `\n💡 *Mashwara:* ${weakest.subjectName} par rozana mazeed practice karwayein taa-ke aainda test mein number behtar hon.`
-        }
-      }
-    }
+    const strongSubs = presentSubs.filter(sub => (sub.rawObtained / sub.rawTotal) * 100 >= 75).map(s => s.subjectName)
+    const weakSubs = presentSubs.filter(sub => (sub.rawObtained / sub.rawTotal) * 100 < 55).map(s => s.subjectName)
+    const absentTestNames = stu.tests.filter(t => t.isAbsent).map(t => t.testName)
 
-    // Trajectory across selected tests
+    // Test-by-test journey
+    const testJourneyParts = stu.tests.map(t =>
+      t.isAbsent ? `${t.testName}: Absent` : `${t.testName}: ${Math.round(t.percentage)}%`
+    )
+    const testJourneyLine =
+      testJourneyParts.length > 0 ? `\n\n🗓️ *Tests ka Safar:*\n${testJourneyParts.join('  →  ')}` : ''
+
     const validTests = stu.tests.filter(t => !t.isAbsent && t.rawTotal > 0)
-    let progressLine = ''
+    let progressNote = ''
     if (validTests.length >= 2) {
       const firstT = validTests[0]
       const lastT = validTests[validTests.length - 1]
       const diff = Number((lastT.percentage - firstT.percentage).toFixed(1))
       if (diff > 0) {
-        progressLine = `\n📈 *Rujhan (Progress):* +${diff}% behtari (${firstT.percentage}% → ${lastT.percentage}%)`
+        progressNote = `\n📈 *Rujhan:* Pehle test se ab tak *+${diff}% behtari* aayi hai.`
       } else if (diff < 0) {
-        progressLine = `\n📉 *Rujhan (Progress):* ${diff}% kami (${firstT.percentage}% → ${lastT.percentage}%) — tawajjo zaroori hai`
+        progressNote = `\n📉 *Rujhan:* Pichle tests ke muqablay mein *${Math.abs(diff)}% kami* aayi hai.`
       } else {
-        progressLine = `\n➖ *Rujhan (Progress):* Mustaqil karkardagi (${lastT.percentage}%)`
+        progressNote = `\n➖ *Rujhan:* Karkardagi mustaqil rahi hai.`
       }
     }
 
     const allAbsent = stu.subjects.length > 0 && stu.subjects.every(sub => sub.isAbsent)
-    const rankDisplay = allAbsent ? '' : ` • Position: #${i + 1} / ${ranked.length}`
+    const rankDisplay = allAbsent ? '' : `\n🏆 *Class Position:* #${i + 1} (kul ${ranked.length} tulba mein)`
 
     let gradeRemark = 'Mazeed Mehnat Zaroori Hai'
     if (allAbsent) gradeRemark = 'Tamam Tests Mein Ghair Hazir'
@@ -502,24 +506,40 @@ export async function sendReportSummariesToParents(params: {
       classAvgLine = `\n🏫 *Class Average:* ${classAvgPct}% (${comparison})`
     }
 
-    if (!adviceLine && !allAbsent && stu.pct >= 75) {
-      adviceLine = `\n🌟 *Mashwara:* Bohat achi karkardagi hai! Isi tarah mehnat jari rakhein.`
-    } else if (!adviceLine && allAbsent) {
-      adviceLine = `\n⚠️ *Tawajjo:* Bacha tests mein ghair hazir raha, barah-e-karam baqaidgi yaqeeni banayein.`
+    // Natural, personalized teacher advice
+    const adviceParts: string[] = []
+    if (allAbsent) {
+      adviceParts.push('Bacha shamil kiye gaye tests mein ghair hazir raha. Barah-e-karam baqaidgi aur test ki tayari yaqeeni banayein.')
+    } else {
+      if (strongSubs.length > 0) {
+        adviceParts.push(`${strongSubs.join(', ')} mein karkardagi bohat achi rahi.`)
+      }
+      if (weakSubs.length > 0) {
+        adviceParts.push(`${weakSubs.join(', ')} par rozana ghar mein 20-30 minute mazeed practice karwayein.`)
+      } else if (stu.pct >= 75) {
+        adviceParts.push('Isi mehnat aur lagan ko barqarar rakhein, aainda mazeed behtar natija milega.')
+      } else {
+        adviceParts.push('Rozana dohrai aur baqaidah mashq se number mazeed behtar ho sakte hain.')
+      }
+      if (absentTestNames.length > 0) {
+        adviceParts.push(`Note: ${absentTestNames.join(', ')} mein ghair haziri rahi.`)
+      }
     }
 
     const msg =
-      `Assalam-o-Alaikum,\n` +
-      `📊 *${stu.name}* (${stu.className}) ki Tafseeli Performance Report:\n` +
-      `📝 *Shamil Tests:* ${testsLabel}\n` +
-      `🎯 *Kul Natija:* *${stu.pct}%* (${stu.totalObtained}/${stu.totalMarks})${rankDisplay}\n` +
-      `🏅 *Darja:* ${gradeRemark}` +
+      `${greeting}\n\n` +
+      `*${school.name}* ki janib se aap ke betay/beti *${stu.name}* (${stu.className}${rollSuffix}) ki taleemi karkardagi report:\n\n` +
+      `📊 *Khulasa (${testsLabel}):*\n` +
+      `• *Kul Number:* ${stu.totalObtained}/${stu.totalMarks} (*${stu.pct}%*)\n` +
+      `• *Darja:* ${gradeRemark}` +
+      rankDisplay +
       classAvgLine +
-      progressLine +
-      (subjectLines ? `\n\n*Mazameen ki Tafseel:*\n${subjectLines}` : '') +
-      highlightLine +
-      adviceLine +
-      `\n\n— ${senderName}`
+      testJourneyLine +
+      progressNote +
+      (subjectLines ? `\n\n📚 *Mazmoon-war Natija:*\n${subjectLines}` : '') +
+      `\n\n💬 *Ustad ka Mashwara:*\n${adviceParts.join(' ')}\n\n` +
+      `Kisi bhi rahnumai ke liye school/ustad se rabta karein.\n` +
+      `— *${senderName}*`
 
     for (const phone of phones) {
       await prisma.whatsAppQueue.create({
