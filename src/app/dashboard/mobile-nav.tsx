@@ -11,12 +11,14 @@ import {
   MonitorPlay,
   BookOpen,
   UserCircle,
-  Building2
+  Building2,
+  QrCode
 } from "lucide-react";
 
 const navItems = [
   { name: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true, roles: ["admin", "school", "teacher"] },
   { name: "Roster", href: "/dashboard/roster", icon: Users, roles: ["admin", "school", "teacher"] },
+  { name: "Attendance", href: "/dashboard/attendance", icon: QrCode, roles: ["admin", "school", "teacher"] },
   { name: "Wizard", href: "/dashboard/wizard", icon: FileText, roles: ["admin", "school", "teacher"] },
   { name: "Tests", href: "/dashboard/online-tests", icon: MonitorPlay, roles: ["admin", "school", "teacher"] },
   { name: "Materials", href: "/dashboard/materials", icon: BookOpen, roles: ["admin", "school", "teacher"] },

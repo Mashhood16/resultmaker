@@ -8,6 +8,7 @@ import { WhatsAppQueueDeleteButton } from './whatsapp-queue-delete-button'
 import { WhatsAppQueueClearButton } from './whatsapp-queue-clear-button'
 import { WhatsAppQueueEditButton } from './whatsapp-queue-edit-button'
 import { WhatsAppConnector } from './whatsapp-connector'
+import { WhatsAppBatchFallbackButton, WhatsAppItemFallbackButton } from './whatsapp-fallback-buttons'
 
 export async function WhatsAppQueueView({
   accountId,
@@ -67,6 +68,7 @@ export async function WhatsAppQueueView({
               <MessageSquareCode className="w-3.5 h-3.5" />
               Edit Templates
             </Link>
+            {queue.length > 0 && <WhatsAppBatchFallbackButton />}
             {queue.length > 0 && <WhatsAppQueueClearButton />}
           </div>
         </CardHeader>
@@ -94,9 +96,18 @@ export async function WhatsAppQueueView({
                   queue.map((msg) => (
                     <TableRow key={msg.id} className="border-border hover:bg-accent/30 transition-colors">
                       <TableCell>
-                        {msg.status === 'PENDING' && <Badge variant="outline" className="bg-yellow-500/10 text-yellow-500 border-yellow-500/20"><Clock className="w-3 h-3 mr-1"/> Pending</Badge>}
-                        {msg.status === 'SENT' && <Badge variant="outline" className="bg-green-500/10 text-green-500 border-green-500/20"><CheckCircle2 className="w-3 h-3 mr-1"/> Sent</Badge>}
-                        {msg.status === 'FAILED' && <Badge variant="outline" className="bg-red-500/10 text-red-500 border-red-500/20"><XCircle className="w-3 h-3 mr-1"/> Failed</Badge>}
+                        <div className="flex flex-col gap-1">
+                          <div>
+                            {msg.status === 'PENDING' && <Badge variant="outline" className="bg-yellow-500/10 text-yellow-500 border-yellow-500/20"><Clock className="w-3 h-3 mr-1"/> Pending</Badge>}
+                            {msg.status === 'SENT' && <Badge variant="outline" className="bg-green-500/10 text-green-500 border-green-500/20"><CheckCircle2 className="w-3 h-3 mr-1"/> Sent</Badge>}
+                            {msg.status === 'FAILED' && <Badge variant="outline" className="bg-red-500/10 text-red-500 border-red-500/20"><XCircle className="w-3 h-3 mr-1"/> Failed</Badge>}
+                          </div>
+                          {msg.fallbackStatus && (
+                            <span className={`text-[10px] font-medium ${msg.fallbackStatus === 'SENT' ? 'text-emerald-400' : 'text-amber-400'}`} title={msg.fallbackError || ''}>
+                              {msg.fallbackChannel || 'Fallback'}: {msg.fallbackStatus}
+                            </span>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell className="font-medium text-foreground">{msg.student?.name || '-'}</TableCell>
                       <TableCell className="text-muted-foreground font-mono text-xs">{msg.phone}</TableCell>
@@ -106,6 +117,7 @@ export async function WhatsAppQueueView({
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end items-center">
+                          {msg.status !== 'SENT' && <WhatsAppItemFallbackButton id={msg.id} />}
                           <WhatsAppQueueEditButton id={msg.id} currentMessage={msg.message} currentPhone={msg.phone} disabled={msg.status === 'SENT'} />
                           <WhatsAppQueueDeleteButton id={msg.id} />
                         </div>

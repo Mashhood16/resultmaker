@@ -90,6 +90,14 @@ export default function LoginPage() {
                 {isLoading ? 'Signing In...' : 'Sign In'}
               </Button>
             </form>
+            <div className="mt-5 pt-4 border-t border-border text-center">
+              <a
+                href="/parent"
+                className="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors"
+              >
+                Are you a parent? Open Parent Portal →
+              </a>
+            </div>
           </CardContent>
         </Card>
       </div>

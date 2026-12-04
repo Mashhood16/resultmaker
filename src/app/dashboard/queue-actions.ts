@@ -2,6 +2,7 @@
 
 import prisma from '@/lib/prisma'
 import { auth } from '@/auth'
+import { dispatchFallbackForQueueItem, processFailedWhatsAppFallbacks } from '@/lib/notifications'
 import { revalidatePath } from 'next/cache'
 
 export async function deleteQueueItem(id: string) {
@@ -60,3 +61,24 @@ export async function updateQueueMessage(id: string, message: string, phone: str
   }
 }
 
+export async function triggerItemFallbackAction(id: string) {
+  const session = await auth()
+  if (!session?.user) {
+    return { success: false, error: 'Unauthorized' }
+  }
+
+  const res = await dispatchFallbackForQueueItem(id)
+  revalidatePath('/dashboard/uploads')
+  return { success: res.ok, channel: res.channel, error: res.error }
+}
+
+export async function triggerBatchFallbackAction() {
+  const session = await auth()
+  if (!session?.user) {
+    return { success: false, error: 'Unauthorized' }
+  }
+
+  const summary = await processFailedWhatsAppFallbacks(25)
+  revalidatePath('/dashboard/uploads')
+  return { success: true, ...summary }
+}

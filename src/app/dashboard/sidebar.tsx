@@ -14,13 +14,15 @@ import {
   MessageSquareCode,
   UserCircle,
   Building2,
-  ShieldCheck
+  ShieldCheck,
+  QrCode
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 
 const navItems = [
   { name: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true, roles: ["admin", "school", "teacher"] },
   { name: "Student Roster", href: "/dashboard/roster", icon: Users, roles: ["admin", "school", "teacher"] },
+  { name: "Attendance (QR)", href: "/dashboard/attendance", icon: QrCode, roles: ["admin", "school", "teacher"] },
   { name: "Result Wizard", href: "/dashboard/wizard", icon: FileText, roles: ["admin", "school", "teacher"] },
   { name: "Online Tests", href: "/dashboard/online-tests", icon: MonitorPlay, roles: ["admin", "school", "teacher"] },
   { name: "Study Materials", href: "/dashboard/materials", icon: BookOpen, roles: ["admin", "school", "teacher"] },
