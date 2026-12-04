@@ -486,6 +486,8 @@ export async function sendReportSummariesToParents(params: {
     }
 
     const allAbsent = stu.subjects.length > 0 && stu.subjects.every(sub => sub.isAbsent)
+    const missedTestsCount = stu.tests.filter(t => t.isAbsent).length
+    const missedTestsLine = `\n• *Chhore Gaye Imtihanaat:* ${testCount} mein se ${missedTestsCount}`
     const positionLine = allAbsent
       ? ''
       : `\n• *Position:* ${ranked.length} tulba mein se #${i + 1}`
@@ -493,6 +495,10 @@ export async function sendReportSummariesToParents(params: {
     let advice = ''
     if (allAbsent) {
       advice = 'Bacha haaliya imtihanat mein ghair hazir raha. Barah-e-karam baqaidgi se haziri yaqeeni banayein.'
+    } else if (stu.pct < 35) {
+      advice = 'Natija bohat kamzor raha hai aur tamam mazameen par fori aur sanjeeda tawajjo ki zaroorat hai. Barah-e-karam ghar mein rozana parhai ka waqt muqarrar karein aur ustad se jald rabta karein.'
+    } else if (presentSubs.length > 0 && weakSubs.length === presentSubs.length) {
+      advice = 'Tamam mazameen mein number kam hain. Ghar mein rozana baqaidah dohrai aur mashq karwayein taa-ke aainda imtihanaat mein behtari aaye.'
     } else if (weakSubs.length > 0) {
       advice = `${weakSubs.join(', ')} par ghar mein thori mazeed tawajjo dein aur rozana dohrai karwayein, baqi mazameen mein karkardagi achi rahi.`
     } else if (stu.pct >= 75) {
@@ -501,11 +507,16 @@ export async function sendReportSummariesToParents(params: {
       advice = 'Karkardagi theek hai, agar rozana thori mazeed mashq karwayi jaye to number aur bhi ache ho sakte hain.'
     }
 
+    if (!allAbsent && missedTestsCount > 0) {
+      advice += ` Sath hi ${missedTestsCount} imtihanaat mein ghair haziri rahi, baqaidgi yaqeeni banayein.`
+    }
+
     const msg =
       `Assalam-o-Alaikum,\n` +
       `${introLine}\n\n` +
       `• *Kul Number:* ${stu.totalMarks} mein se ${stu.totalObtained} (*${stu.pct}%*)` +
       positionLine +
+      missedTestsLine +
       progressLine +
       (subjectLines ? `\n\n*Har Mazmoon ke Number:*\n${subjectLines}` : '') +
       bestWorstLines +
