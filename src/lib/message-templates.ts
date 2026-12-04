@@ -266,3 +266,34 @@ export async function getSchoolSenderName(schoolId: string): Promise<string> {
     return 'School Administration'
   }
 }
+
+/**
+ * Resolves the WhatsApp footer name based on the logged-in user:
+ * - Teachers always sign off with their own name (`userName`).
+ * - School admins can choose between `'personal'` (`school.senderName`) and `'school'` (`school.name`).
+ */
+export async function resolveMessageSenderName(params: {
+  schoolId: string
+  role?: string | null
+  userName?: string | null
+  senderMode?: string | null
+}): Promise<string> {
+  const { schoolId, role, userName, senderMode = 'personal' } = params
+  if (role === 'teacher' && userName?.trim()) {
+    return userName.trim()
+  }
+  if (!schoolId) return userName?.trim() || 'School Administration'
+  try {
+    const school = await prisma.school.findUnique({
+      where: { id: schoolId },
+      select: { senderName: true, name: true },
+    })
+    if (senderMode === 'school') {
+      return school?.name?.trim() || school?.senderName?.trim() || 'School Administration'
+    }
+    return school?.senderName?.trim() || school?.name?.trim() || userName?.trim() || 'School Administration'
+  } catch (error) {
+    console.error('Error resolving message senderName:', error)
+    return userName?.trim() || 'School Administration'
+  }
+}

@@ -9,7 +9,7 @@ import { revalidatePath } from 'next/cache'
 import { requireSchoolOrTeacherAccess } from './auth-utils'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
 import { compareRollNumbers } from '@/lib/sort-utils'
-import { getSchoolMessageTemplates, formatMessageTemplate, getSchoolSenderName } from '@/lib/message-templates'
+import { getSchoolMessageTemplates, formatMessageTemplate, resolveMessageSenderName } from '@/lib/message-templates'
 
 function findKey(row: Record<string, any>, possibleKeys: string[]) {
   const keys = Object.keys(row)
@@ -108,11 +108,17 @@ export async function uploadCopyCheckingAction(formData: FormData) {
   let schoolId: string
   let accountId: string | null = null
   let senderName = 'School Administration'
+  const senderMode = (formData.get('senderMode') as string | null) || 'personal'
   try {
     const authRes = await requireSchoolOrTeacherAccess(className, undefined, subjectName)
     schoolId = authRes.schoolId
     accountId = authRes.session.user.id
-    senderName = await getSchoolSenderName(schoolId)
+    senderName = await resolveMessageSenderName({
+      schoolId,
+      role: authRes.session.user.role,
+      userName: authRes.session.user.name,
+      senderMode,
+    })
   } catch (e: any) {
     return { success: false, error: e.message }
   }
@@ -450,6 +456,7 @@ export async function saveInteractiveCopyChecksAction(data: {
   classId: string
   subjectName: string
   checkDate: string
+  senderMode?: 'personal' | 'school'
   studentChecks: { studentId: string, status: 'C' | 'I' | 'A' | 'N' | string, missingChapters?: string }[]
 }) {
   try {
@@ -464,7 +471,12 @@ export async function saveInteractiveCopyChecksAction(data: {
     const authRes = await requireSchoolOrTeacherAccess(classRecord.name, data.classId, data.subjectName)
     const schoolId = authRes.schoolId
     const accountId = session.user.id
-    const senderName = await getSchoolSenderName(schoolId)
+    const senderName = await resolveMessageSenderName({
+      schoolId,
+      role: session.user.role,
+      userName: session.user.name,
+      senderMode: data.senderMode,
+    })
     const messageTemplates = await getSchoolMessageTemplates(schoolId)
 
     let messagesQueued = 0

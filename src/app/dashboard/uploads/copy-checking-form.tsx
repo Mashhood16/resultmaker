@@ -10,24 +10,32 @@ import { uploadCopyCheckingAction } from '../copy-actions'
 import { toast } from 'sonner'
 import { Class, Subject } from '@prisma/client'
 import { DownloadTemplateModal } from '@/components/download-template-modal'
+import { SenderModeToggle, SenderMode } from '@/components/sender-mode-toggle'
 
 interface CopyCheckingFormProps {
   classes: Class[]
   subjects?: Subject[]
   subjectAccess?: Record<string, string[]> | null
   isTeacher?: boolean
+  isSchoolAdmin?: boolean
+  personalSenderName?: string
+  schoolDisplayName?: string
 }
 
 export function CopyCheckingForm({ 
   classes,
   subjects = [],
   subjectAccess = null,
-  isTeacher = false
+  isTeacher = false,
+  isSchoolAdmin = false,
+  personalSenderName = 'Teacher',
+  schoolDisplayName = 'School',
 }: CopyCheckingFormProps) {
   const [isUploading, setIsUploading] = useState(false)
   const [selectedClass, setSelectedClass] = useState<string>('')
   const [selectedSubject, setSelectedSubject] = useState<string>('')
   const [customSubject, setCustomSubject] = useState<string>('')
+  const [senderMode, setSenderMode] = useState<SenderMode>('personal')
 
   const selectedClassObj = classes.find(c => c.name === selectedClass)
   const allowedSubjectIds = (isTeacher && subjectAccess && selectedClassObj)
@@ -189,6 +197,14 @@ export function CopyCheckingForm({
               </div>
             </div>
           </div>
+
+          <SenderModeToggle
+            isSchoolAdmin={isSchoolAdmin}
+            senderMode={senderMode}
+            onChange={setSenderMode}
+            personalName={personalSenderName}
+            schoolName={schoolDisplayName}
+          />
 
           <Button 
             type="submit" 

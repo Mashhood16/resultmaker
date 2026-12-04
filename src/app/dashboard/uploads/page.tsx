@@ -60,6 +60,12 @@ export default async function UploadsPage({
     select: { name: true, senderName: true }
   })
 
+  const isSchoolAdmin = role === 'school'
+  const schoolDisplayName = schoolRecord?.name?.trim() || 'Our School'
+  const personalSenderName = role === 'teacher'
+    ? (session.user.name?.trim() || schoolDisplayName)
+    : (schoolRecord?.senderName?.trim() || schoolDisplayName)
+
   const schoolTemplates = await getSchoolMessageTemplates(schoolId)
   const defaultTab = (typeof searchParams?.tab === 'string' ? searchParams.tab : Array.isArray(searchParams?.tab) ? searchParams.tab[0] : null) || "upload"
 
@@ -122,11 +128,21 @@ export default async function UploadsPage({
           </TabsList>
           
           <TabsContent value="upload" className="mt-0 focus-visible:ring-0 w-full flex justify-center">
-            <UploadForm classes={rawClasses} />
+            <UploadForm
+              classes={rawClasses}
+              isSchoolAdmin={isSchoolAdmin}
+              personalSenderName={personalSenderName}
+              schoolDisplayName={schoolDisplayName}
+            />
           </TabsContent>
 
           <TabsContent value="manual" className="mt-0 focus-visible:ring-0 w-full flex justify-center">
-            <ManualEntryForm classes={rawClasses} />
+            <ManualEntryForm
+              classes={rawClasses}
+              isSchoolAdmin={isSchoolAdmin}
+              personalSenderName={personalSenderName}
+              schoolDisplayName={schoolDisplayName}
+            />
           </TabsContent>
           
           <TabsContent value="interactive-copy" className="mt-0 focus-visible:ring-0 w-full flex justify-center">
@@ -135,6 +151,9 @@ export default async function UploadsPage({
               subjects={rawSubjects}
               subjectAccess={session.user.subjectAccess || null}
               isTeacher={role === 'teacher'}
+              isSchoolAdmin={isSchoolAdmin}
+              personalSenderName={personalSenderName}
+              schoolDisplayName={schoolDisplayName}
             />
           </TabsContent>
 
@@ -144,6 +163,9 @@ export default async function UploadsPage({
               subjects={rawSubjects}
               subjectAccess={session.user.subjectAccess || null}
               isTeacher={role === 'teacher'}
+              isSchoolAdmin={isSchoolAdmin}
+              personalSenderName={personalSenderName}
+              schoolDisplayName={schoolDisplayName}
             />
           </TabsContent>
 
@@ -166,7 +188,10 @@ export default async function UploadsPage({
           <TabsContent value="alerts" className="mt-0 focus-visible:ring-0 w-full flex justify-center">
             <ParentAlertsForm 
               classes={rawClasses}
-              schoolName={schoolRecord?.senderName?.trim() || schoolRecord?.name || 'School Administration'}
+              schoolName={personalSenderName}
+              isSchoolAdmin={isSchoolAdmin}
+              personalSenderName={personalSenderName}
+              schoolDisplayName={schoolDisplayName}
             />
           </TabsContent>
           

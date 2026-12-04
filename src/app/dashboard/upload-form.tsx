@@ -12,6 +12,7 @@ import { useFormStatus } from 'react-dom'
 import { DownloadTemplateModal } from '@/components/download-template-modal'
 import { CHECK_DAY_OPTIONS } from '@/lib/remedial-task'
 import { ConfirmCallParentsModal } from '@/components/confirm-call-parents-modal'
+import { SenderModeToggle, SenderMode } from '@/components/sender-mode-toggle'
 
 function SubmitButton() {
   const { pending } = useFormStatus()
@@ -23,9 +24,20 @@ function SubmitButton() {
   )
 }
 
-export function UploadForm({ classes }: { classes?: { id: string, name: string }[] }) {
+export function UploadForm({
+  classes,
+  isSchoolAdmin = false,
+  personalSenderName = 'Teacher',
+  schoolDisplayName = 'School',
+}: {
+  classes?: { id: string, name: string }[]
+  isSchoolAdmin?: boolean
+  personalSenderName?: string
+  schoolDisplayName?: string
+}) {
   const [file, setFile] = useState<File | null>(null)
   const [classNameInput, setClassNameInput] = useState('')
+  const [senderMode, setSenderMode] = useState<SenderMode>('personal')
 
   // Group-based total marks configuration
   const [useGroupTotals, setUseGroupTotals] = useState(false)
@@ -105,6 +117,14 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
               <Label htmlFor="testDate" className="text-muted-foreground font-semibold text-xs uppercase tracking-wider">Test Date</Label>
               <Input id="testDate" name="testDate" type="date" required className="bg-transparent border-border text-foreground focus-visible:ring-blue-500/50 focus-visible:border-blue-500 transition-all rounded-xl h-12 px-4 shadow-inner" />
             </div>
+
+            <SenderModeToggle
+              isSchoolAdmin={isSchoolAdmin}
+              senderMode={senderMode}
+              onChange={setSenderMode}
+              personalName={personalSenderName}
+              schoolName={schoolDisplayName}
+            />
 
             {/* Different Total Marks by Group (Group A / Group B) */}
             <div className="p-4 rounded-2xl border border-indigo-500/30 bg-indigo-500/5 space-y-3">

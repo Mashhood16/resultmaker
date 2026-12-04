@@ -7,7 +7,7 @@ import { requireSchoolOrTeacherAccess } from './auth-utils'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
 import { translateToUrdu } from '@/lib/translate'
 import { formatNoticeTemplate } from '@/lib/notice-reasons'
-import { getSchoolMessageTemplates, formatMessageTemplate, getSchoolSenderName } from '@/lib/message-templates'
+import { getSchoolMessageTemplates, formatMessageTemplate, resolveMessageSenderName } from '@/lib/message-templates'
 
 export async function sendParentNoticeAction(data: {
   classId: string
@@ -15,6 +15,7 @@ export async function sendParentNoticeAction(data: {
   reasonId: string
   customMessage: string
   includeFooter?: boolean
+  senderMode?: 'personal' | 'school'
 }) {
   const session = await auth()
   if (!session?.user) {
@@ -49,7 +50,12 @@ export async function sendParentNoticeAction(data: {
     const authRes = await requireSchoolOrTeacherAccess(classRecord.name, data.classId)
     const schoolId = authRes.schoolId
     const accountId = session.user.id
-    const senderName = await getSchoolSenderName(schoolId)
+    const senderName = await resolveMessageSenderName({
+      schoolId,
+      role: session.user.role,
+      userName: session.user.name,
+      senderMode: data.senderMode,
+    })
 
     const students = await prisma.student.findMany({
       where: {

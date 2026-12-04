@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { Class, Subject } from '@prisma/client'
 import { getStudentsForCopyCheckAction, saveInteractiveCopyChecksAction } from '../copy-actions'
 import { compareRollNumbers } from '@/lib/sort-utils'
+import { SenderModeToggle, SenderMode } from '@/components/sender-mode-toggle'
 
 type StudentCheck = {
   id: string
@@ -23,14 +24,21 @@ interface InteractiveCopyCheckFormProps {
   subjects?: Subject[]
   subjectAccess?: Record<string, string[]> | null
   isTeacher?: boolean
+  isSchoolAdmin?: boolean
+  personalSenderName?: string
+  schoolDisplayName?: string
 }
 
 export function InteractiveCopyCheckForm({ 
   classes, 
   subjects = [], 
   subjectAccess = null, 
-  isTeacher = false 
+  isTeacher = false,
+  isSchoolAdmin = false,
+  personalSenderName = 'Teacher',
+  schoolDisplayName = 'School',
 }: InteractiveCopyCheckFormProps) {
+  const [senderMode, setSenderMode] = useState<SenderMode>('personal')
   const [selectedClassId, setSelectedClassId] = useState('')
   const [selectedSubject, setSelectedSubject] = useState('')
   const [customSubject, setCustomSubject] = useState('')
@@ -151,6 +159,7 @@ export function InteractiveCopyCheckForm({
       classId: selectedClassId,
       subjectName: effectiveSubject,
       checkDate,
+      senderMode,
       studentChecks: students.map(s => ({
         studentId: s.id,
         status: s.status,
@@ -476,6 +485,14 @@ export function InteractiveCopyCheckForm({
               )}
             </div>
           )}
+
+          <SenderModeToggle
+            isSchoolAdmin={isSchoolAdmin}
+            senderMode={senderMode}
+            onChange={setSenderMode}
+            personalName={personalSenderName}
+            schoolName={schoolDisplayName}
+          />
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-border">
             <div className="text-xs text-muted-foreground">

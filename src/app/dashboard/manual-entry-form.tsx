@@ -14,11 +14,23 @@ import { Class } from '@prisma/client'
 import { Checkbox } from '@/components/ui/checkbox'
 import { RemedialTaskConfig, CHECK_DAY_OPTIONS } from '@/lib/remedial-task'
 import { ConfirmCallParentsModal } from '@/components/confirm-call-parents-modal'
+import { SenderModeToggle, SenderMode } from '@/components/sender-mode-toggle'
 
-export function ManualEntryForm({ classes }: { classes: Class[] }) {
+export function ManualEntryForm({
+  classes,
+  isSchoolAdmin = false,
+  personalSenderName = 'Teacher',
+  schoolDisplayName = 'School',
+}: {
+  classes: Class[]
+  isSchoolAdmin?: boolean
+  personalSenderName?: string
+  schoolDisplayName?: string
+}) {
   const [selectedClassId, setSelectedClassId] = useState('')
   const [students, setStudents] = useState<any[]>([])
   const [isLoadingStudents, setIsLoadingStudents] = useState(false)
+  const [senderMode, setSenderMode] = useState<SenderMode>('personal')
   
   const [subjectName, setSubjectName] = useState('')
   const [testName, setTestName] = useState('')
@@ -125,6 +137,7 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
       groupATotalMarks,
       groupBTotalMarks,
       groupCTotalMarks: groupCTotalMarks === '' ? undefined : Number(groupCTotalMarks),
+      senderMode,
       students: formattedStudents,
       remedialConfig: {
         enabled: enableRemedialTask,
@@ -268,6 +281,14 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
                 )}
               </div>
             </div>
+
+            <SenderModeToggle
+              isSchoolAdmin={isSchoolAdmin}
+              senderMode={senderMode}
+              onChange={setSenderMode}
+              personalName={personalSenderName}
+              schoolName={schoolDisplayName}
+            />
 
             {/* Low Marks Remedial / Revision Task Section */}
             <div className="p-5 rounded-2xl border border-amber-500/30 bg-amber-500/5 space-y-4 shadow-sm">

@@ -40,15 +40,26 @@ import { sendParentNoticeAction } from '../notice-actions'
 import { getStudentsByClassId } from '../manual-entry-actions'
 import { compareRollNumbers } from '@/lib/sort-utils'
 import { ConfirmCallParentsModal } from '@/components/confirm-call-parents-modal'
+import { SenderModeToggle, SenderMode } from '@/components/sender-mode-toggle'
 
 interface ParentAlertsFormProps {
   classes: Class[]
   schoolName?: string
+  isSchoolAdmin?: boolean
+  personalSenderName?: string
+  schoolDisplayName?: string
 }
 
 const COMMON_SUBJECTS = ['Math', 'English', 'Urdu', 'Science', 'Islamiat', 'Computer', 'Physics', 'Chemistry', 'Biology', 'Pak Studies', 'History', 'Geography']
 
-export function ParentAlertsForm({ classes, schoolName = 'School Administration' }: ParentAlertsFormProps) {
+export function ParentAlertsForm({
+  classes,
+  schoolName = 'School Administration',
+  isSchoolAdmin = false,
+  personalSenderName = schoolName,
+  schoolDisplayName = schoolName,
+}: ParentAlertsFormProps) {
+  const [senderMode, setSenderMode] = useState<SenderMode>('personal')
   const [selectedClassId, setSelectedClassId] = useState('')
   const [students, setStudents] = useState<Student[]>([])
   const [isLoadingStudents, setIsLoadingStudents] = useState(false)
@@ -286,16 +297,20 @@ export function ParentAlertsForm({ classes, schoolName = 'School Administration'
     const className = selectedClass?.name || 'Class 10'
     const today = new Date().toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })
 
+    const activeFooterName = isSchoolAdmin
+      ? (senderMode === 'school' ? schoolDisplayName : personalSenderName)
+      : personalSenderName
+
     const replaced = formatNoticeTemplate(customMessage, {
       studentName: sampleStudentName,
       studentUrduName: sampleUrduName,
       className,
-      schoolName,
+      schoolName: activeFooterName,
       date: today
     })
 
-    return includeFooter ? `${replaced}\n\n${schoolName}` : replaced
-  }, [customMessage, selectedStudentIds, students, selectedClass, schoolName, includeFooter])
+    return includeFooter ? `${replaced}\n\n${activeFooterName}` : replaced
+  }, [customMessage, selectedStudentIds, students, selectedClass, includeFooter, isSchoolAdmin, senderMode, personalSenderName, schoolDisplayName])
 
   async function handleSend(e: React.FormEvent) {
     e.preventDefault()
@@ -322,7 +337,8 @@ export function ParentAlertsForm({ classes, schoolName = 'School Administration'
         studentIds: Array.from(selectedStudentIds),
         reasonId: workScenarioId,
         customMessage: customMessage.trim(),
-        includeFooter
+        includeFooter,
+        senderMode
       })
 
       if (res.success) {
@@ -1032,6 +1048,14 @@ export function ParentAlertsForm({ classes, schoolName = 'School Administration'
               </div>
             )}
           </div>
+
+          <SenderModeToggle
+            isSchoolAdmin={isSchoolAdmin}
+            senderMode={senderMode}
+            onChange={setSenderMode}
+            personalName={personalSenderName}
+            schoolName={schoolDisplayName}
+          />
 
           {/* Step 5: Submit Action */}
           <div className="pt-4 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">

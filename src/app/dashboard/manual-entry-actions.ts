@@ -6,7 +6,7 @@ import { auth } from '@/auth'
 import { revalidatePath } from 'next/cache'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
 import { compareRollNumbers } from '@/lib/sort-utils'
-import { getSchoolMessageTemplates, formatMessageTemplate, getSchoolSenderName } from '@/lib/message-templates'
+import { getSchoolMessageTemplates, formatMessageTemplate, resolveMessageSenderName } from '@/lib/message-templates'
 import { buildTestRemedialClause, insertRemedialIntoTestMessage, RemedialTaskConfig } from '@/lib/remedial-task'
 
 export async function getStudentsByClassId(classId: string) {
@@ -35,6 +35,7 @@ export async function uploadManualMarksAction(data: {
   groupATotalMarks?: number
   groupBTotalMarks?: number
   groupCTotalMarks?: number
+  senderMode?: 'personal' | 'school'
   students: { id: string, marksObtained: number, isAbsent: boolean }[]
   remedialConfig?: RemedialTaskConfig
 }) {
@@ -44,7 +45,12 @@ export async function uploadManualMarksAction(data: {
   try {
     const schoolId = session.user.role === 'school' ? session.user.id : session.user.schoolId
     const accountId = session.user.id
-    const senderName = await getSchoolSenderName(schoolId)
+    const senderName = await resolveMessageSenderName({
+      schoolId,
+      role: session.user.role,
+      userName: session.user.name,
+      senderMode: data.senderMode,
+    })
     const messageTemplates = await getSchoolMessageTemplates(schoolId)
 
     // Upsert Subject
