@@ -140,6 +140,23 @@ export function ConsolidatedReport({
 }) {
   const isLight = theme === 'light'
   const accentColor = schoolBranding?.primaryColor || '#4f46e5'
+  const thCls = isLight ? 'text-slate-700' : 'text-muted-foreground'
+  const borderCls = isLight ? 'border-slate-200' : 'border-border'
+  const rowCls = isLight
+    ? 'border-b border-slate-200 last:border-0 bg-white'
+    : 'hover:bg-card transition-colors border-b border-border last:border-0 bg-transparent'
+  const fgCls = isLight ? 'text-slate-900' : 'text-foreground'
+  const mutedCls = isLight ? 'text-slate-600' : 'text-muted-foreground'
+  const chipCls = isLight
+    ? 'bg-slate-100 border-slate-300 text-slate-800'
+    : 'bg-card/80 border-border text-muted-foreground'
+  const legendCardCls = isLight
+    ? 'bg-slate-50 border-slate-200'
+    : 'bg-card/60 border-border'
+  const scorePrimaryCls = isLight ? 'text-indigo-700' : 'text-primary'
+  const chartGridStroke = isLight ? '#e2e8f0' : '#ffffff10'
+  const chartTickFill = isLight ? '#334155' : '#a1a1aa'
+  const barLabelFill = isLight ? '#0f172a' : '#e4e4e7'
   const selectedPerformanceBand = initialBand
 
   // Ensure students are strictly sorted by overall percentage (highest to lowest) 
@@ -340,42 +357,42 @@ export function ConsolidatedReport({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className={isLight ? 'bg-slate-100 border-b border-slate-300' : 'bg-card border-b border-border'}>
-                <th className="py-4 px-2 font-black text-muted-foreground uppercase tracking-widest text-xs text-center w-[45px]">Rank</th>
-                <th className="py-4 px-3 font-black text-muted-foreground uppercase tracking-widest text-xs">Student Name</th>
-                <th className="py-4 px-2 font-black text-muted-foreground uppercase tracking-widest text-xs text-center whitespace-nowrap min-w-[65px]">Roll No.</th>
-                <th className="py-4 px-2 font-black text-muted-foreground uppercase tracking-widest text-xs text-center whitespace-nowrap min-w-[100px]">Trend</th>
-                <th className="py-4 px-3 font-black text-muted-foreground uppercase tracking-widest text-xs text-center border-r border-border">Score</th>
+                <th className={`py-4 px-2 font-black ${thCls} uppercase tracking-widest text-xs text-center w-[45px]`}>Rank</th>
+                <th className={`py-4 px-3 font-black ${thCls} uppercase tracking-widest text-xs`}>Student Name</th>
+                <th className={`py-4 px-2 font-black ${thCls} uppercase tracking-widest text-xs text-center whitespace-nowrap min-w-[65px]`}>Roll No.</th>
+                <th className={`py-4 px-2 font-black ${thCls} uppercase tracking-widest text-xs text-center whitespace-nowrap min-w-[100px]`}>Trend</th>
+                <th className={`py-4 px-3 font-black ${thCls} uppercase tracking-widest text-xs text-center border-r ${borderCls}`}>Score</th>
                 {uniqueTests.map(test => (
-                  <th key={test} className="py-4 px-2 font-black text-muted-foreground uppercase tracking-widest text-xs text-center">{test}</th>
+                  <th key={test} className={`py-4 px-2 font-black ${thCls} uppercase tracking-widest text-xs text-center`}>{test}</th>
                 ))}
-                <th className="py-4 px-3 font-black text-muted-foreground uppercase tracking-widest text-xs text-center border-l border-border whitespace-nowrap min-w-[130px]">Trajectory</th>
+                <th className={`py-4 px-3 font-black ${thCls} uppercase tracking-widest text-xs text-center border-l ${borderCls} whitespace-nowrap min-w-[130px]`}>Trajectory</th>
               </tr>
             </thead>
             <tbody>
               {students.map((student, i) => (
-                <tr key={student.id} className="hover:bg-card transition-colors border-b border-border last:border-0 bg-transparent">
-                  <td className="py-3 px-2 font-black text-muted-foreground text-center text-lg">
-                    {student.rank === 1 && <span className="text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.5)]">1</span>}
-                    {student.rank === 2 && <span className="text-muted-foreground drop-shadow-[0_0_8px_rgba(212,212,216,0.5)]">2</span>}
-                    {student.rank === 3 && <span className="text-amber-600 drop-shadow-[0_0_8px_rgba(217,119,6,0.5)]">3</span>}
+                <tr key={student.id} className={rowCls}>
+                  <td className={`py-3 px-2 font-black ${mutedCls} text-center text-lg`}>
+                    {student.rank === 1 && <span className={isLight ? 'text-amber-600' : 'text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.5)]'}>1</span>}
+                    {student.rank === 2 && <span className={isLight ? 'text-slate-600' : 'text-muted-foreground drop-shadow-[0_0_8px_rgba(212,212,216,0.5)]'}>2</span>}
+                    {student.rank === 3 && <span className="text-amber-700">3</span>}
                     {student.rank > 3 && student.rank}
                   </td>
-                  <td className="py-3 px-3 font-bold text-foreground text-sm">
+                  <td className={`py-3 px-3 font-bold ${fgCls} text-sm`}>
                     {student.name}
                   </td>
                   <td className="py-3 px-2 text-center whitespace-nowrap min-w-[65px]">
-                    <span className="font-bold text-xs text-muted-foreground bg-card/80 border border-border px-2 py-0.5 rounded">
+                    <span className={`font-bold text-xs border px-2 py-0.5 rounded ${chipCls}`}>
                       {student.rollNumber || '—'}
                     </span>
                   </td>
                   <td className="py-3 px-2 text-center whitespace-nowrap min-w-[100px]">
                     <StudentSparkline student={student} tests={testsForTrend} />
                   </td>
-                  <td className="py-3 px-3 text-center border-r border-border">
+                  <td className={`py-3 px-3 text-center border-r ${borderCls}`}>
                     {student.percentage > 0 ? (
-                      <span className="font-black text-primary text-sm">{student.percentage}%</span>
+                      <span className={`font-black ${scorePrimaryCls} text-sm`}>{student.percentage}%</span>
                     ) : (
-                      <span className="font-black text-zinc-600 text-sm">0%</span>
+                      <span className={`font-black ${isLight ? 'text-slate-400' : 'text-zinc-600'} text-sm`}>0%</span>
                     )}
                   </td>
                   {uniqueTests.map(testName => {
@@ -383,16 +400,16 @@ export function ConsolidatedReport({
                     return (
                       <td key={testName} className="py-3 px-2 text-center">
                         {!test ? (
-                          <span className="text-zinc-700 font-medium text-xs">-</span>
+                          <span className={`${isLight ? 'text-slate-400' : 'text-zinc-700'} font-medium text-xs`}>-</span>
                         ) : test.isAbsent ? (
-                          <span className="text-red-500 font-bold text-[10px] tracking-widest uppercase bg-red-500/10 px-2 py-1 rounded">Absent</span>
+                          <span className="text-red-600 font-bold text-[10px] tracking-widest uppercase bg-red-500/10 px-2 py-1 rounded">Absent</span>
                         ) : (
-                          <span className="font-bold text-muted-foreground text-sm">{test.percentage}%</span>
+                          <span className={`font-bold ${mutedCls} text-sm`}>{test.percentage}%</span>
                         )}
                       </td>
                     )
                   })}
-                  <td className="py-3 px-3 text-center border-l border-border whitespace-nowrap min-w-[130px]">
+                  <td className={`py-3 px-3 text-center border-l ${borderCls} whitespace-nowrap min-w-[130px]`}>
                     {(() => {
                       const diff = getStudentTrajectory(student)
                       if (diff === null) {
@@ -431,7 +448,7 @@ export function ConsolidatedReport({
         <div className="flex flex-col gap-8">
           {/* Graph 1: Total Scores Comparison in All Tests */}
           <div id="report-bar-chart" className={`relative z-10 rounded-xl p-6 ${isLight ? 'bg-white border border-slate-300' : 'bg-background/40 backdrop-blur-2xl border border-border shadow-2xl'}`}>
-            <h3 className="text-xl font-black text-muted-foreground uppercase tracking-widest mb-6 text-center flex items-center justify-center gap-4">
+            <h3 className={`text-xl font-black ${mutedCls} uppercase tracking-widest mb-6 text-center flex items-center justify-center gap-4`}>
               <span className="w-12 h-1 bg-gradient-to-r from-transparent to-purple-500/50 rounded-full"></span>
               Total Score Comparison (All Tests)
               <span className="w-12 h-1 bg-gradient-to-l from-transparent to-emerald-500/50 rounded-full"></span>
@@ -439,11 +456,11 @@ export function ConsolidatedReport({
             <div className="w-full h-[400px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={totalScoreChartData} margin={{ top: 25, right: 30, bottom: 50, left: 10 }}>
-                  <CartesianGrid stroke="#ffffff10" strokeDasharray="5 5" vertical={false} />
+                  <CartesianGrid stroke={chartGridStroke} strokeDasharray="5 5" vertical={false} />
                   <XAxis 
                     dataKey="name" 
                     stroke="#71717a" 
-                    tick={{ fill: '#a1a1aa', fontSize: students.length > 15 ? 10 : 12, fontWeight: 'bold' }} 
+                    tick={{ fill: chartTickFill, fontSize: students.length > 15 ? 10 : 12, fontWeight: 'bold' }} 
                     angle={-35}
                     textAnchor="end"
                     interval={0}
@@ -453,7 +470,7 @@ export function ConsolidatedReport({
                   />
                   <YAxis 
                     stroke="#71717a" 
-                    tick={{ fill: '#a1a1aa', fontSize: 14, fontWeight: 'bold' }} 
+                    tick={{ fill: chartTickFill, fontSize: 14, fontWeight: 'bold' }} 
                     axisLine={false} 
                     tickLine={false} 
                     domain={[0, 100]} 
@@ -479,7 +496,7 @@ export function ConsolidatedReport({
                       dataKey="score" 
                       position="top" 
                       formatter={(val: number) => `${val}%`} 
-                      fill="#e4e4e7" 
+                      fill={barLabelFill} 
                       fontSize={students.length > 15 ? 9 : 11} 
                       fontWeight="black" 
                     />
@@ -495,8 +512,8 @@ export function ConsolidatedReport({
               {students.map((student, idx) => (
                 <div key={student.id} className="flex items-center gap-2">
                   <div className="w-3.5 h-3.5 rounded-full shrink-0" style={{ backgroundColor: getStudentColor(idx, students.length) }}></div>
-                  <span className="text-muted-foreground font-bold text-xs tracking-wide">
-                    #{student.rank} {student.name} <span className="text-primary font-black">({student.percentage}%)</span>
+                  <span className={`${mutedCls} font-bold text-xs tracking-wide`}>
+                    #{student.rank} {student.name} <span className={`${scorePrimaryCls} font-black`}>({student.percentage}%)</span>
                   </span>
                 </div>
               ))}
@@ -505,7 +522,7 @@ export function ConsolidatedReport({
 
           {/* Graph 2: Comparative Trend Across All Tests Selected */}
           <div id="report-line-chart" className={`relative z-10 rounded-xl p-6 mt-4 ${isLight ? 'bg-white border border-slate-300' : 'bg-background/40 backdrop-blur-2xl border border-border shadow-2xl'}`}>
-            <h3 className="text-xl font-black text-muted-foreground uppercase tracking-widest mb-3 text-center flex items-center justify-center gap-4">
+            <h3 className={`text-xl font-black ${mutedCls} uppercase tracking-widest mb-3 text-center flex items-center justify-center gap-4`}>
               <span className="w-12 h-1 bg-gradient-to-r from-transparent to-amber-500/50 rounded-full"></span>
               Comparative Performance Trend (All Tests)
               <span className="w-12 h-1 bg-gradient-to-l from-transparent to-rose-500/50 rounded-full"></span>
@@ -513,9 +530,9 @@ export function ConsolidatedReport({
 
             {/* Static Cohort & Benchmark Indicator Header */}
             <div className="flex flex-wrap items-center justify-center gap-3 mb-6">
-              <div className="flex items-center gap-2 bg-card border border-border px-3.5 py-1.5 rounded-full text-xs font-bold text-muted-foreground uppercase tracking-wider shadow-sm">
+              <div className={`flex items-center gap-2 border px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm ${chipCls}`}>
                 <span>Cohort:</span>
-                <span className="text-foreground font-black">
+                <span className={`${fgCls} font-black`}>
                   {selectedPerformanceBand === 'top'
                     ? `Top Tier (≥ 70%) • ${visibleStudents.length} of ${students.length} Students`
                     : selectedPerformanceBand === 'mid'
@@ -525,8 +542,8 @@ export function ConsolidatedReport({
                     : `All Students • ${visibleStudents.length} Total`}
                 </span>
               </div>
-              <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-3.5 py-1.5 rounded-full text-xs font-bold text-amber-300 uppercase tracking-wider shadow-sm">
-                <span className="w-4 h-0 border-t-2 border-dashed border-amber-400 inline-block"></span>
+              <div className={`flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-3.5 py-1.5 rounded-full text-xs font-bold ${isLight ? 'text-amber-700' : 'text-amber-300'} uppercase tracking-wider shadow-sm`}>
+                <span className="w-4 h-0 border-t-2 border-dashed border-amber-500 inline-block"></span>
                 <span>Benchmark: Class Average</span>
               </div>
             </div>
@@ -534,18 +551,18 @@ export function ConsolidatedReport({
             <div className="w-full h-[400px]">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={trendChartData} margin={{ top: 25, right: 30, bottom: 20, left: 10 }}>
-                  <CartesianGrid stroke="#ffffff10" strokeDasharray="5 5" vertical={false} />
+                  <CartesianGrid stroke={chartGridStroke} strokeDasharray="5 5" vertical={false} />
                   <XAxis 
                     dataKey="name" 
                     stroke="#71717a" 
-                    tick={{ fill: '#a1a1aa', fontSize: 14, fontWeight: 'bold' }} 
+                    tick={{ fill: chartTickFill, fontSize: 14, fontWeight: 'bold' }} 
                     axisLine={false} 
                     tickLine={false} 
                     interval={0}
                   />
                   <YAxis 
                     stroke="#71717a" 
-                    tick={{ fill: '#a1a1aa', fontSize: 14, fontWeight: 'bold' }} 
+                    tick={{ fill: chartTickFill, fontSize: 14, fontWeight: 'bold' }} 
                     axisLine={false} 
                     tickLine={false} 
                     domain={[0, 100]} 
@@ -664,38 +681,38 @@ export function ConsolidatedReport({
             <div className="flex flex-wrap justify-center items-center gap-2.5 mt-5 px-4">
               {/* Class Average Legend Chip */}
               <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 rounded-lg shadow-sm">
-                <div className="w-5 h-0 border-t-2 border-dashed border-amber-400 shrink-0"></div>
-                <span className="text-amber-300 font-black text-xs tracking-wide">
+                <div className="w-5 h-0 border-t-2 border-dashed border-amber-500 shrink-0"></div>
+                <span className={`${isLight ? 'text-amber-700' : 'text-amber-300'} font-black text-xs tracking-wide`}>
                   Class Average (Benchmark)
                 </span>
               </div>
 
               {selectedPerformanceBand === 'all' ? (
                 <>
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card/60 border border-border shadow-sm">
+                  <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border shadow-sm ${legendCardCls}`}>
                     <div className="w-3 h-3 rounded-full shrink-0 bg-emerald-500"></div>
-                    <span className="font-bold text-xs tracking-wide text-foreground">
+                    <span className={`font-bold text-xs tracking-wide ${fgCls}`}>
                       Top Tier (≥ 70%)
                     </span>
-                    <span className="text-emerald-400 font-black text-xs">
+                    <span className="text-emerald-600 font-black text-xs">
                       • {bandCounts.top} Students
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card/60 border border-border shadow-sm">
-                    <div className="w-3 h-3 rounded-full shrink-0 bg-sky-400"></div>
-                    <span className="font-bold text-xs tracking-wide text-foreground">
+                  <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border shadow-sm ${legendCardCls}`}>
+                    <div className="w-3 h-3 rounded-full shrink-0 bg-sky-500"></div>
+                    <span className={`font-bold text-xs tracking-wide ${fgCls}`}>
                       Middle Range (40-69%)
                     </span>
-                    <span className="text-sky-400 font-black text-xs">
+                    <span className="text-sky-600 font-black text-xs">
                       • {bandCounts.mid} Students
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card/60 border border-border shadow-sm">
+                  <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border shadow-sm ${legendCardCls}`}>
                     <div className="w-3 h-3 rounded-full shrink-0 bg-rose-500"></div>
-                    <span className="font-bold text-xs tracking-wide text-foreground">
+                    <span className={`font-bold text-xs tracking-wide ${fgCls}`}>
                       Needs Support (&lt; 40%)
                     </span>
-                    <span className="text-rose-400 font-black text-xs">
+                    <span className="text-rose-600 font-black text-xs">
                       • {bandCounts.low} Students
                     </span>
                   </div>
@@ -709,21 +726,21 @@ export function ConsolidatedReport({
                   return (
                     <div 
                       key={student.id} 
-                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card/60 border border-border shadow-sm"
+                      className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border shadow-sm ${legendCardCls}`}
                     >
                       <div 
                         className="w-3 h-3 rounded-full shrink-0" 
                         style={{ backgroundColor: color }}
                       ></div>
-                      <span className="font-bold text-xs tracking-wide text-foreground">
+                      <span className={`font-bold text-xs tracking-wide ${fgCls}`}>
                         #{student.rank} {student.name}
                       </span>
                       {student.rollNumber && (
-                        <span className="text-muted-foreground text-[11px] font-bold">
+                        <span className={`${mutedCls} text-[11px] font-bold`}>
                           ({student.rollNumber})
                         </span>
                       )}
-                      <span className="text-primary font-black text-xs">
+                      <span className={`${scorePrimaryCls} font-black text-xs`}>
                         ({student.percentage}%)
                       </span>
                       {diff !== null && (
