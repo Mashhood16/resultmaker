@@ -384,7 +384,7 @@ export async function sendReportSummariesToParents(params: {
   })
   if (!school) throw new Error('School not found.')
 
-  const senderName = resolveMessageSenderName({
+  const senderName = await resolveMessageSenderName({
     role,
     userName: session.user.name,
     schoolName: school.name,
@@ -448,9 +448,12 @@ export async function sendReportSummariesToParents(params: {
       }
     }
 
+    const allAbsent = stu.subjects.length > 0 && stu.subjects.every(sub => sub.isAbsent)
+    const rankDisplay = allAbsent ? '' : ` • Rank #${i + 1}`
+
     const msg =
       `📊 *Performance Report — ${stu.name}* (${stu.className})\n` +
-      `Overall: *${stu.pct}%* (${stu.totalObtained}/${stu.totalMarks}) • Rank #${i + 1}\n` +
+      `Overall: *${stu.pct}%* (${stu.totalObtained}/${stu.totalMarks})${rankDisplay}\n` +
       (subjectLines ? `\n${subjectLines}` : '') +
       highlightLine +
       `\n\n— ${senderName}`
