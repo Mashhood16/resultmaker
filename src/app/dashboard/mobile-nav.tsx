@@ -9,7 +9,8 @@ import {
   UploadCloud,
   Settings,
   MonitorPlay,
-  BookOpen
+  BookOpen,
+  UserCircle
 } from "lucide-react";
 
 const navItems = [
@@ -20,6 +21,7 @@ const navItems = [
   { name: "Materials", href: "/dashboard/materials", icon: BookOpen, roles: ["admin", "school", "teacher"] },
   { name: "Manage", href: "/dashboard/uploads", icon: UploadCloud, roles: ["admin", "school", "teacher"] },
   { name: "Users", href: "/dashboard/users", icon: Settings, roles: ["admin", "school", "teacher"] },
+  { name: "Profile", href: "/dashboard/profile", icon: UserCircle, roles: ["school", "teacher"] },
 ];
 
 export function MobileNav({ role }: { role: string }) {

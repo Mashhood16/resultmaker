@@ -52,6 +52,7 @@ export async function sendParentNoticeAction(data: {
     const accountId = session.user.id
     const senderName = await resolveMessageSenderName({
       schoolId,
+      userId: session.user.id,
       role: session.user.role,
       userName: session.user.name,
       senderMode: data.senderMode,

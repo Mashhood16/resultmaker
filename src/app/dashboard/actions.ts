@@ -38,6 +38,7 @@ export async function uploadMarksAction(formData: FormData) {
     accountId = authRes.session.user.id
     senderName = await resolveMessageSenderName({
       schoolId,
+      userId: authRes.session.user.id,
       role: authRes.session.user.role,
       userName: authRes.session.user.name,
       senderMode,

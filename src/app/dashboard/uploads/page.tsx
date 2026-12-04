@@ -60,10 +60,14 @@ export default async function UploadsPage({
     select: { name: true, senderName: true }
   })
 
+  const teacherRecord = role === 'teacher'
+    ? await prisma.user.findUnique({ where: { id: session.user.id }, select: { name: true } })
+    : null
+
   const isSchoolAdmin = role === 'school'
   const schoolDisplayName = schoolRecord?.name?.trim() || 'Our School'
   const personalSenderName = role === 'teacher'
-    ? (session.user.name?.trim() || schoolDisplayName)
+    ? (teacherRecord?.name?.trim() || session.user.name?.trim() || schoolDisplayName)
     : (schoolRecord?.senderName?.trim() || schoolDisplayName)
 
   const schoolTemplates = await getSchoolMessageTemplates(schoolId)

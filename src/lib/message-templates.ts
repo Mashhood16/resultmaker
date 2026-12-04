@@ -274,13 +274,25 @@ export async function getSchoolSenderName(schoolId: string): Promise<string> {
  */
 export async function resolveMessageSenderName(params: {
   schoolId: string
+  userId?: string | null
   role?: string | null
   userName?: string | null
   senderMode?: string | null
 }): Promise<string> {
-  const { schoolId, role, userName, senderMode = 'personal' } = params
-  if (role === 'teacher' && userName?.trim()) {
-    return userName.trim()
+  const { schoolId, userId, role, userName, senderMode = 'personal' } = params
+  if (role === 'teacher') {
+    if (userId) {
+      try {
+        const user = await prisma.user.findUnique({
+          where: { id: userId },
+          select: { name: true },
+        })
+        if (user?.name?.trim()) return user.name.trim()
+      } catch (error) {
+        console.error('Error fetching teacher name:', error)
+      }
+    }
+    if (userName?.trim()) return userName.trim()
   }
   if (!schoolId) return userName?.trim() || 'School Administration'
   try {

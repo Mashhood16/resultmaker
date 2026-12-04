@@ -115,6 +115,7 @@ export async function uploadCopyCheckingAction(formData: FormData) {
     accountId = authRes.session.user.id
     senderName = await resolveMessageSenderName({
       schoolId,
+      userId: authRes.session.user.id,
       role: authRes.session.user.role,
       userName: authRes.session.user.name,
       senderMode,
@@ -473,6 +474,7 @@ export async function saveInteractiveCopyChecksAction(data: {
     const accountId = session.user.id
     const senderName = await resolveMessageSenderName({
       schoolId,
+      userId: session.user.id,
       role: session.user.role,
       userName: session.user.name,
       senderMode: data.senderMode,
