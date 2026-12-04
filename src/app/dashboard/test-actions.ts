@@ -2,6 +2,7 @@
 
 import prisma from '@/lib/prisma'
 import { auth } from '@/auth'
+import { logAudit } from '@/lib/audit'
 import { revalidatePath } from 'next/cache'
 
 export async function getTestsAction() {
@@ -67,6 +68,18 @@ export async function deleteTestAction(classId: string, subjectId: string, testN
           class: { schoolId }
         }
       }
+    })
+
+    await logAudit({
+      schoolId,
+      actorId: session.user.id,
+      actorName: session.user.name || session.user.username || 'School',
+      actorRole: session.user.role,
+      action: 'SCORE_DELETE',
+      entityType: 'Score',
+      entityId: `${classId}:${subjectId}:${testName}`,
+      summary: `Deleted ${result.count} scores for test "${testName}"`,
+      metadata: { classId, subjectId, testName, deletedCount: result.count }
     })
     
     revalidatePath('/')

@@ -2,6 +2,7 @@
 
 import prisma from '@/lib/prisma'
 import { auth } from '@/auth'
+import { logAudit } from '@/lib/audit'
 import { revalidatePath } from 'next/cache'
 import { requireSchoolOrTeacherAccess } from './auth-utils'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
@@ -131,6 +132,18 @@ export async function sendParentNoticeAction(data: {
     }, {
       maxWait: 10000,
       timeout: 60000
+    })
+
+    await logAudit({
+      schoolId,
+      actorId: session.user.id,
+      actorName: session.user.name || session.user.username || 'Staff',
+      actorRole: role,
+      action: 'WHATSAPP_QUEUE',
+      entityType: 'WhatsAppQueue',
+      entityId: data.classId,
+      summary: `Queued ${messagesQueued} parent notice WhatsApp messages (${data.reasonId}) for ${students.length} students`,
+      metadata: { classId: data.classId, reasonId: data.reasonId, messagesQueued, studentsCount: students.length }
     })
 
     revalidatePath('/dashboard/uploads')

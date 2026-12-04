@@ -2,6 +2,7 @@
 
 import { auth } from '@/auth'
 import prisma from '@/lib/prisma'
+import { logAudit } from '@/lib/audit'
 import { requireSchoolOrTeacherAccess } from '../../../auth-utils'
 
 export async function submitGrade(data: {
@@ -101,5 +102,17 @@ export async function submitGrade(data: {
       percentage: percentage,
       isAbsent: false
     }
+  })
+
+  await logAudit({
+    schoolId: access.schoolId,
+    actorId: session.user.id,
+    actorName: session.user.name || session.user.username || 'Staff',
+    actorRole: session.user.role,
+    action: 'GRADE_UPDATE',
+    entityType: 'TestAttempt',
+    entityId: data.attemptId,
+    summary: `Graded online test "${attempt.test.testName}" for ${attempt.student.name}: ${data.obtainedMarks}/${attempt.test.totalMarks}`,
+    metadata: { testId: data.testId, studentId: attempt.studentId, obtainedMarks: data.obtainedMarks, totalMarks: attempt.test.totalMarks }
   })
 }

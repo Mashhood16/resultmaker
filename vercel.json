@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/ping-whatsapp",
+      "schedule": "*/10 * * * *"
+    }
+  ]
+}

@@ -8,19 +8,28 @@ datasource db {
 }
 
 model School {
-  id           String            @id @default(cuid())
-  name         String
-  senderName   String?
-  username     String            @unique
-  passwordHash String
-  classes      Class[]
-  subjects     Subject[]
-  users        User[]
-  onlineTests  OnlineTest[]
-  materials    ClassMaterial[]
-  messageTemplates MessageTemplate[]
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
+  id                   String            @id @default(cuid())
+  name                 String
+  senderName           String?
+  logoUrl              String?
+  primaryColor         String?
+  tagline              String?
+  stripeCustomerId     String?           @unique
+  stripeSubscriptionId String?           @unique
+  subscriptionStatus   String?           @default("trialing")
+  planTier             String?           @default("free")
+  currentPeriodEnd     DateTime?
+  username             String            @unique
+  passwordHash         String
+  classes              Class[]
+  subjects             Subject[]
+  users                User[]
+  onlineTests          OnlineTest[]
+  materials            ClassMaterial[]
+  messageTemplates     MessageTemplate[]
+  auditLogs            AuditLog[]
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
 }
 
 model Class {
@@ -285,6 +294,23 @@ model MessageTemplate {
   updatedAt DateTime @updatedAt
 
   @@unique([schoolId, type])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  schoolId   String
+  actorId    String?
+  actorName  String
+  actorRole  String
+  action     String
+  entityType String
+  entityId   String?
+  summary    String
+  metadata   String?  @db.Text
+  school     School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([schoolId, createdAt])
 }
 
 

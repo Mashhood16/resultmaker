@@ -5,6 +5,7 @@ import { z } from 'zod'
 import prisma from '@/lib/prisma'
 import { translateToUrdu } from '@/lib/translate'
 import { auth } from '@/auth'
+import { logAudit } from '@/lib/audit'
 import { revalidatePath } from 'next/cache'
 import { requireSchoolOrTeacherAccess } from './auth-utils'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
@@ -436,6 +437,21 @@ export async function uploadMarksAction(formData: FormData) {
       timeout: 60000 // 60 seconds
     })
 
+    if (sendWhatsapp) {
+      const session = await auth()
+      await logAudit({
+        schoolId,
+        actorId: session?.user?.id,
+        actorName: session?.user?.name || session?.user?.username || 'Staff',
+        actorRole: session?.user?.role || 'staff',
+        action: 'WHATSAPP_QUEUE',
+        entityType: 'WhatsAppQueue',
+        entityId: `${classRecordId}:${testName}`,
+        summary: `Queued WhatsApp test results for ${classRecordName} / ${subjectRecordName} (${testName}) — ${validatedData.length} uploaded, ${absentCount} absent`,
+        metadata: { className: classRecordName, subjectName: subjectRecordName, testName, uploadedCount: validatedData.length, absentCount }
+      })
+    }
+
     revalidatePath('/')
     revalidatePath('/dashboard')
     revalidatePath(`/${classRecordId}`)
@@ -473,7 +489,7 @@ export async function deleteUploadedMarksAction(className: string, subjectName: 
     }
 
     // Delete all scores for this subject and test in this class
-    await prisma.score.deleteMany({
+    const deleted = await prisma.score.deleteMany({
       where: {
         subjectId: subjectRecord.id,
         testName: testName,
@@ -481,6 +497,19 @@ export async function deleteUploadedMarksAction(className: string, subjectName: 
           classId: classRecord.id
         }
       }
+    })
+
+    const session = await auth()
+    await logAudit({
+      schoolId,
+      actorId: session?.user?.id,
+      actorName: session?.user?.name || session?.user?.username || 'Staff',
+      actorRole: session?.user?.role || 'staff',
+      action: 'SCORE_DELETE',
+      entityType: 'Score',
+      entityId: `${classRecord.id}:${subjectRecord.id}:${testName}`,
+      summary: `Deleted ${deleted.count} scores for ${className} / ${subjectName} (${testName})`,
+      metadata: { className, subjectName, testName, deletedCount: deleted.count }
     })
 
     revalidatePath('/dashboard')
@@ -740,6 +769,21 @@ export async function uploadMasterMarksAction(formData: FormData) {
       maxWait: 10000,
       timeout: 60000 // 60 seconds
     })
+
+    if (sendWhatsapp) {
+      const session = await auth()
+      await logAudit({
+        schoolId,
+        actorId: session?.user?.id,
+        actorName: session?.user?.name || session?.user?.username || 'Staff',
+        actorRole: session?.user?.role || 'staff',
+        action: 'WHATSAPP_QUEUE',
+        entityType: 'WhatsAppQueue',
+        entityId: `${classRecordId}:${testName}`,
+        summary: `Queued WhatsApp test results for ${classRecordName} / ${subjectRecordName} (${testName}) — ${validatedData.length} uploaded, ${absentCount} absent`,
+        metadata: { className: classRecordName, subjectName: subjectRecordName, testName, uploadedCount: validatedData.length, absentCount }
+      })
+    }
 
     revalidatePath('/')
     revalidatePath('/dashboard')

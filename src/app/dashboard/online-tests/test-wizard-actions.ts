@@ -2,6 +2,7 @@
 
 import { auth } from '@/auth'
 import prisma from '@/lib/prisma'
+import { sanitizeHtmlServer } from '@/lib/sanitize-server'
 import { requireSchoolOrTeacherAccess } from '../auth-utils'
 
 export async function createOnlineTest(data: {
@@ -80,7 +81,7 @@ export async function createOnlineTest(data: {
         create: data.variants.map(v => ({
           name: v.name.trim(),
           accessPin: v.accessPin.trim(),
-          content: v.content,
+          content: sanitizeHtmlServer(v.content),
         }))
       }
     }

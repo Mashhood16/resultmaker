@@ -2,6 +2,7 @@
 
 import prisma from '@/lib/prisma'
 import { auth } from '@/auth'
+import { logAudit } from '@/lib/audit'
 import { revalidatePath } from 'next/cache'
 import { compareRollNumbers } from '@/lib/sort-utils'
 
@@ -142,6 +143,25 @@ export async function updateScore(scoreId: string, marksObtained: number, totalM
       totalMarks,
       isAbsent,
       percentage
+    }
+  })
+
+  await logAudit({
+    schoolId,
+    actorId: session.user.id,
+    actorName: session.user.name || session.user.username || 'Staff',
+    actorRole: role,
+    action: 'GRADE_UPDATE',
+    entityType: 'Score',
+    entityId: scoreId,
+    summary: `Updated score for "${existingScore.testName}" to ${isAbsent ? 'ABSENT' : `${marksObtained}/${totalMarks}`}`,
+    metadata: {
+      previousMarks: existingScore.marksObtained,
+      previousTotal: existingScore.totalMarks,
+      previousAbsent: existingScore.isAbsent,
+      marksObtained: isAbsent ? 0 : marksObtained,
+      totalMarks,
+      isAbsent,
     }
   })
 

@@ -12,7 +12,9 @@ import {
   MonitorPlay,
   BookOpen,
   MessageSquareCode,
-  UserCircle
+  UserCircle,
+  Building2,
+  ShieldCheck
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 
@@ -25,6 +27,8 @@ const navItems = [
   { name: "Manage Data", href: "/dashboard/uploads", icon: UploadCloud, roles: ["admin", "school", "teacher"] },
   { name: "Message Templates", href: "/dashboard/templates", icon: MessageSquareCode, roles: ["admin", "school", "teacher"] },
   { name: "Manage Users", href: "/dashboard/users", icon: Settings, roles: ["admin", "school", "teacher"] },
+  { name: "School Settings", href: "/dashboard/settings", icon: Building2, roles: ["school"] },
+  { name: "Audit Log", href: "/dashboard/audit-logs", icon: ShieldCheck, roles: ["admin", "school"] },
   { name: "My Profile", href: "/dashboard/profile", icon: UserCircle, roles: ["school", "teacher"] },
 ];
 

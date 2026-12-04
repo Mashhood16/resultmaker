@@ -1,6 +1,7 @@
 'use server'
 
 import prisma from '@/lib/prisma'
+import { sanitizeHtmlServer } from '@/lib/sanitize-server'
 import { cookies } from 'next/headers'
 
 async function verifyAttemptAccess(attemptId: string) {
@@ -32,10 +33,11 @@ export async function autosaveAttempt(attemptId: string, answers: string) {
     throw new Error('Payload too large: answers cannot exceed 500KB.')
   }
   await verifyAttemptAccess(attemptId)
+  const sanitizedAnswers = sanitizeHtmlServer(answers)
 
   await prisma.testAttempt.update({
     where: { id: attemptId },
-    data: { answers }
+    data: { answers: sanitizedAnswers }
   })
 }
 
@@ -44,11 +46,12 @@ export async function submitAttempt(attemptId: string, answers: string) {
     throw new Error('Payload too large: answers cannot exceed 500KB.')
   }
   await verifyAttemptAccess(attemptId)
+  const sanitizedAnswers = sanitizeHtmlServer(answers)
 
   await prisma.testAttempt.update({
     where: { id: attemptId },
     data: { 
-      answers,
+      answers: sanitizedAnswers,
       status: 'SUBMITTED' 
     }
   })

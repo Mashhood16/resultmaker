@@ -10,7 +10,8 @@ import {
   Settings,
   MonitorPlay,
   BookOpen,
-  UserCircle
+  UserCircle,
+  Building2
 } from "lucide-react";
 
 const navItems = [
@@ -21,6 +22,7 @@ const navItems = [
   { name: "Materials", href: "/dashboard/materials", icon: BookOpen, roles: ["admin", "school", "teacher"] },
   { name: "Manage", href: "/dashboard/uploads", icon: UploadCloud, roles: ["admin", "school", "teacher"] },
   { name: "Users", href: "/dashboard/users", icon: Settings, roles: ["admin", "school", "teacher"] },
+  { name: "Settings", href: "/dashboard/settings", icon: Building2, roles: ["school"] },
   { name: "Profile", href: "/dashboard/profile", icon: UserCircle, roles: ["school", "teacher"] },
 ];
 
