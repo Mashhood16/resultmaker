@@ -175,7 +175,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
       })
       
       // Give the DOM a moment to render the updated ConsolidatedReport 
-      await new Promise(resolve => setTimeout(resolve, 600))
+      await new Promise(resolve => setTimeout(resolve, 900))
 
       const JsPDFConstructor = typeof jsPDF === 'function' ? jsPDF : (window as any).jspdf?.jsPDF || (jsPDF as any).jsPDF
       if (!JsPDFConstructor) throw new Error('jsPDF is not loaded correctly')
@@ -191,10 +191,10 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
         const el = document.getElementById(elementId)
         if (!el) return;
         
-        const imgData = await toPng(el, { pixelRatio: 2, backgroundColor: '#09090b' })
+        const imgData = await toPng(el, { pixelRatio: 2, backgroundColor: '#09090b', cacheBust: true })
         const elRect = el.getBoundingClientRect()
-        const canvasWidth = elRect.width || 900
-        const canvasHeight = elRect.height
+        const canvasWidth = elRect.width || el.scrollWidth || 900
+        const canvasHeight = elRect.height || el.scrollHeight
         
         const imgWidth = pdfWidth
         const imgHeight = (canvasHeight * pdfWidth) / canvasWidth
@@ -787,7 +787,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
       />
 
       {/* Hidden Consolidated Report for PDF Export */}
-      <div style={{ position: 'absolute', top: '-9999px', left: '-9999px', zIndex: -1 }}>
+      <div style={{ position: 'fixed', top: 0, left: 0, width: '900px', zIndex: -9999, pointerEvents: 'none' }}>
         {reportData && (
           <ConsolidatedReport 
             students={reportData.students}
