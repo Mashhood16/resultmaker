@@ -415,6 +415,17 @@ export async function sendReportSummariesToParents(params: {
     })
     .sort((a, b) => b.pct - a.pct)
 
+  const presentRanked = ranked.filter(s => s.totalMarks > 0 && !s.subjects.every(sub => sub.isAbsent))
+  const classAvgPct =
+    presentRanked.length > 0
+      ? Number((presentRanked.reduce((sum, s) => sum + s.pct, 0) / presentRanked.length).toFixed(1))
+      : null
+
+  const testsLabel =
+    params.selectedTests.length <= 4
+      ? params.selectedTests.join(', ')
+      : `${params.selectedTests.slice(0, 3).join(', ')} (+${params.selectedTests.length - 3} mazeed)`
+
   const accountId = role === 'teacher' ? `teacher_${session.user.id}` : `school_${schoolId}`
   let queued = 0
   let skippedNoPhone = 0
@@ -437,26 +448,77 @@ export async function sendReportSummariesToParents(params: {
 
     const presentSubs = stu.subjects.filter(sub => !sub.isAbsent && sub.rawTotal > 0)
     let highlightLine = ''
+    let adviceLine = ''
     if (presentSubs.length >= 2) {
       const sortedSubs = [...presentSubs].sort(
         (a, b) => b.rawObtained / b.rawTotal - a.rawObtained / a.rawTotal
       )
       const best = sortedSubs[0]
       const weakest = sortedSubs[sortedSubs.length - 1]
+      const weakPct = weakest.rawTotal > 0 ? (weakest.rawObtained / weakest.rawTotal) * 100 : 0
       if (best.subjectName !== weakest.subjectName) {
-        highlightLine = `\nSab se Behtar Mazmoon: ${best.subjectName} | Tawajjo ki Zaroorat: ${weakest.subjectName}`
+        highlightLine = `\nSab se Behtar: ${best.subjectName} | Tawajjo ki Zaroorat: ${weakest.subjectName}`
+        if (weakPct < 60) {
+          adviceLine = `\n💡 *Mashwara:* ${weakest.subjectName} par rozana mazeed practice karwayein taa-ke aainda test mein number behtar hon.`
+        }
+      }
+    }
+
+    // Trajectory across selected tests
+    const validTests = stu.tests.filter(t => !t.isAbsent && t.rawTotal > 0)
+    let progressLine = ''
+    if (validTests.length >= 2) {
+      const firstT = validTests[0]
+      const lastT = validTests[validTests.length - 1]
+      const diff = Number((lastT.percentage - firstT.percentage).toFixed(1))
+      if (diff > 0) {
+        progressLine = `\n📈 *Rujhan (Progress):* +${diff}% behtari (${firstT.percentage}% → ${lastT.percentage}%)`
+      } else if (diff < 0) {
+        progressLine = `\n📉 *Rujhan (Progress):* ${diff}% kami (${firstT.percentage}% → ${lastT.percentage}%) — tawajjo zaroori hai`
+      } else {
+        progressLine = `\n➖ *Rujhan (Progress):* Mustaqil karkardagi (${lastT.percentage}%)`
       }
     }
 
     const allAbsent = stu.subjects.length > 0 && stu.subjects.every(sub => sub.isAbsent)
-    const rankDisplay = allAbsent ? '' : ` • Position: #${i + 1}`
+    const rankDisplay = allAbsent ? '' : ` • Position: #${i + 1} / ${ranked.length}`
+
+    let gradeRemark = 'Mazeed Mehnat Zaroori Hai'
+    if (allAbsent) gradeRemark = 'Tamam Tests Mein Ghair Hazir'
+    else if (stu.pct >= 85) gradeRemark = 'Shandaar Karkardagi (A+)'
+    else if (stu.pct >= 70) gradeRemark = 'Bohat Umda (A)'
+    else if (stu.pct >= 55) gradeRemark = 'Achi Koshish (B)'
+    else if (stu.pct >= 40) gradeRemark = 'Behtari ki Gunjaish (C)'
+
+    let classAvgLine = ''
+    if (!allAbsent && classAvgPct !== null) {
+      const vsAvg = Number((stu.pct - classAvgPct).toFixed(1))
+      const comparison =
+        vsAvg > 0
+          ? `Class Average se +${vsAvg}% aagay`
+          : vsAvg < 0
+          ? `Class Average se ${Math.abs(vsAvg)}% peechay`
+          : 'Class Average ke barabar'
+      classAvgLine = `\n🏫 *Class Average:* ${classAvgPct}% (${comparison})`
+    }
+
+    if (!adviceLine && !allAbsent && stu.pct >= 75) {
+      adviceLine = `\n🌟 *Mashwara:* Bohat achi karkardagi hai! Isi tarah mehnat jari rakhein.`
+    } else if (!adviceLine && allAbsent) {
+      adviceLine = `\n⚠️ *Tawajjo:* Bacha tests mein ghair hazir raha, barah-e-karam baqaidgi yaqeeni banayein.`
+    }
 
     const msg =
       `Assalam-o-Alaikum,\n` +
-      `📊 *${stu.name}* (${stu.className}) ki Performance Report:\n` +
-      `Kul Natija: *${stu.pct}%* (${stu.totalObtained}/${stu.totalMarks})${rankDisplay}\n` +
-      (subjectLines ? `\n${subjectLines}` : '') +
+      `📊 *${stu.name}* (${stu.className}) ki Tafseeli Performance Report:\n` +
+      `📝 *Shamil Tests:* ${testsLabel}\n` +
+      `🎯 *Kul Natija:* *${stu.pct}%* (${stu.totalObtained}/${stu.totalMarks})${rankDisplay}\n` +
+      `🏅 *Darja:* ${gradeRemark}` +
+      classAvgLine +
+      progressLine +
+      (subjectLines ? `\n\n*Mazameen ki Tafseel:*\n${subjectLines}` : '') +
       highlightLine +
+      adviceLine +
       `\n\n— ${senderName}`
 
     for (const phone of phones) {
