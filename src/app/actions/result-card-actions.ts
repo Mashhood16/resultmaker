@@ -496,7 +496,7 @@ export async function sendReportSummariesToParents(params: {
     if (allAbsent) {
       advice = 'Bacha in imtihanaat mein ghair hazir raha. Ghar se baqaidgi yaqeeni banayein aur zaroorat ho to mujh se baat karein.'
     } else if (stu.pct < 35) {
-      advice = 'Nateeja bohat kamzor hai. Mazeed mehnat ki zaroorat hai taa-ke final papers mein ache number hasil kar sake. Ghar mein rozana parhai ka waqt muqarrar karein aur mujh se jald rabta karein taa-ke hum mil kar behtari la sakein.'
+      advice = 'Nateeja bohat kamzor hai. Mazeed mehnat ki zaroorat hai taa-ke final papers mein ache number hasil kar sake.'
     } else if (presentSubs.length > 0 && weakSubs.length === presentSubs.length) {
       advice = 'Nateeja kamzor hai. Mazeed mehnat ki zaroorat hai taa-ke final papers mein ache number hasil kar sake. Ghar mein rozana dohrai aur mashq karwayein.'
     } else if (weakSubs.length > 0) {
@@ -508,7 +508,7 @@ export async function sendReportSummariesToParents(params: {
     }
 
     if (!allAbsent && missedTestsCount > 0) {
-      advice += ` Sath hi ${missedTestsCount} imtihanaat chhore hain, koshish karein ke aainda koi imtihan na chhote.`
+      advice += ` ${missedTestsCount} imtihanaat chhore hain, koshish karein ke aainda koi imtihan na chhote.`
     }
 
     const msg =
