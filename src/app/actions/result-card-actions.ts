@@ -443,102 +443,59 @@ export async function sendReportSummariesToParents(params: {
       ? `Assalam-o-Alaikum *Mohtaram ${meta.fatherName.trim()} Sahib*,`
       : `Assalam-o-Alaikum,`
 
-    const rollSuffix = meta?.rollNumber ? ` • Roll #${meta.rollNumber}` : ''
+    const rollSuffix = meta?.rollNumber ? ` (Roll #${meta.rollNumber})` : ''
 
     const subjectLines = stu.subjects
       .map(sub => {
         const subPct = sub.rawTotal > 0 ? Math.round((sub.rawObtained / sub.rawTotal) * 100) : 0
-        if (sub.isAbsent) {
-          return `• *${sub.subjectName}:* Ghair Hazir (Absent)`
-        }
-        const tag =
-          subPct >= 80 ? 'Mumtaz' : subPct >= 60 ? 'Acha' : subPct >= 40 ? 'Behtar' : 'Tawajjo Talab'
-        return `• *${sub.subjectName}:* ${sub.rawObtained}/${sub.rawTotal} (*${subPct}%* — ${tag})`
+        return sub.isAbsent
+          ? `• ${sub.subjectName}: Ghair Hazir`
+          : `• ${sub.subjectName}: ${sub.rawObtained}/${sub.rawTotal} (${subPct}%)`
       })
       .join('\n')
 
     const presentSubs = stu.subjects.filter(sub => !sub.isAbsent && sub.rawTotal > 0)
-    const strongSubs = presentSubs.filter(sub => (sub.rawObtained / sub.rawTotal) * 100 >= 75).map(s => s.subjectName)
     const weakSubs = presentSubs.filter(sub => (sub.rawObtained / sub.rawTotal) * 100 < 55).map(s => s.subjectName)
-    const absentTestNames = stu.tests.filter(t => t.isAbsent).map(t => t.testName)
-
-    // Test-by-test journey
-    const testJourneyParts = stu.tests.map(t =>
-      t.isAbsent ? `${t.testName}: Absent` : `${t.testName}: ${Math.round(t.percentage)}%`
-    )
-    const testJourneyLine =
-      testJourneyParts.length > 0 ? `\n\n🗓️ *Tests ka Safar:*\n${testJourneyParts.join('  →  ')}` : ''
 
     const validTests = stu.tests.filter(t => !t.isAbsent && t.rawTotal > 0)
-    let progressNote = ''
+    let progressLine = ''
     if (validTests.length >= 2) {
       const firstT = validTests[0]
       const lastT = validTests[validTests.length - 1]
       const diff = Number((lastT.percentage - firstT.percentage).toFixed(1))
-      if (diff > 0) {
-        progressNote = `\n📈 *Rujhan:* Pehle test se ab tak *+${diff}% behtari* aayi hai.`
-      } else if (diff < 0) {
-        progressNote = `\n📉 *Rujhan:* Pichle tests ke muqablay mein *${Math.abs(diff)}% kami* aayi hai.`
-      } else {
-        progressNote = `\n➖ *Rujhan:* Karkardagi mustaqil rahi hai.`
-      }
+      const trendText =
+        diff > 0
+          ? `+${diff}% behtari`
+          : diff < 0
+          ? `${diff}% kami`
+          : `Mustaqil`
+      progressLine = `\n• *Rujhan:* ${trendText} (${Math.round(firstT.percentage)}% → ${Math.round(lastT.percentage)}%)`
     }
 
     const allAbsent = stu.subjects.length > 0 && stu.subjects.every(sub => sub.isAbsent)
-    const rankDisplay = allAbsent ? '' : `\n🏆 *Class Position:* #${i + 1} (kul ${ranked.length} tulba mein)`
+    const posPart = allAbsent ? '' : `*Position:* #${i + 1}/${ranked.length}`
+    const avgPart = !allAbsent && classAvgPct !== null ? `*Class Avg:* ${classAvgPct}%` : ''
+    const posAvgLine = [posPart, avgPart].filter(Boolean).join('  |  ')
 
-    let gradeRemark = 'Mazeed Mehnat Zaroori Hai'
-    if (allAbsent) gradeRemark = 'Tamam Tests Mein Ghair Hazir'
-    else if (stu.pct >= 85) gradeRemark = 'Shandaar Karkardagi (A+)'
-    else if (stu.pct >= 70) gradeRemark = 'Bohat Umda (A)'
-    else if (stu.pct >= 55) gradeRemark = 'Achi Koshish (B)'
-    else if (stu.pct >= 40) gradeRemark = 'Behtari ki Gunjaish (C)'
-
-    let classAvgLine = ''
-    if (!allAbsent && classAvgPct !== null) {
-      const vsAvg = Number((stu.pct - classAvgPct).toFixed(1))
-      const comparison =
-        vsAvg > 0
-          ? `Class Average se +${vsAvg}% aagay`
-          : vsAvg < 0
-          ? `Class Average se ${Math.abs(vsAvg)}% peechay`
-          : 'Class Average ke barabar'
-      classAvgLine = `\n🏫 *Class Average:* ${classAvgPct}% (${comparison})`
-    }
-
-    // Natural, personalized teacher advice
-    const adviceParts: string[] = []
+    let advice = ''
     if (allAbsent) {
-      adviceParts.push('Bacha shamil kiye gaye tests mein ghair hazir raha. Barah-e-karam baqaidgi aur test ki tayari yaqeeni banayein.')
+      advice = 'Tests mein haziri yaqeeni banayein.'
+    } else if (weakSubs.length > 0) {
+      advice = `${weakSubs.join(', ')} par mazeed tawajjo zaroori hai.`
+    } else if (stu.pct >= 75) {
+      advice = 'Bohat achi karkardagi hai, isi tarah mehnat jari rakhein.'
     } else {
-      if (strongSubs.length > 0) {
-        adviceParts.push(`${strongSubs.join(', ')} mein karkardagi bohat achi rahi.`)
-      }
-      if (weakSubs.length > 0) {
-        adviceParts.push(`${weakSubs.join(', ')} par rozana ghar mein 20-30 minute mazeed practice karwayein.`)
-      } else if (stu.pct >= 75) {
-        adviceParts.push('Isi mehnat aur lagan ko barqarar rakhein, aainda mazeed behtar natija milega.')
-      } else {
-        adviceParts.push('Rozana dohrai aur baqaidah mashq se number mazeed behtar ho sakte hain.')
-      }
-      if (absentTestNames.length > 0) {
-        adviceParts.push(`Note: ${absentTestNames.join(', ')} mein ghair haziri rahi.`)
-      }
+      advice = 'Baqaidah dohrai se natija mazeed behtar ho sakta hai.'
     }
 
     const msg =
       `${greeting}\n\n` +
-      `*${school.name}* ki janib se aap ke betay/beti *${stu.name}* (${stu.className}${rollSuffix}) ki taleemi karkardagi report:\n\n` +
-      `📊 *Khulasa (${testsLabel}):*\n` +
-      `• *Kul Number:* ${stu.totalObtained}/${stu.totalMarks} (*${stu.pct}%*)\n` +
-      `• *Darja:* ${gradeRemark}` +
-      rankDisplay +
-      classAvgLine +
-      testJourneyLine +
-      progressNote +
-      (subjectLines ? `\n\n📚 *Mazmoon-war Natija:*\n${subjectLines}` : '') +
-      `\n\n💬 *Ustad ka Mashwara:*\n${adviceParts.join(' ')}\n\n` +
-      `Kisi bhi rahnumai ke liye school/ustad se rabta karein.\n` +
+      `*${stu.name}* (${stu.className}${rollSuffix}) — *Performance Report*\n\n` +
+      `• *Kul Number:* ${stu.totalObtained}/${stu.totalMarks} (*${stu.pct}%*)` +
+      (posAvgLine ? `\n• ${posAvgLine}` : '') +
+      progressLine +
+      (subjectLines ? `\n\n*Mazameen:*\n${subjectLines}` : '') +
+      `\n\n*Mashwara:* ${advice}\n\n` +
       `— *${senderName}*`
 
     for (const phone of phones) {
