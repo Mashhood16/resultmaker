@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Loader2, QrCode, Smartphone, LogOut, CheckCircle2, UserCheck, RefreshCw } from 'lucide-react'
+import { Input } from '@/components/ui/input'
+import { Loader2, QrCode, Smartphone, LogOut, CheckCircle2, UserCheck, RefreshCw, Copy, Check } from 'lucide-react'
 import { toast } from 'sonner'
 
 export function WhatsAppConnector({ 
@@ -17,6 +18,11 @@ export function WhatsAppConnector({
   const [qrCode, setQrCode] = useState<string | null>(null)
   const [phoneNumber, setPhoneNumber] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [linkMethod, setLinkMethod] = useState<'phone' | 'qr'>('phone')
+  const [pairPhoneInput, setPairPhoneInput] = useState('')
+  const [pairingCode, setPairingCode] = useState<string | null>(null)
+  const [isRequestingCode, setIsRequestingCode] = useState(false)
+  const [copiedCode, setCopiedCode] = useState(false)
 
   const apiUrl = process.env.NEXT_PUBLIC_WHATSAPP_API_URL
 
@@ -66,6 +72,53 @@ export function WhatsAppConnector({
       setStatus('error')
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const handleRequestPairingCode = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!apiUrl) return
+    if (!pairPhoneInput.trim()) {
+      toast.error('Please enter your WhatsApp phone number.')
+      return
+    }
+    try {
+      setIsRequestingCode(true)
+      setPairingCode(null)
+      const res = await fetch(`${apiUrl}/api/pair-code`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accountId, phoneNumber: pairPhoneInput.trim() })
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        toast.error(data.error || 'Failed to get pairing code')
+        return
+      }
+      if (data.alreadyConnected) {
+        toast.success('WhatsApp is already connected!')
+        await fetchStatus()
+        return
+      }
+      setPairingCode(data.formattedCode || data.code)
+      toast.success('Pairing code ready! Enter it in WhatsApp -> Linked Devices.')
+    } catch {
+      toast.error('Failed to request pairing code')
+    } finally {
+      setIsRequestingCode(false)
+    }
+  }
+
+  const handleCopyCode = async () => {
+    if (!pairingCode) return
+    const raw = pairingCode.replace(/-/g, '')
+    try {
+      await navigator.clipboard.writeText(raw)
+      setCopiedCode(true)
+      toast.success('Code copied! Paste it in WhatsApp.')
+      setTimeout(() => setCopiedCode(false), 2500)
+    } catch {
+      toast.error('Could not copy automatically — please copy manually.')
     }
   }
 
@@ -175,16 +228,90 @@ export function WhatsAppConnector({
         )}
 
         {status === 'qr' && qrCode && (
-          <div className="flex flex-col items-center animate-in fade-in zoom-in duration-500">
-            <div className="bg-white p-4 rounded-xl shadow-lg border border-border/50 mb-6">
-              <img src={qrCode} alt="WhatsApp QR Code" className="w-64 h-64" />
+          <div className="flex flex-col items-center w-full max-w-md animate-in fade-in zoom-in duration-500 space-y-5">
+            {/* Method Switcher: Phone-Only vs QR */}
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-muted/60 border border-border w-full">
+              <button
+                type="button"
+                onClick={() => setLinkMethod('phone')}
+                className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-bold transition-all ${
+                  linkMethod === 'phone'
+                    ? 'bg-background text-primary shadow-sm border border-border'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <Smartphone className="w-3.5 h-3.5" />
+                Phone Number (Same Phone)
+              </button>
+              <button
+                type="button"
+                onClick={() => setLinkMethod('qr')}
+                className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-bold transition-all ${
+                  linkMethod === 'qr'
+                    ? 'bg-background text-primary shadow-sm border border-border'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <QrCode className="w-3.5 h-3.5" />
+                QR Code (With Laptop)
+              </button>
             </div>
-            <p className="text-sm font-medium text-foreground flex items-center gap-2">
-              <QrCode className="w-4 h-4" /> Open WhatsApp {'>'} Linked Devices {'>'} Link a Device
-            </p>
-            <p className="text-xs text-muted-foreground mt-2">
-              Scanning this code will link your WhatsApp specifically to account <span className="text-primary font-medium">{accountName}</span>.
-            </p>
+
+            {linkMethod === 'phone' ? (
+              <div className="w-full space-y-4">
+                <form onSubmit={handleRequestPairingCode} className="space-y-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-foreground block">
+                      Enter Your WhatsApp Number
+                    </label>
+                    <div className="flex gap-2">
+                      <Input
+                        type="tel"
+                        placeholder="e.g. 03001234567"
+                        value={pairPhoneInput}
+                        onChange={(e) => setPairPhoneInput(e.target.value)}
+                        className="h-10 bg-background font-mono text-sm"
+                      />
+                      <Button type="submit" disabled={isRequestingCode} className="h-10 shrink-0 font-bold">
+                        {isRequestingCode ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Get Code'}
+                      </Button>
+                    </div>
+                  </div>
+                </form>
+
+                {pairingCode && (
+                  <div className="p-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 text-center space-y-3">
+                    <p className="text-xs font-semibold text-emerald-500 uppercase tracking-wider">
+                      Your 8-Digit Pairing Code
+                    </p>
+                    <div className="text-3xl font-black tracking-[0.25em] font-mono text-foreground select-all">
+                      {pairingCode}
+                    </div>
+                    <Button type="button" variant="outline" size="sm" onClick={handleCopyCode} className="h-8 text-xs">
+                      {copiedCode ? <Check className="w-3.5 h-3.5 mr-1.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5 mr-1.5" />}
+                      {copiedCode ? 'Copied' : 'Copy Code'}
+                    </Button>
+                    <ol className="text-xs text-muted-foreground text-left space-y-1 pt-2 border-t border-border/60">
+                      <li>1. Open <strong>WhatsApp</strong> on this phone.</li>
+                      <li>2. Tap <strong>Linked Devices</strong> → <strong>Link a Device</strong>.</li>
+                      <li>3. Tap <strong>&quot;Link with phone number instead&quot;</strong> and paste the code.</li>
+                    </ol>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center">
+                <div className="bg-white p-4 rounded-xl shadow-lg border border-border/50 mb-4">
+                  <img src={qrCode} alt="WhatsApp QR Code" className="w-64 h-64" />
+                </div>
+                <p className="text-sm font-medium text-foreground flex items-center gap-2">
+                  <QrCode className="w-4 h-4" /> Open WhatsApp {'>'} Linked Devices {'>'} Link a Device
+                </p>
+                <p className="text-xs text-muted-foreground mt-2 text-center">
+                  Scanning this code will link your WhatsApp specifically to account <span className="text-primary font-medium">{accountName}</span>.
+                </p>
+              </div>
+            )}
           </div>
         )}
 
