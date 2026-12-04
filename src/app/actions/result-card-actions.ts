@@ -487,7 +487,7 @@ export async function sendReportSummariesToParents(params: {
 
     const allAbsent = stu.subjects.length > 0 && stu.subjects.every(sub => sub.isAbsent)
     const missedTestsCount = stu.tests.filter(t => t.isAbsent).length
-    const missedTestsLine = `\n• *Chhore Gaye Imtihanaat:* ${testCount} mein se ${missedTestsCount}`
+    const missedTestsLine = `\n• *Chhore Gaye Imtihanaat (absent):* ${testCount} mein se ${missedTestsCount}`
     const positionLine = allAbsent
       ? ''
       : `\n• *Position:* ${ranked.length} bachon mein se #${i + 1}`
@@ -496,9 +496,9 @@ export async function sendReportSummariesToParents(params: {
     if (allAbsent) {
       advice = 'Bacha in imtihanaat mein ghair hazir raha. Ghar se baqaidgi yaqeeni banayein aur zaroorat ho to mujh se baat karein.'
     } else if (stu.pct < 35) {
-      advice = 'Natija bohat kamzor hai aur har mazmoon par fori tawajjo chahiye. Ghar mein rozana parhai ka waqt muqarrar karein aur mujh se jald rabta karein taa-ke hum mil kar behtari la sakein.'
+      advice = 'Nateeja bohat kamzor hai. Mazeed mehnat ki zaroorat hai taa-ke final papers mein ache number hasil kar sake. Ghar mein rozana parhai ka waqt muqarrar karein aur mujh se jald rabta karein taa-ke hum mil kar behtari la sakein.'
     } else if (presentSubs.length > 0 && weakSubs.length === presentSubs.length) {
-      advice = 'Tamam mazameen mein number kam hain. Ghar mein rozana thori dohrai aur mashq karwayein taa-ke aage number behtar hon.'
+      advice = 'Nateeja kamzor hai. Mazeed mehnat ki zaroorat hai taa-ke final papers mein ache number hasil kar sake. Ghar mein rozana dohrai aur mashq karwayein.'
     } else if (weakSubs.length > 0) {
       advice = `${weakSubs.join(', ')} par ghar mein thori mazeed tawajjo dein aur rozana dohrai karwayein, baqi mazameen mein karkardagi achi hai.`
     } else if (stu.pct >= 75) {
