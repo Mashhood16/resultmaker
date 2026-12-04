@@ -25,7 +25,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
   
   // Filtering
   const [filterClass, setFilterClass] = useState('all')
-  const [filterGroup, setFilterGroup] = useState<'all' | 'A' | 'B' | 'none'>('all')
+  const [filterGroup, setFilterGroup] = useState<'all' | 'A' | 'B' | 'C' | 'none'>('all')
   const availableClasses = useMemo(() => {
     return Array.from(new Set(students.map(s => s.class.name))).sort()
   }, [students])
@@ -284,7 +284,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
     }
   }
 
-  async function handleSetStudyGroup(studentId: string, nextGroup: 'A' | 'B' | null) {
+  async function handleSetStudyGroup(studentId: string, nextGroup: 'A' | 'B' | 'C' | null) {
     const prevStudent = students.find(s => s.id === studentId)
     const prevGroup = prevStudent?.studyGroup ?? null
     try {
@@ -302,7 +302,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
     }
   }
 
-  async function handleBulkSetStudyGroup(nextGroup: 'A' | 'B' | null) {
+  async function handleBulkSetStudyGroup(nextGroup: 'A' | 'B' | 'C' | null) {
     if (selectedIds.size === 0) return
     const idsArray = Array.from(selectedIds)
     try {
@@ -419,6 +419,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 <SelectItem value="all">All Groups</SelectItem>
                 <SelectItem value="A">Group A</SelectItem>
                 <SelectItem value="B">Group B</SelectItem>
+                <SelectItem value="C">Group C</SelectItem>
                 <SelectItem value="none">No Group</SelectItem>
               </SelectContent>
             </Select>
@@ -521,6 +522,13 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             </Button>
             <Button 
               variant="outline" 
+              className="bg-sky-500/15 text-sky-500 border-sky-500/30 hover:bg-sky-500/25 font-semibold"
+              onClick={() => handleBulkSetStudyGroup('C')}
+            >
+              Group C
+            </Button>
+            <Button 
+              variant="outline" 
               className="bg-secondary text-secondary-foreground border-border hover:bg-secondary/80"
               onClick={() => handleBulkSetStudyGroup(null)}
             >
@@ -617,32 +625,28 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                         <span className="bg-muted px-2 py-1 rounded text-xs">{student.class.name}</span>
                       </TableCell>
                       <TableCell className="text-center">
-                        <div className="inline-flex items-center rounded-lg border border-border bg-background p-0.5 gap-0.5">
-                          <button
-                            type="button"
-                            onClick={() => handleSetStudyGroup(student.id, student.studyGroup === 'A' ? null : 'A')}
-                            className={`px-2 py-0.5 rounded text-xs font-bold transition-colors ${
-                              student.studyGroup === 'A'
-                                ? 'bg-emerald-500 text-white'
-                                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                            }`}
-                            title="Assign to Group A"
-                          >
-                            A
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleSetStudyGroup(student.id, student.studyGroup === 'B' ? null : 'B')}
-                            className={`px-2 py-0.5 rounded text-xs font-bold transition-colors ${
-                              student.studyGroup === 'B'
-                                ? 'bg-amber-500 text-white'
-                                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                            }`}
-                            title="Assign to Group B"
-                          >
-                            B
-                          </button>
-                        </div>
+                        <select
+                          value={student.studyGroup || ''}
+                          onChange={(e) => {
+                            const val = e.target.value
+                            handleSetStudyGroup(student.id, val === 'A' || val === 'B' || val === 'C' ? val : null)
+                          }}
+                          className={`h-8 px-2 rounded-lg border text-xs font-bold bg-background cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring ${
+                            student.studyGroup === 'A'
+                              ? 'border-emerald-500/50 text-emerald-500'
+                              : student.studyGroup === 'B'
+                              ? 'border-amber-500/50 text-amber-500'
+                              : student.studyGroup === 'C'
+                              ? 'border-sky-500/50 text-sky-500'
+                              : 'border-border text-muted-foreground'
+                          }`}
+                          aria-label={`Assign group for ${student.name}`}
+                        >
+                          <option value="">None</option>
+                          <option value="A">Group A</option>
+                          <option value="B">Group B</option>
+                          <option value="C">Group C</option>
+                        </select>
                       </TableCell>
                       <TableCell className="text-center">
                         <Button 
@@ -724,6 +728,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                     <option value="">None</option>
                     <option value="A">Group A</option>
                     <option value="B">Group B</option>
+                    <option value="C">Group C</option>
                   </select>
                 </div>
               </div>

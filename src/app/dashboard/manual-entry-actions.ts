@@ -34,6 +34,7 @@ export async function uploadManualMarksAction(data: {
   useGroupTotals?: boolean
   groupATotalMarks?: number
   groupBTotalMarks?: number
+  groupCTotalMarks?: number
   students: { id: string, marksObtained: number, isAbsent: boolean }[]
   remedialConfig?: RemedialTaskConfig
 }) {
@@ -63,6 +64,8 @@ export async function uploadManualMarksAction(data: {
           ? data.groupATotalMarks
           : data.useGroupTotals && student?.studyGroup === 'B' && data.groupBTotalMarks && data.groupBTotalMarks > 0
           ? data.groupBTotalMarks
+          : data.useGroupTotals && student?.studyGroup === 'C' && data.groupCTotalMarks && data.groupCTotalMarks > 0
+          ? data.groupCTotalMarks
           : data.totalMarks
 
       const percentage = studentData.isAbsent ? 0 : (studentData.marksObtained / studentTotalMarks) * 100
@@ -137,8 +140,13 @@ export async function uploadManualMarksAction(data: {
         }
         
         const effectiveMarks = studentData.isAbsent ? 0 : studentData.marksObtained;
-        if (data.remedialConfig?.enabled && effectiveMarks < data.remedialConfig.thresholdMarks) {
-          const remedialClause = buildTestRemedialClause(data.remedialConfig, effectiveMarks, studentData.isAbsent);
+        if (data.remedialConfig?.enabled) {
+          const remedialClause = buildTestRemedialClause(
+            data.remedialConfig,
+            effectiveMarks,
+            studentData.isAbsent,
+            student.studyGroup
+          );
           if (remedialClause) {
             urduMessage = insertRemedialIntoTestMessage(urduMessage, remedialClause);
           }

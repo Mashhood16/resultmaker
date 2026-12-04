@@ -31,10 +31,14 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
   const [useGroupTotals, setUseGroupTotals] = useState(false)
   const [groupATotalMarks, setGroupATotalMarks] = useState<number | ''>(100)
   const [groupBTotalMarks, setGroupBTotalMarks] = useState<number | ''>(50)
+  const [groupCTotalMarks, setGroupCTotalMarks] = useState<number | ''>('')
 
   // Low Marks Remedial / Revision Task configuration
   const [enableRemedialTask, setEnableRemedialTask] = useState(false)
   const [remedialThreshold, setRemedialThreshold] = useState<number | ''>(40)
+  const [groupAThreshold, setGroupAThreshold] = useState<number | ''>(40)
+  const [groupBThreshold, setGroupBThreshold] = useState<number | ''>(20)
+  const [groupCThreshold, setGroupCThreshold] = useState<number | ''>('')
   const [remedialSyllabusScope, setRemedialSyllabusScope] = useState<'full' | 'half' | 'custom'>('full')
   const [remedialCustomChapters, setRemedialCustomChapters] = useState('')
   const [remedialRepetitions, setRemedialRepetitions] = useState<'1' | '2' | '3' | '4' | '5'>('3')
@@ -107,7 +111,7 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-foreground block">
-                    Group A / Group B Total Marks
+                    Group A / B / C Total Marks
                   </span>
                   <span className="text-[11px] text-muted-foreground">
                     Override spreadsheet total marks by student group
@@ -126,9 +130,9 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
                 </label>
               </div>
               {useGroupTotals && (
-                <div className="grid grid-cols-2 gap-3 pt-2 border-t border-indigo-500/20">
+                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-indigo-500/20">
                   <div className="space-y-1">
-                    <Label htmlFor="groupATotalMarks" className="text-xs font-bold text-emerald-500">
+                    <Label htmlFor="groupATotalMarks" className="text-[11px] font-bold text-emerald-500">
                       Group A Total
                     </Label>
                     <Input
@@ -143,7 +147,7 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="groupBTotalMarks" className="text-xs font-bold text-amber-500">
+                    <Label htmlFor="groupBTotalMarks" className="text-[11px] font-bold text-amber-500">
                       Group B Total
                     </Label>
                     <Input
@@ -155,6 +159,21 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
                       onChange={(e) => setGroupBTotalMarks(e.target.value === '' ? '' : Number(e.target.value))}
                       required={useGroupTotals}
                       className="h-9 text-xs bg-background border-amber-500/40"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="groupCTotalMarks" className="text-[11px] font-bold text-sky-500">
+                      Group C Total
+                    </Label>
+                    <Input
+                      id="groupCTotalMarks"
+                      name="groupCTotalMarks"
+                      type="number"
+                      min="1"
+                      value={groupCTotalMarks}
+                      onChange={(e) => setGroupCTotalMarks(e.target.value === '' ? '' : Number(e.target.value))}
+                      placeholder="Optional"
+                      className="h-9 text-xs bg-background border-sky-500/40"
                     />
                   </div>
                 </div>
@@ -203,6 +222,57 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
                       className="h-9 text-xs bg-background"
                     />
                   </div>
+
+                  {/* Per-Group Cutoffs when Group Totals is enabled */}
+                  {useGroupTotals && (
+                    <div className="grid grid-cols-3 gap-2 pt-1">
+                      <div className="space-y-1">
+                        <Label htmlFor="groupAThreshold" className="text-[11px] font-bold text-emerald-500">
+                          Group A Cutoff (&lt;)
+                        </Label>
+                        <Input
+                          id="groupAThreshold"
+                          name="groupAThreshold"
+                          type="number"
+                          min="0"
+                          value={groupAThreshold}
+                          onChange={(e) => setGroupAThreshold(e.target.value === '' ? '' : Number(e.target.value))}
+                          placeholder="e.g. 40"
+                          className="h-9 text-xs bg-background border-emerald-500/40"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor="groupBThreshold" className="text-[11px] font-bold text-amber-500">
+                          Group B Cutoff (&lt;)
+                        </Label>
+                        <Input
+                          id="groupBThreshold"
+                          name="groupBThreshold"
+                          type="number"
+                          min="0"
+                          value={groupBThreshold}
+                          onChange={(e) => setGroupBThreshold(e.target.value === '' ? '' : Number(e.target.value))}
+                          placeholder="e.g. 20"
+                          className="h-9 text-xs bg-background border-amber-500/40"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor="groupCThreshold" className="text-[11px] font-bold text-sky-500">
+                          Group C Cutoff (&lt;)
+                        </Label>
+                        <Input
+                          id="groupCThreshold"
+                          name="groupCThreshold"
+                          type="number"
+                          min="0"
+                          value={groupCThreshold}
+                          onChange={(e) => setGroupCThreshold(e.target.value === '' ? '' : Number(e.target.value))}
+                          placeholder="Optional"
+                          className="h-9 text-xs bg-background border-sky-500/40"
+                        />
+                      </div>
+                    </div>
+                  )}
 
                   {/* Chapter Number(s) */}
                   <div className="space-y-1">

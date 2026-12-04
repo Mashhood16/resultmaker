@@ -55,7 +55,11 @@ export async function uploadMarksAction(formData: FormData) {
   const useGroupTotals = formData.get('useGroupTotals') === 'true' || formData.get('useGroupTotals') === 'on'
   const groupATotalMarks = Number(formData.get('groupATotalMarks')) || 0
   const groupBTotalMarks = Number(formData.get('groupBTotalMarks')) || 0
+  const groupCTotalMarks = Number(formData.get('groupCTotalMarks')) || 0
   const remedialThreshold = Number(formData.get('remedialThreshold')) || 0
+  const rawGroupAThreshold = formData.get('groupAThreshold') as string | null
+  const rawGroupBThreshold = formData.get('groupBThreshold') as string | null
+  const rawGroupCThreshold = formData.get('groupCThreshold') as string | null
   const remedialSyllabusScope = (formData.get('remedialSyllabusScope') as 'full' | 'half' | 'custom') || 'full'
   const remedialCustomChapters = (formData.get('remedialCustomChapters') as string) || ''
   const remedialRepetitions = (formData.get('remedialRepetitions') as '1' | '2' | '3' | '4' | '5') || '3'
@@ -65,6 +69,9 @@ export async function uploadMarksAction(formData: FormData) {
   const remedialConfig: RemedialTaskConfig = {
     enabled: enableRemedialTask,
     thresholdMarks: remedialThreshold,
+    groupAThreshold: useGroupTotals && rawGroupAThreshold ? Number(rawGroupAThreshold) : undefined,
+    groupBThreshold: useGroupTotals && rawGroupBThreshold ? Number(rawGroupBThreshold) : undefined,
+    groupCThreshold: useGroupTotals && rawGroupCThreshold ? Number(rawGroupCThreshold) : undefined,
     syllabusScope: remedialSyllabusScope,
     customChapters: remedialCustomChapters,
     repetitions: remedialRepetitions,
@@ -214,6 +221,8 @@ export async function uploadMarksAction(formData: FormData) {
             ? groupATotalMarks
             : useGroupTotals && student.studyGroup === 'B' && groupBTotalMarks > 0
             ? groupBTotalMarks
+            : useGroupTotals && student.studyGroup === 'C' && groupCTotalMarks > 0
+            ? groupCTotalMarks
             : data.totalMarks
 
         const effectivePercentage = data.isAbsent
@@ -288,8 +297,13 @@ export async function uploadMarksAction(formData: FormData) {
           }
           
           const effectiveMarks = data.isAbsent ? 0 : data.marksObtained;
-          if (remedialConfig.enabled && effectiveMarks < remedialConfig.thresholdMarks) {
-            const remedialClause = buildTestRemedialClause(remedialConfig, effectiveMarks, data.isAbsent);
+          if (remedialConfig.enabled) {
+            const remedialClause = buildTestRemedialClause(
+              remedialConfig,
+              effectiveMarks,
+              data.isAbsent,
+              student.studyGroup
+            );
             if (remedialClause) {
               urduMessage = insertRemedialIntoTestMessage(urduMessage, remedialClause);
             }
@@ -330,6 +344,8 @@ export async function uploadMarksAction(formData: FormData) {
               ? groupATotalMarks
               : useGroupTotals && rosterStudent.studyGroup === 'B' && groupBTotalMarks > 0
               ? groupBTotalMarks
+              : useGroupTotals && rosterStudent.studyGroup === 'C' && groupCTotalMarks > 0
+              ? groupCTotalMarks
               : testTotalMarks
 
           await tx.score.upsert({
@@ -373,6 +389,12 @@ export async function uploadMarksAction(formData: FormData) {
               schoolName: senderName
             };
             let urduMessage = formatMessageTemplate(messageTemplates.TEST_ABSENT, absentVars);
+            if (remedialConfig.enabled) {
+              const absentClause = buildTestRemedialClause(remedialConfig, 0, true, rosterStudent.studyGroup);
+              if (absentClause) {
+                urduMessage = insertRemedialIntoTestMessage(urduMessage, absentClause);
+              }
+            }
             const footerText = formatMessageTemplate(messageTemplates.MESSAGE_FOOTER, { schoolName: senderName });
             if (footerText && footerText.trim()) {
               urduMessage += `\n\n${footerText.trim()}`;

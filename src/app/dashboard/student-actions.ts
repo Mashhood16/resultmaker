@@ -335,7 +335,7 @@ export async function editStudentAction(studentId: string, data: {
     const rawFatherPhone = typeof data.fatherPhone === 'string' ? data.fatherPhone.trim() : ''
     const fatherCnic = typeof data.fatherCnic === 'string' ? data.fatherCnic.trim() : ''
     const rawStudyGroup = typeof data.studyGroup === 'string' ? data.studyGroup.trim().toUpperCase() : ''
-    const studyGroup = rawStudyGroup === 'A' || rawStudyGroup === 'B' ? rawStudyGroup : null
+    const studyGroup = rawStudyGroup === 'A' || rawStudyGroup === 'B' || rawStudyGroup === 'C' ? rawStudyGroup : null
 
     if (!name || name.length > 100) {
       return { success: false, error: 'Student name is required and must not exceed 100 characters.' }
@@ -627,12 +627,12 @@ export async function bulkToggleVisibilityAction(studentIds: string[], isVisible
   }
 }
 
-export async function setStudentStudyGroupAction(studentId: string, studyGroup: 'A' | 'B' | null) {
+export async function setStudentStudyGroupAction(studentId: string, studyGroup: 'A' | 'B' | 'C' | null) {
   try {
     if (!studentId || typeof studentId !== 'string' || studentId.length > 100) {
       return { success: false, error: 'Invalid student ID.' }
     }
-    const normalizedGroup = studyGroup === 'A' || studyGroup === 'B' ? studyGroup : null
+    const normalizedGroup = studyGroup === 'A' || studyGroup === 'B' || studyGroup === 'C' ? studyGroup : null
 
     const student = await prisma.student.findUnique({
       where: { id: studentId },
@@ -654,11 +654,11 @@ export async function setStudentStudyGroupAction(studentId: string, studyGroup: 
   }
 }
 
-export async function bulkSetStudyGroupAction(studentIds: string[], studyGroup: 'A' | 'B' | null) {
+export async function bulkSetStudyGroupAction(studentIds: string[], studyGroup: 'A' | 'B' | 'C' | null) {
   if (!Array.isArray(studentIds) || studentIds.length === 0 || studentIds.length > 500) {
     return { success: false, error: 'Please select between 1 and 500 students.' }
   }
-  const normalizedGroup = studyGroup === 'A' || studyGroup === 'B' ? studyGroup : null
+  const normalizedGroup = studyGroup === 'A' || studyGroup === 'B' || studyGroup === 'C' ? studyGroup : null
 
   try {
     const students = await prisma.student.findMany({

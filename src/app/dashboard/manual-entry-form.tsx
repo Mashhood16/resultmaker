@@ -27,10 +27,14 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
   const [useGroupTotals, setUseGroupTotals] = useState(false)
   const [groupATotalMarks, setGroupATotalMarks] = useState<number>(100)
   const [groupBTotalMarks, setGroupBTotalMarks] = useState<number>(50)
+  const [groupCTotalMarks, setGroupCTotalMarks] = useState<number | ''>('')
   
   // Low marks remedial task state
   const [enableRemedialTask, setEnableRemedialTask] = useState(false)
   const [remedialThreshold, setRemedialThreshold] = useState<number | ''>(40)
+  const [groupAThreshold, setGroupAThreshold] = useState<number | ''>(40)
+  const [groupBThreshold, setGroupBThreshold] = useState<number | ''>(20)
+  const [groupCThreshold, setGroupCThreshold] = useState<number | ''>('')
   const [remedialSyllabusScope, setRemedialSyllabusScope] = useState<'full' | 'half' | 'custom'>('full')
   const [remedialCustomChapters, setRemedialCustomChapters] = useState('')
   const [remedialRepetitions, setRemedialRepetitions] = useState<'1' | '2' | '3' | '4' | '5'>('3')
@@ -120,10 +124,14 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
       useGroupTotals,
       groupATotalMarks,
       groupBTotalMarks,
+      groupCTotalMarks: groupCTotalMarks === '' ? undefined : Number(groupCTotalMarks),
       students: formattedStudents,
       remedialConfig: {
         enabled: enableRemedialTask,
         thresholdMarks: Number(remedialThreshold) || 0,
+        groupAThreshold: useGroupTotals && groupAThreshold !== '' ? Number(groupAThreshold) : undefined,
+        groupBThreshold: useGroupTotals && groupBThreshold !== '' ? Number(groupBThreshold) : undefined,
+        groupCThreshold: useGroupTotals && groupCThreshold !== '' ? Number(groupCThreshold) : undefined,
         syllabusScope: remedialSyllabusScope,
         customChapters: remedialCustomChapters,
         repetitions: remedialRepetitions,
@@ -206,14 +214,14 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
                     className="w-4 h-4 accent-purple-600 rounded cursor-pointer"
                   />
                   <span className="text-xs font-bold uppercase tracking-wider text-foreground">
-                    Different Total Marks for Group A &amp; Group B
+                    Different Total Marks for Groups (A / B / C)
                   </span>
                   <span className="text-[11px] text-muted-foreground">
-                    (Unassigned students will use Default Total Marks above)
+                    (Unassigned students use Default Total Marks above)
                   </span>
                 </label>
                 {useGroupTotals && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
                     <div className="space-y-1.5">
                       <Label htmlFor="manualGroupATotal" className="text-xs font-bold text-emerald-500 uppercase tracking-wider">
                         Group A Total Marks
@@ -240,6 +248,20 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
                         onChange={(e) => setGroupBTotalMarks(Number(e.target.value))}
                         required={useGroupTotals}
                         className="bg-background border-amber-500/40 text-foreground rounded-xl h-10 px-3"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="manualGroupCTotal" className="text-xs font-bold text-sky-500 uppercase tracking-wider">
+                        Group C Total (Optional)
+                      </Label>
+                      <Input
+                        id="manualGroupCTotal"
+                        type="number"
+                        min="1"
+                        value={groupCTotalMarks}
+                        onChange={(e) => setGroupCTotalMarks(e.target.value === '' ? '' : Number(e.target.value))}
+                        placeholder="Optional"
+                        className="bg-background border-sky-500/40 text-foreground rounded-xl h-10 px-3"
                       />
                     </div>
                   </div>
@@ -309,6 +331,53 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
                       />
                     </div>
                   </div>
+                  )}
+
+                  {useGroupTotals && (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-3 rounded-xl border border-amber-500/20 bg-background/50">
+                      <div className="space-y-1">
+                        <Label htmlFor="manualGroupAThreshold" className="text-xs font-bold text-emerald-500">
+                          Group A Cutoff (&lt;)
+                        </Label>
+                        <Input
+                          id="manualGroupAThreshold"
+                          type="number"
+                          min="0"
+                          value={groupAThreshold}
+                          onChange={(e) => setGroupAThreshold(e.target.value === '' ? '' : Number(e.target.value))}
+                          placeholder="e.g. 40"
+                          className="h-9 text-xs bg-background border-emerald-500/40"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor="manualGroupBThreshold" className="text-xs font-bold text-amber-500">
+                          Group B Cutoff (&lt;)
+                        </Label>
+                        <Input
+                          id="manualGroupBThreshold"
+                          type="number"
+                          min="0"
+                          value={groupBThreshold}
+                          onChange={(e) => setGroupBThreshold(e.target.value === '' ? '' : Number(e.target.value))}
+                          placeholder="e.g. 20"
+                          className="h-9 text-xs bg-background border-amber-500/40"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor="manualGroupCThreshold" className="text-xs font-bold text-sky-500">
+                          Group C Cutoff (&lt;)
+                        </Label>
+                        <Input
+                          id="manualGroupCThreshold"
+                          type="number"
+                          min="0"
+                          value={groupCThreshold}
+                          onChange={(e) => setGroupCThreshold(e.target.value === '' ? '' : Number(e.target.value))}
+                          placeholder="Optional"
+                          className="h-9 text-xs bg-background border-sky-500/40"
+                        />
+                      </div>
+                    </div>
                   )}
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -422,6 +491,8 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
                           ? groupATotalMarks
                           : useGroupTotals && student.studyGroup === 'B'
                           ? groupBTotalMarks
+                          : useGroupTotals && student.studyGroup === 'C' && groupCTotalMarks !== ''
+                          ? Number(groupCTotalMarks)
                           : totalMarks
                       return (
                       <TableRow key={student.id} className="hover:bg-accent/20">
@@ -437,6 +508,11 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
                             {student.studyGroup === 'B' && (
                               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30">
                                 Group B
+                              </span>
+                            )}
+                            {student.studyGroup === 'C' && (
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-500 border border-sky-500/30">
+                                Group C
                               </span>
                             )}
                           </div>

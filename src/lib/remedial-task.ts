@@ -1,12 +1,29 @@
 export interface RemedialTaskConfig {
   enabled: boolean
   thresholdMarks: number
+  groupAThreshold?: number
+  groupBThreshold?: number
+  groupCThreshold?: number
   syllabusScope?: 'full' | 'half' | 'custom'
   customChapters?: string
   chapters?: string
   repetitions: '1' | '2' | '3' | '4' | '5'
   checkDay?: string
   callParents?: boolean
+}
+
+export function getEffectiveRemedialThreshold(config: RemedialTaskConfig, studyGroup?: string | null): number {
+  const g = studyGroup?.trim().toUpperCase()
+  if (g === 'A' && typeof config.groupAThreshold === 'number' && !isNaN(config.groupAThreshold)) {
+    return config.groupAThreshold
+  }
+  if (g === 'B' && typeof config.groupBThreshold === 'number' && !isNaN(config.groupBThreshold)) {
+    return config.groupBThreshold
+  }
+  if (g === 'C' && typeof config.groupCThreshold === 'number' && !isNaN(config.groupCThreshold)) {
+    return config.groupCThreshold
+  }
+  return config.thresholdMarks
 }
 
 export interface CheckDayOption {
@@ -39,10 +56,12 @@ export interface RemedialClause {
 export function buildTestRemedialClause(
   config: RemedialTaskConfig,
   marksObtained: number,
-  isAbsent: boolean = false
+  isAbsent: boolean = false,
+  studyGroup?: string | null
 ): RemedialClause | null {
   if (!config.enabled) return null
-  if (!isAbsent && marksObtained >= config.thresholdMarks) return null
+  const effectiveThreshold = getEffectiveRemedialThreshold(config, studyGroup)
+  if (!isAbsent && marksObtained >= effectiveThreshold) return null
 
   const repNum = config.repetitions || '1'
   const repRoman = `${repNum} baar`
