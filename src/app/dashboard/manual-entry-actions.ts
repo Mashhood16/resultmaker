@@ -31,6 +31,9 @@ export async function uploadManualMarksAction(data: {
   testName: string
   testDate: string
   totalMarks: number
+  useGroupTotals?: boolean
+  groupATotalMarks?: number
+  groupBTotalMarks?: number
   students: { id: string, marksObtained: number, isAbsent: boolean }[]
   remedialConfig?: RemedialTaskConfig
 }) {
@@ -54,7 +57,15 @@ export async function uploadManualMarksAction(data: {
     if (!classRecord) throw new Error('Class not found')
 
     for (const studentData of data.students) {
-      const percentage = studentData.isAbsent ? 0 : (studentData.marksObtained / data.totalMarks) * 100
+      const student = await prisma.student.findUnique({ where: { id: studentData.id } })
+      const studentTotalMarks =
+        data.useGroupTotals && student?.studyGroup === 'A' && data.groupATotalMarks && data.groupATotalMarks > 0
+          ? data.groupATotalMarks
+          : data.useGroupTotals && student?.studyGroup === 'B' && data.groupBTotalMarks && data.groupBTotalMarks > 0
+          ? data.groupBTotalMarks
+          : data.totalMarks
+
+      const percentage = studentData.isAbsent ? 0 : (studentData.marksObtained / studentTotalMarks) * 100
       
       await prisma.score.upsert({
         where: {
@@ -66,7 +77,7 @@ export async function uploadManualMarksAction(data: {
         },
         update: {
           marksObtained: studentData.isAbsent ? 0 : studentData.marksObtained,
-          totalMarks: data.totalMarks,
+          totalMarks: studentTotalMarks,
           percentage: Number(percentage.toFixed(2)),
           isAbsent: studentData.isAbsent,
           testDate: new Date(data.testDate)
@@ -77,14 +88,13 @@ export async function uploadManualMarksAction(data: {
           testName: data.testName,
           testDate: new Date(data.testDate),
           marksObtained: studentData.isAbsent ? 0 : studentData.marksObtained,
-          totalMarks: data.totalMarks,
+          totalMarks: studentTotalMarks,
           percentage: Number(percentage.toFixed(2)),
           isAbsent: studentData.isAbsent
         }
       })
 
       // Generate WhatsApp messages
-      const student = await prisma.student.findUnique({ where: { id: studentData.id } })
       if (student && student.fatherPhone) {
         let studentUrduName = student.urduName;
         if (!studentUrduName) {
@@ -110,7 +120,7 @@ export async function uploadManualMarksAction(data: {
           testDate: formattedDate,
           urduDate: urduDate,
           marksObtained: studentData.marksObtained,
-          totalMarks: data.totalMarks,
+          totalMarks: studentTotalMarks,
           percentage: Math.round(percentage),
           schoolName: senderName
         };

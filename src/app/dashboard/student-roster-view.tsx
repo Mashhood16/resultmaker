@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
 import { UploadCloud, Trash2, Search, Loader2, Users, Pencil, Layers, X, Eye, EyeOff, Download, ListOrdered } from 'lucide-react'
-import { uploadStudentRosterAction, deleteStudentAction, editStudentAction, bulkMoveStudentsAction, toggleStudentVisibilityAction, bulkToggleVisibilityAction, deleteAllStudentsInClassAction, uploadSpecificClassRosterAction, renumberClassAction } from './student-actions'
+import { uploadStudentRosterAction, deleteStudentAction, editStudentAction, bulkMoveStudentsAction, toggleStudentVisibilityAction, bulkToggleVisibilityAction, setStudentStudyGroupAction, bulkSetStudyGroupAction, deleteAllStudentsInClassAction, uploadSpecificClassRosterAction, renumberClassAction } from './student-actions'
 import { toast } from 'sonner'
 import { Student, Class } from '@prisma/client'
 import * as xlsx from 'xlsx'
@@ -25,6 +25,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
   
   // Filtering
   const [filterClass, setFilterClass] = useState('all')
+  const [filterGroup, setFilterGroup] = useState<'all' | 'A' | 'B' | 'none'>('all')
   const availableClasses = useMemo(() => {
     return Array.from(new Set(students.map(s => s.class.name))).sort()
   }, [students])
@@ -38,7 +39,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
   // Editing
   const [editingStudent, setEditingStudent] = useState<StudentWithClass | null>(null)
   const [editForm, setEditForm] = useState({
-    name: '', urduName: '', registrationNumber: '', rollNumber: '', section: '', fatherName: '', fatherPhone: '', fatherCnic: ''
+    name: '', urduName: '', registrationNumber: '', rollNumber: '', section: '', studyGroup: '', fatherName: '', fatherPhone: '', fatherCnic: ''
   })
   const [isSavingEdit, setIsSavingEdit] = useState(false)
   const [isDeletingAll, setIsDeletingAll] = useState(false)
@@ -51,7 +52,12 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                           (s.rollNumber || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                           (s.registrationNumber || '').toLowerCase().includes(searchQuery.toLowerCase())
     const matchesClass = filterClass === 'all' || s.class.name === filterClass
-    return matchesSearch && matchesClass
+    const matchesGroup = filterGroup === 'all'
+      ? true
+      : filterGroup === 'none'
+      ? !s.studyGroup
+      : s.studyGroup === filterGroup
+    return matchesSearch && matchesClass && matchesGroup
   }).sort((a, b) => {
     const classComp = a.class.name.localeCompare(b.class.name, undefined, { numeric: true })
     if (classComp !== 0) return classComp
@@ -278,6 +284,46 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
     }
   }
 
+  async function handleSetStudyGroup(studentId: string, nextGroup: 'A' | 'B' | null) {
+    const prevStudent = students.find(s => s.id === studentId)
+    const prevGroup = prevStudent?.studyGroup ?? null
+    try {
+      setStudents(prev => prev.map(s => s.id === studentId ? { ...s, studyGroup: nextGroup } : s))
+      const result = await setStudentStudyGroupAction(studentId, nextGroup)
+      if (result.success) {
+        toast.success(nextGroup ? `Assigned to Group ${nextGroup}` : 'Removed from group')
+      } else {
+        setStudents(prev => prev.map(s => s.id === studentId ? { ...s, studyGroup: prevGroup } : s))
+        toast.error(result.error)
+      }
+    } catch {
+      setStudents(prev => prev.map(s => s.id === studentId ? { ...s, studyGroup: prevGroup } : s))
+      toast.error('Failed to update group')
+    }
+  }
+
+  async function handleBulkSetStudyGroup(nextGroup: 'A' | 'B' | null) {
+    if (selectedIds.size === 0) return
+    const idsArray = Array.from(selectedIds)
+    try {
+      setStudents(prev => prev.map(s => selectedIds.has(s.id) ? { ...s, studyGroup: nextGroup } : s))
+      const result = await bulkSetStudyGroupAction(idsArray, nextGroup)
+      if (result.success) {
+        toast.success(
+          nextGroup
+            ? `Assigned ${selectedIds.size} student(s) to Group ${nextGroup}.`
+            : `Cleared group for ${selectedIds.size} student(s).`
+        )
+      } else {
+        toast.error(result.error)
+        window.location.reload()
+      }
+    } catch {
+      toast.error('Failed to update groups')
+      window.location.reload()
+    }
+  }
+
   function openEditModal(student: StudentWithClass) {
     setEditingStudent(student)
     setEditForm({
@@ -286,6 +332,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
       registrationNumber: student.registrationNumber || '',
       rollNumber: student.rollNumber || '',
       section: student.section || '',
+      studyGroup: student.studyGroup || '',
       fatherName: student.fatherName || '',
       fatherPhone: student.fatherPhone || '',
       fatherCnic: student.fatherCnic || ''
@@ -359,6 +406,20 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 {availableClasses.map(c => (
                   <SelectItem key={c} value={c}>{c}</SelectItem>
                 ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="w-36">
+            <Select value={filterGroup} onValueChange={(v) => setFilterGroup(v as any)}>
+              <SelectTrigger className="bg-background border-border text-foreground">
+                <SelectValue placeholder="All Groups" />
+              </SelectTrigger>
+              <SelectContent className="bg-popover border-border text-foreground">
+                <SelectItem value="all">All Groups</SelectItem>
+                <SelectItem value="A">Group A</SelectItem>
+                <SelectItem value="B">Group B</SelectItem>
+                <SelectItem value="none">No Group</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -443,7 +504,28 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
           <div className="text-primary font-medium px-2">
             {selectedIds.size} student{selectedIds.size > 1 ? 's' : ''} selected
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button 
+              variant="outline" 
+              className="bg-emerald-500/15 text-emerald-500 border-emerald-500/30 hover:bg-emerald-500/25 font-semibold"
+              onClick={() => handleBulkSetStudyGroup('A')}
+            >
+              Group A
+            </Button>
+            <Button 
+              variant="outline" 
+              className="bg-amber-500/15 text-amber-500 border-amber-500/30 hover:bg-amber-500/25 font-semibold"
+              onClick={() => handleBulkSetStudyGroup('B')}
+            >
+              Group B
+            </Button>
+            <Button 
+              variant="outline" 
+              className="bg-secondary text-secondary-foreground border-border hover:bg-secondary/80"
+              onClick={() => handleBulkSetStudyGroup(null)}
+            >
+              Clear Group
+            </Button>
             <Button 
               variant="outline" 
               className="bg-primary/20 text-primary border-primary/30 hover:bg-primary/30 hover:text-primary"
@@ -451,14 +533,6 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             >
               <Eye className="w-4 h-4 mr-2" />
               Publish
-            </Button>
-            <Button 
-              variant="outline" 
-              className="bg-secondary text-secondary-foreground border-border hover:bg-secondary/80 hover:text-foreground"
-              onClick={() => handleBulkVisibility(false)}
-            >
-              <EyeOff className="w-4 h-4 mr-2" />
-              Hide
             </Button>
             <Button 
               variant="outline" 
@@ -510,6 +584,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                   <TableHead className="text-muted-foreground font-bold">Name</TableHead>
                   <TableHead className="text-muted-foreground font-bold">Urdu Name</TableHead>
                   <TableHead className="text-muted-foreground">Class</TableHead>
+                  <TableHead className="text-muted-foreground text-center">Group</TableHead>
                   <TableHead className="text-muted-foreground text-center">Leaderboard</TableHead>
                   <TableHead className="text-muted-foreground">Father's Name</TableHead>
                   <TableHead className="text-muted-foreground">Contact</TableHead>
@@ -519,7 +594,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
               <TableBody>
                 {filteredStudents.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
                       No students found.
                     </TableCell>
                   </TableRow>
@@ -540,6 +615,34 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                       <TableCell className="font-semibold text-foreground" dir="rtl">{student.urduName || '-'}</TableCell>
                       <TableCell className="text-muted-foreground">
                         <span className="bg-muted px-2 py-1 rounded text-xs">{student.class.name}</span>
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <div className="inline-flex items-center rounded-lg border border-border bg-background p-0.5 gap-0.5">
+                          <button
+                            type="button"
+                            onClick={() => handleSetStudyGroup(student.id, student.studyGroup === 'A' ? null : 'A')}
+                            className={`px-2 py-0.5 rounded text-xs font-bold transition-colors ${
+                              student.studyGroup === 'A'
+                                ? 'bg-emerald-500 text-white'
+                                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                            }`}
+                            title="Assign to Group A"
+                          >
+                            A
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleSetStudyGroup(student.id, student.studyGroup === 'B' ? null : 'B')}
+                            className={`px-2 py-0.5 rounded text-xs font-bold transition-colors ${
+                              student.studyGroup === 'B'
+                                ? 'bg-amber-500 text-white'
+                                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                            }`}
+                            title="Assign to Group B"
+                          >
+                            B
+                          </button>
+                        </div>
                       </TableCell>
                       <TableCell className="text-center">
                         <Button 
@@ -602,7 +705,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 <Label className="text-muted-foreground">Urdu Name</Label>
                 <Input className="bg-background border-border text-foreground" value={editForm.urduName} onChange={e => setEditForm({...editForm, urduName: e.target.value})} dir="rtl" />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-2">
                   <Label className="text-muted-foreground">Roll Number</Label>
                   <Input className="bg-background border-border text-foreground" value={editForm.rollNumber} onChange={e => setEditForm({...editForm, rollNumber: e.target.value})} />
@@ -610,6 +713,18 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 <div className="space-y-2">
                   <Label className="text-muted-foreground">Section</Label>
                   <Input className="bg-background border-border text-foreground" value={editForm.section} onChange={e => setEditForm({...editForm, section: e.target.value})} />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-muted-foreground">Study Group</Label>
+                  <select
+                    className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm"
+                    value={editForm.studyGroup}
+                    onChange={e => setEditForm({...editForm, studyGroup: e.target.value})}
+                  >
+                    <option value="">None</option>
+                    <option value="A">Group A</option>
+                    <option value="B">Group B</option>
+                  </select>
                 </div>
               </div>
               <div className="space-y-2">

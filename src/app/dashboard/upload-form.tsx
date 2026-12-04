@@ -27,6 +27,11 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
   const [file, setFile] = useState<File | null>(null)
   const [classNameInput, setClassNameInput] = useState('')
 
+  // Group-based total marks configuration
+  const [useGroupTotals, setUseGroupTotals] = useState(false)
+  const [groupATotalMarks, setGroupATotalMarks] = useState<number | ''>(100)
+  const [groupBTotalMarks, setGroupBTotalMarks] = useState<number | ''>(50)
+
   // Low Marks Remedial / Revision Task configuration
   const [enableRemedialTask, setEnableRemedialTask] = useState(false)
   const [remedialThreshold, setRemedialThreshold] = useState<number | ''>(40)
@@ -95,6 +100,65 @@ export function UploadForm({ classes }: { classes?: { id: string, name: string }
             <div className="space-y-2">
               <Label htmlFor="testDate" className="text-muted-foreground font-semibold text-xs uppercase tracking-wider">Test Date</Label>
               <Input id="testDate" name="testDate" type="date" required className="bg-transparent border-border text-foreground focus-visible:ring-blue-500/50 focus-visible:border-blue-500 transition-all rounded-xl h-12 px-4 shadow-inner" />
+            </div>
+
+            {/* Different Total Marks by Group (Group A / Group B) */}
+            <div className="p-4 rounded-2xl border border-indigo-500/30 bg-indigo-500/5 space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-foreground block">
+                    Group A / Group B Total Marks
+                  </span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Override spreadsheet total marks by student group
+                  </span>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    name="useGroupTotals"
+                    value="true"
+                    checked={useGroupTotals}
+                    onChange={(e) => setUseGroupTotals(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-500"></div>
+                </label>
+              </div>
+              {useGroupTotals && (
+                <div className="grid grid-cols-2 gap-3 pt-2 border-t border-indigo-500/20">
+                  <div className="space-y-1">
+                    <Label htmlFor="groupATotalMarks" className="text-xs font-bold text-emerald-500">
+                      Group A Total
+                    </Label>
+                    <Input
+                      id="groupATotalMarks"
+                      name="groupATotalMarks"
+                      type="number"
+                      min="1"
+                      value={groupATotalMarks}
+                      onChange={(e) => setGroupATotalMarks(e.target.value === '' ? '' : Number(e.target.value))}
+                      required={useGroupTotals}
+                      className="h-9 text-xs bg-background border-emerald-500/40"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="groupBTotalMarks" className="text-xs font-bold text-amber-500">
+                      Group B Total
+                    </Label>
+                    <Input
+                      id="groupBTotalMarks"
+                      name="groupBTotalMarks"
+                      type="number"
+                      min="1"
+                      value={groupBTotalMarks}
+                      onChange={(e) => setGroupBTotalMarks(e.target.value === '' ? '' : Number(e.target.value))}
+                      required={useGroupTotals}
+                      className="h-9 text-xs bg-background border-amber-500/40"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Low Marks Remedial / Revision Task Section */}

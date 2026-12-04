@@ -316,6 +316,7 @@ export async function editStudentAction(studentId: string, data: {
   registrationNumber: string
   rollNumber: string
   section: string
+  studyGroup?: string | null
   fatherName: string
   fatherPhone: string
   fatherCnic: string
@@ -333,6 +334,8 @@ export async function editStudentAction(studentId: string, data: {
     const fatherName = typeof data.fatherName === 'string' ? data.fatherName.trim() : ''
     const rawFatherPhone = typeof data.fatherPhone === 'string' ? data.fatherPhone.trim() : ''
     const fatherCnic = typeof data.fatherCnic === 'string' ? data.fatherCnic.trim() : ''
+    const rawStudyGroup = typeof data.studyGroup === 'string' ? data.studyGroup.trim().toUpperCase() : ''
+    const studyGroup = rawStudyGroup === 'A' || rawStudyGroup === 'B' ? rawStudyGroup : null
 
     if (!name || name.length > 100) {
       return { success: false, error: 'Student name is required and must not exceed 100 characters.' }
@@ -387,6 +390,7 @@ export async function editStudentAction(studentId: string, data: {
               registrationNumber: registrationNumber || null,
               rollNumber: rollNumber || null,
               section: section || null,
+              studyGroup,
               fatherName: fatherName || null,
               fatherPhone: fatherPhone || null,
               fatherCnic: fatherCnic || null,
@@ -413,6 +417,7 @@ export async function editStudentAction(studentId: string, data: {
           registrationNumber: registrationNumber || null,
           rollNumber: rollNumber || null,
           section: section || null,
+          studyGroup,
           fatherName: fatherName || null,
           fatherPhone: fatherPhone || null,
           fatherCnic: fatherCnic || null,
@@ -616,6 +621,66 @@ export async function bulkToggleVisibilityAction(studentIds: string[], isVisible
       }
     })
     revalidatePath('/dashboard')
+    return { success: true }
+  } catch (e: any) {
+    return { success: false, error: e.message }
+  }
+}
+
+export async function setStudentStudyGroupAction(studentId: string, studyGroup: 'A' | 'B' | null) {
+  try {
+    if (!studentId || typeof studentId !== 'string' || studentId.length > 100) {
+      return { success: false, error: 'Invalid student ID.' }
+    }
+    const normalizedGroup = studyGroup === 'A' || studyGroup === 'B' ? studyGroup : null
+
+    const student = await prisma.student.findUnique({
+      where: { id: studentId },
+      include: { class: true }
+    })
+    if (!student) return { success: false, error: 'Student not found' }
+
+    await requireSchoolOrTeacherAccess(student.class.name, student.classId)
+    await prisma.student.update({
+      where: { id: studentId },
+      data: { studyGroup: normalizedGroup }
+    })
+    revalidatePath('/dashboard')
+    revalidatePath('/dashboard/roster')
+    revalidatePath('/dashboard/uploads')
+    return { success: true }
+  } catch (e: any) {
+    return { success: false, error: e.message }
+  }
+}
+
+export async function bulkSetStudyGroupAction(studentIds: string[], studyGroup: 'A' | 'B' | null) {
+  if (!Array.isArray(studentIds) || studentIds.length === 0 || studentIds.length > 500) {
+    return { success: false, error: 'Please select between 1 and 500 students.' }
+  }
+  const normalizedGroup = studyGroup === 'A' || studyGroup === 'B' ? studyGroup : null
+
+  try {
+    const students = await prisma.student.findMany({
+      where: { id: { in: studentIds } },
+      include: { class: true }
+    })
+
+    if (students.length !== studentIds.length) {
+      return { success: false, error: 'One or more selected students were not found.' }
+    }
+
+    for (const student of students) {
+      await requireSchoolOrTeacherAccess(student.class.name, student.classId)
+    }
+
+    await prisma.student.updateMany({
+      where: { id: { in: students.map(s => s.id) } },
+      data: { studyGroup: normalizedGroup }
+    })
+    revalidatePath('/dashboard')
+    revalidatePath('/dashboard/roster')
+    revalidatePath('/dashboard/uploads')
     return { success: true }
   } catch (e: any) {
     return { success: false, error: e.message }

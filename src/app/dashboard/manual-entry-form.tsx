@@ -24,6 +24,9 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
   const [testName, setTestName] = useState('')
   const [testDate, setTestDate] = useState('')
   const [totalMarks, setTotalMarks] = useState<number>(100)
+  const [useGroupTotals, setUseGroupTotals] = useState(false)
+  const [groupATotalMarks, setGroupATotalMarks] = useState<number>(100)
+  const [groupBTotalMarks, setGroupBTotalMarks] = useState<number>(50)
   
   // Low marks remedial task state
   const [enableRemedialTask, setEnableRemedialTask] = useState(false)
@@ -114,6 +117,9 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
       testName,
       testDate,
       totalMarks,
+      useGroupTotals,
+      groupATotalMarks,
+      groupBTotalMarks,
       students: formattedStudents,
       remedialConfig: {
         enabled: enableRemedialTask,
@@ -190,6 +196,54 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
               <div className="space-y-2">
                 <Label htmlFor="testDate" className="text-muted-foreground font-semibold text-xs uppercase tracking-wider">Test Date</Label>
                 <Input id="testDate" type="date" value={testDate} onChange={e => setTestDate(e.target.value)} required className="bg-background border-border text-foreground focus-visible:ring-purple-500/50 transition-all rounded-xl h-12 px-4 shadow-inner" />
+              </div>
+              <div className="md:col-span-3 pt-2 border-t border-border/60 space-y-3">
+                <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={useGroupTotals}
+                    onChange={(e) => setUseGroupTotals(e.target.checked)}
+                    className="w-4 h-4 accent-purple-600 rounded cursor-pointer"
+                  />
+                  <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+                    Different Total Marks for Group A &amp; Group B
+                  </span>
+                  <span className="text-[11px] text-muted-foreground">
+                    (Unassigned students will use Default Total Marks above)
+                  </span>
+                </label>
+                {useGroupTotals && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="manualGroupATotal" className="text-xs font-bold text-emerald-500 uppercase tracking-wider">
+                        Group A Total Marks
+                      </Label>
+                      <Input
+                        id="manualGroupATotal"
+                        type="number"
+                        min="1"
+                        value={groupATotalMarks}
+                        onChange={(e) => setGroupATotalMarks(Number(e.target.value))}
+                        required={useGroupTotals}
+                        className="bg-background border-emerald-500/40 text-foreground rounded-xl h-10 px-3"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="manualGroupBTotal" className="text-xs font-bold text-amber-500 uppercase tracking-wider">
+                        Group B Total Marks
+                      </Label>
+                      <Input
+                        id="manualGroupBTotal"
+                        type="number"
+                        min="1"
+                        value={groupBTotalMarks}
+                        onChange={(e) => setGroupBTotalMarks(Number(e.target.value))}
+                        required={useGroupTotals}
+                        className="bg-background border-amber-500/40 text-foreground rounded-xl h-10 px-3"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -362,21 +416,47 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {students.map((student) => (
+                    {students.map((student) => {
+                      const studentTotal =
+                        useGroupTotals && student.studyGroup === 'A'
+                          ? groupATotalMarks
+                          : useGroupTotals && student.studyGroup === 'B'
+                          ? groupBTotalMarks
+                          : totalMarks
+                      return (
                       <TableRow key={student.id} className="hover:bg-accent/20">
                         <TableCell className="font-mono text-muted-foreground">{student.rollNumber || '-'}</TableCell>
-                        <TableCell className="font-medium text-foreground">{student.name}</TableCell>
+                        <TableCell className="font-medium text-foreground">
+                          <div className="flex items-center gap-2">
+                            <span>{student.name}</span>
+                            {student.studyGroup === 'A' && (
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                                Group A
+                              </span>
+                            )}
+                            {student.studyGroup === 'B' && (
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30">
+                                Group B
+                              </span>
+                            )}
+                          </div>
+                        </TableCell>
                         <TableCell className="text-center">
-                          <Input
-                            type="number"
-                            min="0"
-                            max={totalMarks}
-                            value={marksData[student.id]?.marksObtained ?? ''}
-                            onChange={(e) => handleMarkChange(student.id, e.target.value)}
-                            disabled={marksData[student.id]?.isAbsent}
-                            className="w-full text-center h-9 bg-background focus-visible:ring-purple-500/50 disabled:opacity-50"
-                            placeholder="0"
-                          />
+                          <div className="flex items-center justify-center gap-1.5">
+                            <Input
+                              type="number"
+                              min="0"
+                              max={studentTotal}
+                              value={marksData[student.id]?.marksObtained ?? ''}
+                              onChange={(e) => handleMarkChange(student.id, e.target.value)}
+                              disabled={marksData[student.id]?.isAbsent}
+                              className="w-full text-center h-9 bg-background focus-visible:ring-purple-500/50 disabled:opacity-50"
+                              placeholder="0"
+                            />
+                            {useGroupTotals && (
+                              <span className="text-xs text-muted-foreground font-mono whitespace-nowrap">/{studentTotal}</span>
+                            )}
+                          </div>
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="flex justify-center items-center h-full">
@@ -388,7 +468,8 @@ export function ManualEntryForm({ classes }: { classes: Class[] }) {
                           </div>
                         </TableCell>
                       </TableRow>
-                    ))}
+                      )
+                    })}
                   </TableBody>
                 </Table>
               </div>

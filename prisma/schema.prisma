@@ -66,6 +66,7 @@ model Student {
   fatherCnic         String?
   showInLeaderboard  Boolean         @default(false)
   section            String? // e.g., "A", "B"
+  studyGroup         String? // e.g., "A" (Group A), "B" (Group B)
   classId            String
   class              Class           @relation(fields: [classId], references: [id])
   scores             Score[]

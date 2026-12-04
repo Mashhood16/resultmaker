@@ -52,6 +52,9 @@ export async function uploadMarksAction(formData: FormData) {
   }
 
   const enableRemedialTask = formData.get('enableRemedialTask') === 'true' || formData.get('enableRemedialTask') === 'on'
+  const useGroupTotals = formData.get('useGroupTotals') === 'true' || formData.get('useGroupTotals') === 'on'
+  const groupATotalMarks = Number(formData.get('groupATotalMarks')) || 0
+  const groupBTotalMarks = Number(formData.get('groupBTotalMarks')) || 0
   const remedialThreshold = Number(formData.get('remedialThreshold')) || 0
   const remedialSyllabusScope = (formData.get('remedialSyllabusScope') as 'full' | 'half' | 'custom') || 'full'
   const remedialCustomChapters = (formData.get('remedialCustomChapters') as string) || ''
@@ -206,6 +209,17 @@ export async function uploadMarksAction(formData: FormData) {
 
         processedStudentIds.add(student.id)
 
+        const effectiveTotalMarks =
+          useGroupTotals && student.studyGroup === 'A' && groupATotalMarks > 0
+            ? groupATotalMarks
+            : useGroupTotals && student.studyGroup === 'B' && groupBTotalMarks > 0
+            ? groupBTotalMarks
+            : data.totalMarks
+
+        const effectivePercentage = data.isAbsent
+          ? 0
+          : Number(((data.marksObtained / effectiveTotalMarks) * 100).toFixed(2))
+
         await tx.score.upsert({
           where: {
             studentId_subjectId_testName: {
@@ -216,8 +230,8 @@ export async function uploadMarksAction(formData: FormData) {
           },
           update: {
             marksObtained: data.marksObtained,
-            totalMarks: data.totalMarks,
-            percentage: data.percentage,
+            totalMarks: effectiveTotalMarks,
+            percentage: effectivePercentage,
             isAbsent: data.isAbsent,
             testDate: new Date(testDate)
           },
@@ -227,8 +241,8 @@ export async function uploadMarksAction(formData: FormData) {
             testName: testName,
             testDate: new Date(testDate),
             marksObtained: data.marksObtained,
-            totalMarks: data.totalMarks,
-            percentage: data.percentage,
+            totalMarks: effectiveTotalMarks,
+            percentage: effectivePercentage,
             isAbsent: data.isAbsent
           }
         })
@@ -257,17 +271,17 @@ export async function uploadMarksAction(formData: FormData) {
             testDate: formattedDate,
             urduDate: urduDate,
             marksObtained: data.marksObtained,
-            totalMarks: data.totalMarks,
-            percentage: Math.round(data.percentage),
+            totalMarks: effectiveTotalMarks,
+            percentage: Math.round(effectivePercentage),
             schoolName: senderName
           };
 
           let urduMessage = '';
           if (data.isAbsent) {
             urduMessage = formatMessageTemplate(messageTemplates.TEST_ABSENT, templateVars);
-          } else if (data.percentage >= 70) {
+          } else if (effectivePercentage >= 70) {
             urduMessage = formatMessageTemplate(messageTemplates.TEST_HIGH, templateVars);
-          } else if (data.percentage >= 40) {
+          } else if (effectivePercentage >= 40) {
             urduMessage = formatMessageTemplate(messageTemplates.TEST_AVERAGE, templateVars);
           } else {
             urduMessage = formatMessageTemplate(messageTemplates.TEST_LOW, templateVars);
@@ -311,6 +325,13 @@ export async function uploadMarksAction(formData: FormData) {
       let absentCount = 0
       for (const rosterStudent of rosterStudents) {
         if (!processedStudentIds.has(rosterStudent.id)) {
+          const rosterTotalMarks =
+            useGroupTotals && rosterStudent.studyGroup === 'A' && groupATotalMarks > 0
+              ? groupATotalMarks
+              : useGroupTotals && rosterStudent.studyGroup === 'B' && groupBTotalMarks > 0
+              ? groupBTotalMarks
+              : testTotalMarks
+
           await tx.score.upsert({
             where: {
               studentId_subjectId_testName: {
@@ -321,7 +342,7 @@ export async function uploadMarksAction(formData: FormData) {
             },
             update: {
               marksObtained: 0,
-              totalMarks: testTotalMarks,
+              totalMarks: rosterTotalMarks,
               percentage: 0,
               isAbsent: true
             },
@@ -330,7 +351,7 @@ export async function uploadMarksAction(formData: FormData) {
               subjectId: subjectRecord.id,
               testName: testName,
               marksObtained: 0,
-              totalMarks: testTotalMarks,
+              totalMarks: rosterTotalMarks,
               percentage: 0,
               isAbsent: true
             }
@@ -347,7 +368,7 @@ export async function uploadMarksAction(formData: FormData) {
               testDate: formattedDate,
               urduDate: urduDate,
               marksObtained: 0,
-              totalMarks: testTotalMarks,
+              totalMarks: rosterTotalMarks,
               percentage: 0,
               schoolName: senderName
             };
