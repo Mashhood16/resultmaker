@@ -443,18 +443,30 @@ export async function sendReportSummariesToParents(params: {
       ? `Assalam-o-Alaikum *Mohtaram ${meta.fatherName.trim()} Sahib*,`
       : `Assalam-o-Alaikum,`
 
-    const rollSuffix = meta?.rollNumber ? ` (Roll #${meta.rollNumber})` : ''
-
     const subjectLines = stu.subjects
       .map(sub => {
         const subPct = sub.rawTotal > 0 ? Math.round((sub.rawObtained / sub.rawTotal) * 100) : 0
         return sub.isAbsent
           ? `• ${sub.subjectName}: Ghair Hazir`
-          : `• ${sub.subjectName}: ${sub.rawObtained}/${sub.rawTotal} (${subPct}%)`
+          : `• ${sub.subjectName}: ${sub.rawTotal} mein se ${sub.rawObtained} (${subPct}%)`
       })
       .join('\n')
 
     const presentSubs = stu.subjects.filter(sub => !sub.isAbsent && sub.rawTotal > 0)
+    let bestWorstLines = ''
+    if (presentSubs.length >= 2) {
+      const sortedSubs = [...presentSubs].sort(
+        (a, b) => b.rawObtained / b.rawTotal - a.rawObtained / a.rawTotal
+      )
+      const best = sortedSubs[0]
+      const weakest = sortedSubs[sortedSubs.length - 1]
+      if (best.subjectName !== weakest.subjectName) {
+        bestWorstLines =
+          `\n• *Sab se Behtar Mazmoon:* ${best.subjectName}` +
+          `\n• *Sab se Kamzor Mazmoon:* ${weakest.subjectName}`
+      }
+    }
+
     const weakSubs = presentSubs.filter(sub => (sub.rawObtained / sub.rawTotal) * 100 < 55).map(s => s.subjectName)
 
     const validTests = stu.tests.filter(t => !t.isAbsent && t.rawTotal > 0)
@@ -463,39 +475,43 @@ export async function sendReportSummariesToParents(params: {
       const firstT = validTests[0]
       const lastT = validTests[validTests.length - 1]
       const diff = Number((lastT.percentage - firstT.percentage).toFixed(1))
-      const trendText =
-        diff > 0
-          ? `+${diff}% behtari`
-          : diff < 0
-          ? `${diff}% kami`
-          : `Mustaqil`
-      progressLine = `\n• *Rujhan:* ${trendText} (${Math.round(firstT.percentage)}% → ${Math.round(lastT.percentage)}%)`
+      const firstPct = Math.round(firstT.percentage)
+      const lastPct = Math.round(lastT.percentage)
+      if (diff > 0) {
+        progressLine = `\n• *Rujhan:* Pehle se +${diff}% behtari aayi hai (${firstPct}% se ${lastPct}% par)`
+      } else if (diff < 0) {
+        progressLine = `\n• *Rujhan:* Pichle imtihanat se ${Math.abs(diff)}% kami aayi hai (${firstPct}% se ${lastPct}% par)`
+      } else {
+        progressLine = `\n• *Rujhan:* Karkardagi ek jaisi rahi hai (${lastPct}%)`
+      }
     }
 
     const allAbsent = stu.subjects.length > 0 && stu.subjects.every(sub => sub.isAbsent)
-    const posPart = allAbsent ? '' : `*Position:* #${i + 1}/${ranked.length}`
-    const avgPart = !allAbsent && classAvgPct !== null ? `*Class Avg:* ${classAvgPct}%` : ''
-    const posAvgLine = [posPart, avgPart].filter(Boolean).join('  |  ')
+    const positionLine = allAbsent
+      ? ''
+      : `\n• *Position:* ${ranked.length} tulba mein se #${i + 1}`
 
     let advice = ''
     if (allAbsent) {
-      advice = 'Tests mein haziri yaqeeni banayein.'
+      advice = 'Bacha haaliya imtihanat mein ghair hazir raha. Barah-e-karam baqaidgi se haziri yaqeeni banayein.'
     } else if (weakSubs.length > 0) {
-      advice = `${weakSubs.join(', ')} par mazeed tawajjo zaroori hai.`
+      advice = `${weakSubs.join(', ')} par ghar mein thori mazeed tawajjo dein aur rozana dohrai karwayein, baqi mazameen mein karkardagi achi rahi.`
     } else if (stu.pct >= 75) {
-      advice = 'Bohat achi karkardagi hai, isi tarah mehnat jari rakhein.'
+      advice = 'MaShaAllah bohat achi mehnat kar raha hai, isi tarah lagan ke saath parhai jari rakhwayein.'
     } else {
-      advice = 'Baqaidah dohrai se natija mazeed behtar ho sakta hai.'
+      advice = 'Karkardagi theek hai, agar rozana thori mazeed mashq karwayi jaye to number aur bhi ache ho sakte hain.'
     }
 
     const msg =
-      `${greeting}\n\n` +
-      `*${stu.name}* (${stu.className}${rollSuffix}) — *Performance Report*\n\n` +
-      `• *Kul Number:* ${stu.totalObtained}/${stu.totalMarks} (*${stu.pct}%*)` +
-      (posAvgLine ? `\n• ${posAvgLine}` : '') +
+      `${greeting}\n` +
+      `Umeed hai aap khairiyat se honge. Aap ke betay/beti *${stu.name}* (${stu.className}) ki haaliya imtihanaat ki report bhej raha hoon:\n\n` +
+      `• *Kul Number:* ${stu.totalMarks} mein se ${stu.totalObtained} (*${stu.pct}%*)` +
+      positionLine +
       progressLine +
-      (subjectLines ? `\n\n*Mazameen:*\n${subjectLines}` : '') +
+      (subjectLines ? `\n\n*Har Mazmoon ke Number:*\n${subjectLines}` : '') +
+      bestWorstLines +
       `\n\n*Mashwara:* ${advice}\n\n` +
+      `Duaon mein yaad rakhein,\n` +
       `— *${senderName}*`
 
     for (const phone of phones) {
