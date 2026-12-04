@@ -508,7 +508,7 @@ export async function sendReportSummariesToParents(params: {
     }
 
     if (!allAbsent && missedTestsCount > 0) {
-      advice += ` ${missedTestsCount} imtihanaat chhore hain, koshish karein ke aainda koi imtihan na chhote.`
+      advice += ` Aur ${missedTestsCount} imtihanat mey ghair hazir raha hai, koshish karein ke aainda koi imtihan na chhote.`
     }
 
     const msg =
