@@ -3,6 +3,7 @@
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { logAudit } from "@/lib/audit";
+import { BILLING_PLANS } from "@/lib/billing";
 import { revalidatePath } from "next/cache";
 
 export async function updateSchoolBrandingAction(formData: FormData) {
@@ -56,4 +57,53 @@ export async function updateSchoolBrandingAction(formData: FormData) {
   revalidatePath("/dashboard/settings");
   revalidatePath("/dashboard");
   return { success: true, message: "School settings saved." };
+}
+
+export async function submitManualPaymentAction(formData: FormData) {
+  const session = await auth();
+  if (!session?.user || session.user.role !== "school") {
+    return { success: false, error: "Only school admins can submit billing payments." };
+  }
+
+  const planTier = String(formData.get("planTier") || "starter") === "pro" ? "pro" : "starter";
+  const method = String(formData.get("method") || "raast").trim();
+  const reference = String(formData.get("reference") || "").trim();
+  const proofNote = String(formData.get("proofNote") || "").trim() || null;
+
+  if (!reference || reference.length < 4) {
+    return { success: false, error: "Please enter the Transaction ID / Raast Reference (at least 4 characters)." };
+  }
+
+  const plan = BILLING_PLANS.find((p) => p.id === planTier)!;
+
+  const payment = await prisma.billingPayment.create({
+    data: {
+      schoolId: session.user.id,
+      planTier,
+      amountPkr: plan.pricePkr,
+      method,
+      reference,
+      proofNote,
+      status: "PENDING",
+    },
+  });
+
+  await logAudit({
+    schoolId: session.user.id,
+    actorId: session.user.id,
+    actorName: session.user.name || session.user.username || "School",
+    actorRole: "school",
+    action: "BILLING_UPDATE",
+    entityType: "BillingPayment",
+    entityId: payment.id,
+    summary: `Submitted ${method.toUpperCase()} payment request for ${plan.name} (PKR ${plan.pricePkr.toLocaleString()}, Ref: ${reference})`,
+    metadata: { planTier, method, reference, amountPkr: plan.pricePkr },
+  });
+
+  revalidatePath("/dashboard/settings");
+  revalidatePath("/admin");
+  return {
+    success: true,
+    message: "Payment reference submitted! Your subscription will be activated once verified.",
+  };
 }

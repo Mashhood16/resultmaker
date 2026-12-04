@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
+import { isSafepayConfigured } from "@/lib/billing";
 import { SchoolSettingsForm } from "./settings-form";
 
 export const dynamic = "force-dynamic";
@@ -30,8 +31,13 @@ export default async function SchoolSettingsPage({
       tagline: true,
       planTier: true,
       subscriptionStatus: true,
-      stripeCustomerId: true,
+      billingProvider: true,
+      paymentReference: true,
       currentPeriodEnd: true,
+      billingPayments: {
+        orderBy: { createdAt: "desc" },
+        take: 10,
+      },
     },
   });
 
@@ -44,19 +50,42 @@ export default async function SchoolSettingsPage({
       <div>
         <h1 className="text-2xl font-bold text-white">School Settings</h1>
         <p className="text-slate-400 text-sm mt-1">
-          Manage school branding, WhatsApp sender identity, message templates, and subscription billing.
+          Manage school branding, WhatsApp sender identity, message templates, and PKR subscription billing.
         </p>
       </div>
 
       <SchoolSettingsForm
         school={{
-          ...school,
+          id: school.id,
+          name: school.name,
+          senderName: school.senderName,
+          logoUrl: school.logoUrl,
+          primaryColor: school.primaryColor,
+          tagline: school.tagline,
+          planTier: school.planTier,
+          subscriptionStatus: school.subscriptionStatus,
+          billingProvider: school.billingProvider,
           currentPeriodEnd: school.currentPeriodEnd
             ? school.currentPeriodEnd.toISOString()
             : null,
         }}
-        stripeConfigured={Boolean(process.env.STRIPE_SECRET_KEY)}
+        recentPayments={school.billingPayments.map((p) => ({
+          id: p.id,
+          planTier: p.planTier,
+          amountPkr: p.amountPkr,
+          method: p.method,
+          reference: p.reference,
+          status: p.status,
+          createdAt: p.createdAt.toISOString(),
+        }))}
+        safepayConfigured={isSafepayConfigured()}
         billingBanner={searchParams?.billing || null}
+        raastInfo={{
+          iban: process.env.NEXT_PUBLIC_PK_IBAN || "",
+          accountTitle: process.env.NEXT_PUBLIC_PK_ACCOUNT_TITLE || "",
+          jazzcash: process.env.NEXT_PUBLIC_PK_JAZZCASH || "",
+          easypaisa: process.env.NEXT_PUBLIC_PK_EASYPAISA || "",
+        }}
       />
     </div>
   );

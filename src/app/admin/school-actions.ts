@@ -75,3 +75,64 @@ export async function getSchools() {
   })
   return schools
 }
+
+export async function getBillingPayments() {
+  const session = await auth()
+  if (!session?.user || session.user.role !== 'admin') {
+    throw new Error('Forbidden: Admin access required.')
+  }
+
+  return prisma.billingPayment.findMany({
+    include: {
+      school: {
+        select: { id: true, name: true, username: true, planTier: true, subscriptionStatus: true }
+      }
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 100
+  })
+}
+
+export async function reviewBillingPaymentAction(formData: FormData) {
+  const session = await auth()
+  if (!session?.user || session.user.role !== 'admin') {
+    return { error: 'Forbidden: Admin access required.' }
+  }
+
+  const paymentId = String(formData.get('paymentId') || '')
+  const decision = String(formData.get('decision') || '') === 'APPROVED' ? 'APPROVED' : 'REJECTED'
+
+  const payment = await prisma.billingPayment.findUnique({ where: { id: paymentId } })
+  if (!payment) {
+    return { error: 'Payment not found.' }
+  }
+
+  if (decision === 'APPROVED') {
+    const nextMonth = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+    await prisma.$transaction([
+      prisma.billingPayment.update({
+        where: { id: payment.id },
+        data: { status: 'APPROVED' }
+      }),
+      prisma.school.update({
+        where: { id: payment.schoolId },
+        data: {
+          planTier: payment.planTier,
+          subscriptionStatus: 'active',
+          billingProvider: payment.method,
+          paymentReference: payment.reference,
+          currentPeriodEnd: nextMonth
+        }
+      })
+    ])
+  } else {
+    await prisma.billingPayment.update({
+      where: { id: payment.id },
+      data: { status: 'REJECTED' }
+    })
+  }
+
+  revalidatePath('/admin')
+  revalidatePath('/dashboard/settings')
+  return { success: true }
+}
