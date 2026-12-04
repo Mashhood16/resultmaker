@@ -440,7 +440,7 @@ export async function sendReportSummariesToParents(params: {
     }
 
     const testCount = params.selectedTests.length
-    const introLine = `Aap ke betay *${stu.name}* (${stu.className}) ke ${testCount} imtihanaat ki report bhej raha hoon:`
+    const introLine = `Aap ke betay *${stu.name}* (${stu.className}) ke ${testCount} imtihanaat ki report:`
 
     const subjectLines = stu.subjects
       .map(sub => {
