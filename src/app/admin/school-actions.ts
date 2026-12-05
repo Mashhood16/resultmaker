@@ -2,34 +2,50 @@
 
 import prisma from '@/lib/prisma'
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { hash } from 'bcryptjs'
+import { rawAuth } from '@/auth'
+import { setAdminImpersonatedSchoolId } from '@/lib/admin-impersonation'
 
-import { auth } from '@/auth'
+async function requireSuperAdmin() {
+  const session = await rawAuth()
+  if (!session?.user || session.user.role !== 'admin') {
+    throw new Error('Forbidden: Super Admin access required.')
+  }
+  return session
+}
 
 export async function addSchool(formData: FormData) {
-  const session = await auth()
-  if (!session?.user || session.user.role !== 'admin') {
-    return { error: 'Forbidden: Admin access required.' }
+  try {
+    await requireSuperAdmin()
+  } catch {
+    return { error: 'Forbidden: Super Admin access required.' }
   }
 
   const rawName = formData.get('name')
   const rawUsername = formData.get('username')
   const rawPassword = formData.get('password')
+  const rawSenderName = formData.get('senderName')
+  const rawPlanTier = formData.get('planTier')
+  const rawSubStatus = formData.get('subscriptionStatus')
 
   if (typeof rawName !== 'string' || typeof rawUsername !== 'string' || typeof rawPassword !== 'string') {
-    return { error: 'All fields are required and must be valid text.' }
+    return { error: 'Name, username, and password are required.' }
   }
 
   const cleanName = rawName.trim()
   const cleanUsername = rawUsername.trim().toLowerCase()
   const password = rawPassword
+  const senderName = typeof rawSenderName === 'string' && rawSenderName.trim() ? rawSenderName.trim() : null
+  const planTier = rawPlanTier === 'starter' || rawPlanTier === 'pro' ? rawPlanTier : 'free'
+  const subscriptionStatus = rawSubStatus === 'active' ? 'active' : 'trialing'
 
   if (cleanName.length < 2 || cleanName.length > 100) {
     return { error: 'School name must be between 2 and 100 characters.' }
   }
 
   if (!/^[a-zA-Z0-9_-]{3,50}$/.test(cleanUsername)) {
-    return { error: 'Username must be 3-50 alphanumeric characters (letters, numbers, underscores, hyphens).' }
+    return { error: 'Username must be 3-50 characters (letters, numbers, underscores, hyphens).' }
   }
 
   if (password.length < 6 || password.length > 100) {
@@ -37,19 +53,37 @@ export async function addSchool(formData: FormData) {
   }
 
   try {
+    const [existingSchool, existingUser] = await Promise.all([
+      prisma.school.findFirst({ where: { username: { equals: cleanUsername, mode: 'insensitive' } }, select: { id: true } }),
+      prisma.user.findFirst({ where: { username: { equals: cleanUsername, mode: 'insensitive' } }, select: { id: true } }),
+    ])
+
+    if (existingSchool || existingUser) {
+      return { error: 'Username is already in use by another school or user.' }
+    }
+
     const passwordHash = await hash(password, 10)
+    const currentPeriodEnd =
+      subscriptionStatus === 'active'
+        ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+        : null
+
     await prisma.school.create({
       data: {
         name: cleanName,
         username: cleanUsername,
-        passwordHash
+        passwordHash,
+        senderName,
+        planTier,
+        subscriptionStatus,
+        currentPeriodEnd,
       }
     })
-    
+
     revalidatePath('/admin')
     return { success: true }
   } catch (error: any) {
-    if (error.code === 'P2002') {
+    if (error?.code === 'P2002') {
       return { error: 'Username already exists.' }
     }
     return { error: 'Failed to create school.' }
@@ -57,30 +91,216 @@ export async function addSchool(formData: FormData) {
 }
 
 export async function getSchools() {
-  const session = await auth()
-  if (!session?.user || session.user.role !== 'admin') {
-    throw new Error('Forbidden: Admin access required.')
-  }
+  await requireSuperAdmin()
 
   const schools = await prisma.school.findMany({
     select: {
       id: true,
       name: true,
       username: true,
-      createdAt: true
+      senderName: true,
+      planTier: true,
+      subscriptionStatus: true,
+      billingProvider: true,
+      currentPeriodEnd: true,
+      createdAt: true,
+      _count: {
+        select: {
+          classes: true,
+          users: true,
+          onlineTests: true,
+        },
+      },
+      classes: {
+        select: {
+          _count: { select: { students: true } },
+        },
+      },
     },
-    orderBy: {
-      createdAt: 'desc'
-    }
+    orderBy: { createdAt: 'desc' },
   })
-  return schools
+
+  return schools.map((s) => ({
+    id: s.id,
+    name: s.name,
+    username: s.username,
+    senderName: s.senderName,
+    planTier: s.planTier || 'free',
+    subscriptionStatus: s.subscriptionStatus || 'trialing',
+    billingProvider: s.billingProvider,
+    currentPeriodEnd: s.currentPeriodEnd ? s.currentPeriodEnd.toISOString() : null,
+    createdAt: s.createdAt.toISOString(),
+    classCount: s._count.classes,
+    userCount: s._count.users,
+    testCount: s._count.onlineTests,
+    studentCount: s.classes.reduce((sum, c) => sum + c._count.students, 0),
+  }))
+}
+
+export async function getAdminPlatformStats() {
+  await requireSuperAdmin()
+
+  const [
+    totalSchools,
+    activeSchools,
+    totalStudents,
+    totalTeachers,
+    totalScores,
+    pendingWhatsapp,
+    failedWhatsapp,
+    pendingPayments,
+  ] = await Promise.all([
+    prisma.school.count(),
+    prisma.school.count({ where: { subscriptionStatus: 'active' } }),
+    prisma.student.count(),
+    prisma.user.count({ where: { role: 'TEACHER' } }),
+    prisma.score.count(),
+    prisma.whatsAppQueue.count({ where: { status: 'PENDING' } }),
+    prisma.whatsAppQueue.count({ where: { status: 'FAILED' } }),
+    prisma.billingPayment.count({ where: { status: 'PENDING' } }),
+  ])
+
+  return {
+    totalSchools,
+    activeSchools,
+    totalStudents,
+    totalTeachers,
+    totalScores,
+    pendingWhatsapp,
+    failedWhatsapp,
+    pendingPayments,
+  }
+}
+
+export async function updateSchoolAdminAction(formData: FormData) {
+  try {
+    await requireSuperAdmin()
+  } catch {
+    return { error: 'Forbidden' }
+  }
+
+  const schoolId = String(formData.get('schoolId') || '')
+  const name = String(formData.get('name') || '').trim()
+  const username = String(formData.get('username') || '').trim().toLowerCase()
+  const senderName = String(formData.get('senderName') || '').trim() || null
+  const planTier = String(formData.get('planTier') || 'free')
+  const subscriptionStatus = String(formData.get('subscriptionStatus') || 'trialing')
+  const extendDays = Number(formData.get('extendDays') || 0)
+
+  if (!schoolId || !name || !username) {
+    return { error: 'School ID, name, and username are required.' }
+  }
+  if (!/^[a-zA-Z0-9_-]{3,50}$/.test(username)) {
+    return { error: 'Invalid username format.' }
+  }
+
+  const [conflictSchool, conflictUser] = await Promise.all([
+    prisma.school.findFirst({
+      where: { username: { equals: username, mode: 'insensitive' }, NOT: { id: schoolId } },
+      select: { id: true },
+    }),
+    prisma.user.findFirst({
+      where: { username: { equals: username, mode: 'insensitive' } },
+      select: { id: true },
+    }),
+  ])
+  if (conflictSchool || conflictUser) {
+    return { error: 'Username is already taken.' }
+  }
+
+  const existing = await prisma.school.findUnique({
+    where: { id: schoolId },
+    select: { currentPeriodEnd: true },
+  })
+  if (!existing) return { error: 'School not found.' }
+
+  let nextPeriodEnd = existing.currentPeriodEnd
+  if (extendDays > 0) {
+    const base =
+      existing.currentPeriodEnd && existing.currentPeriodEnd.getTime() > Date.now()
+        ? existing.currentPeriodEnd.getTime()
+        : Date.now()
+    nextPeriodEnd = new Date(base + extendDays * 24 * 60 * 60 * 1000)
+  }
+
+  await prisma.school.update({
+    where: { id: schoolId },
+    data: {
+      name,
+      username,
+      senderName,
+      planTier,
+      subscriptionStatus,
+      ...(nextPeriodEnd ? { currentPeriodEnd: nextPeriodEnd } : {}),
+    },
+  })
+
+  revalidatePath('/admin')
+  return { success: true }
+}
+
+export async function resetSchoolPasswordAction(formData: FormData) {
+  try {
+    await requireSuperAdmin()
+  } catch {
+    return { error: 'Forbidden' }
+  }
+
+  const schoolId = String(formData.get('schoolId') || '')
+  const newPassword = String(formData.get('newPassword') || '')
+
+  if (!schoolId || newPassword.length < 6) {
+    return { error: 'New password must be at least 6 characters.' }
+  }
+
+  const passwordHash = await hash(newPassword, 10)
+  await prisma.school.update({
+    where: { id: schoolId },
+    data: { passwordHash },
+  })
+
+  revalidatePath('/admin')
+  return { success: true }
+}
+
+export async function deleteSchoolAction(formData: FormData) {
+  try {
+    await requireSuperAdmin()
+  } catch {
+    return { error: 'Forbidden' }
+  }
+
+  const schoolId = String(formData.get('schoolId') || '')
+  if (!schoolId) return { error: 'Missing schoolId' }
+
+  // Delete students/scores attached to classes before deleting school (Student->Class has no cascade)
+  const classes = await prisma.class.findMany({
+    where: { schoolId },
+    select: { id: true },
+  })
+  const classIds = classes.map((c) => c.id)
+  if (classIds.length > 0) {
+    await prisma.student.deleteMany({ where: { classId: { in: classIds } } })
+  }
+
+  await prisma.school.delete({ where: { id: schoolId } })
+  revalidatePath('/admin')
+  return { success: true }
+}
+
+export async function impersonateSchoolAction(formData: FormData) {
+  await requireSuperAdmin()
+  const schoolId = String(formData.get('schoolId') || '')
+  const school = await prisma.school.findUnique({ where: { id: schoolId }, select: { id: true } })
+  if (!school) {
+    throw new Error('School not found')
+  }
+  setAdminImpersonatedSchoolId(school.id)
+  redirect('/dashboard')
 }
 
 export async function getBillingPayments() {
-  const session = await auth()
-  if (!session?.user || session.user.role !== 'admin') {
-    throw new Error('Forbidden: Admin access required.')
-  }
+  await requireSuperAdmin()
 
   return prisma.billingPayment.findMany({
     include: {
@@ -94,8 +314,9 @@ export async function getBillingPayments() {
 }
 
 export async function reviewBillingPaymentAction(formData: FormData) {
-  const session = await auth()
-  if (!session?.user || session.user.role !== 'admin') {
+  try {
+    await requireSuperAdmin()
+  } catch {
     return { error: 'Forbidden: Admin access required.' }
   }
 

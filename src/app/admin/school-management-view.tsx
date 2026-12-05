@@ -1,27 +1,56 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Building2, Plus, Loader2 } from 'lucide-react'
+import { Building2, Plus, Loader2, ExternalLink, KeyRound, Pencil, Trash2, Search } from 'lucide-react'
 import { toast } from 'sonner'
-import { addSchool } from './school-actions'
+import {
+  addSchool,
+  deleteSchoolAction,
+  impersonateSchoolAction,
+  resetSchoolPasswordAction,
+  updateSchoolAdminAction,
+} from './school-actions'
 
-type SchoolData = {
+export type AdminSchoolRow = {
   id: string
   name: string
   username: string
-  createdAt: Date
+  senderName: string | null
+  planTier: string
+  subscriptionStatus: string
+  billingProvider: string | null
+  currentPeriodEnd: string | null
+  createdAt: string
+  classCount: number
+  userCount: number
+  testCount: number
+  studentCount: number
 }
 
-export function SchoolManagementView({ initialSchools }: { initialSchools: SchoolData[] }) {
-  const [schools, setSchools] = useState<SchoolData[]>(initialSchools)
+export function SchoolManagementView({ initialSchools }: { initialSchools: AdminSchoolRow[] }) {
+  const router = useRouter()
+  const [search, setSearch] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [editingSchool, setEditingSchool] = useState<AdminSchoolRow | null>(null)
+  const [resettingSchool, setResettingSchool] = useState<AdminSchoolRow | null>(null)
+  const [busyId, setBusyId] = useState<string | null>(null)
 
-  async function handleSubmit(formData: FormData) {
+  const filteredSchools = initialSchools.filter((s) => {
+    const q = search.trim().toLowerCase()
+    if (!q) return true
+    return s.name.toLowerCase().includes(q) || s.username.toLowerCase().includes(q)
+  })
+
+  async function handleCreate(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const formData = new FormData(form)
     setIsSubmitting(true)
     const res = await addSchool(formData)
     setIsSubmitting(false)
@@ -31,77 +60,330 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Schoo
       return
     }
 
-    toast.success('School added successfully!')
-    // We rely on router refresh or just optimistically reloading for now
-    window.location.reload()
+    toast.success('School account created!')
+    form.reset()
+    router.refresh()
+  }
+
+  async function handleEditSave(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const formData = new FormData(e.currentTarget)
+    setBusyId(editingSchool?.id || 'edit')
+    const res = await updateSchoolAdminAction(formData)
+    setBusyId(null)
+    if (res?.error) {
+      toast.error(res.error)
+      return
+    }
+    toast.success('School updated!')
+    setEditingSchool(null)
+    router.refresh()
+  }
+
+  async function handlePasswordReset(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const formData = new FormData(e.currentTarget)
+    setBusyId(resettingSchool?.id || 'pw')
+    const res = await resetSchoolPasswordAction(formData)
+    setBusyId(null)
+    if (res?.error) {
+      toast.error(res.error)
+      return
+    }
+    toast.success('Password reset successfully!')
+    setResettingSchool(null)
+  }
+
+  async function handleDelete(school: AdminSchoolRow) {
+    if (!window.confirm(`Delete "${school.name}" (@${school.username}) and ALL of its classes, students, and scores? This cannot be undone.`)) {
+      return
+    }
+    const fd = new FormData()
+    fd.append('schoolId', school.id)
+    setBusyId(school.id)
+    const res = await deleteSchoolAction(fd)
+    setBusyId(null)
+    if (res?.error) {
+      toast.error(res.error)
+      return
+    }
+    toast.success('School deleted.')
+    router.refresh()
   }
 
   return (
     <div className="space-y-6">
-      <Card className="bg-zinc-900/50 border-zinc-800 backdrop-blur-xl">
+      {/* Create School Card */}
+      <Card className="bg-zinc-900/60 border-zinc-800 backdrop-blur-xl">
         <CardHeader>
           <CardTitle className="text-xl flex items-center gap-2 text-indigo-400">
             <Building2 className="w-5 h-5" />
-            Add New School
+            Create New School Account
           </CardTitle>
           <CardDescription className="text-zinc-400">
-            Create a new school account with login credentials.
+            Provision a new school tenant with login credentials, sender name, and subscription tier.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={handleSubmit} className="flex gap-4 items-end">
-            <div className="space-y-2 flex-1">
+          <form onSubmit={handleCreate} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
+            <div className="space-y-1.5">
               <Label htmlFor="name">School Name</Label>
-              <Input id="name" name="name" required placeholder="e.g. Government High School" className="bg-zinc-950 border-zinc-800" />
+              <Input id="name" name="name" required placeholder="e.g. Al-Noor Public School" className="bg-zinc-950 border-zinc-800" />
             </div>
-            <div className="space-y-2 flex-1">
-              <Label htmlFor="username">Username</Label>
-              <Input id="username" name="username" required placeholder="school_admin" className="bg-zinc-950 border-zinc-800" />
+            <div className="space-y-1.5">
+              <Label htmlFor="username">Login Username</Label>
+              <Input id="username" name="username" required placeholder="alnoor_admin" className="bg-zinc-950 border-zinc-800" />
             </div>
-            <div className="space-y-2 flex-1">
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" name="password" type="password" required className="bg-zinc-950 border-zinc-800" />
+            <div className="space-y-1.5">
+              <Label htmlFor="password">Initial Password</Label>
+              <Input id="password" name="password" type="password" required minLength={6} placeholder="Min 6 characters" className="bg-zinc-950 border-zinc-800" />
             </div>
-            <Button type="submit" disabled={isSubmitting} className="bg-indigo-600 hover:bg-indigo-500 text-white">
-              {isSubmitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plus className="w-4 h-4 mr-2" />}
-              Add School
-            </Button>
+            <div className="space-y-1.5">
+              <Label htmlFor="senderName">WhatsApp Sender Name (Optional)</Label>
+              <Input id="senderName" name="senderName" placeholder="Defaults to School Name" className="bg-zinc-950 border-zinc-800" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="planTier">Plan Tier</Label>
+              <select
+                id="planTier"
+                name="planTier"
+                defaultValue="starter"
+                className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-sm text-white"
+              >
+                <option value="free">Free</option>
+                <option value="starter">Starter (PKR 4,900/mo)</option>
+                <option value="pro">Pro Campus (PKR 12,900/mo)</option>
+              </select>
+            </div>
+            <div className="flex gap-3 items-end">
+              <div className="space-y-1.5 flex-1">
+                <Label htmlFor="subscriptionStatus">Status</Label>
+                <select
+                  id="subscriptionStatus"
+                  name="subscriptionStatus"
+                  defaultValue="active"
+                  className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-sm text-white"
+                >
+                  <option value="active">Active</option>
+                  <option value="trialing">Trialing</option>
+                </select>
+              </div>
+              <Button type="submit" disabled={isSubmitting} className="bg-indigo-600 hover:bg-indigo-500 text-white h-10">
+                {isSubmitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plus className="w-4 h-4 mr-2" />}
+                Add School
+              </Button>
+            </div>
           </form>
         </CardContent>
       </Card>
 
-      <Card className="bg-zinc-900/50 border-zinc-800 backdrop-blur-xl">
-        <CardHeader>
-          <CardTitle className="text-xl">Registered Schools</CardTitle>
+      {/* Edit School Modal/Inline Panel */}
+      {editingSchool && (
+        <Card className="bg-zinc-900 border-indigo-500/40">
+          <CardHeader>
+            <CardTitle className="text-base text-indigo-300">
+              Edit School: {editingSchool.name}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleEditSave} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
+              <input type="hidden" name="schoolId" value={editingSchool.id} />
+              <div className="space-y-1.5">
+                <Label>School Name</Label>
+                <Input name="name" defaultValue={editingSchool.name} required className="bg-zinc-950 border-zinc-800" />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Username</Label>
+                <Input name="username" defaultValue={editingSchool.username} required className="bg-zinc-950 border-zinc-800" />
+              </div>
+              <div className="space-y-1.5">
+                <Label>WhatsApp Sender Name</Label>
+                <Input name="senderName" defaultValue={editingSchool.senderName || ''} className="bg-zinc-950 border-zinc-800" />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Plan Tier</Label>
+                <select name="planTier" defaultValue={editingSchool.planTier} className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-sm text-white">
+                  <option value="free">Free</option>
+                  <option value="starter">Starter</option>
+                  <option value="pro">Pro</option>
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label>Subscription Status</Label>
+                <select name="subscriptionStatus" defaultValue={editingSchool.subscriptionStatus} className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-sm text-white">
+                  <option value="active">Active</option>
+                  <option value="trialing">Trialing</option>
+                  <option value="suspended">Suspended</option>
+                  <option value="canceled">Canceled</option>
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label>Extend Validity</Label>
+                <select name="extendDays" defaultValue="0" className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-sm text-white">
+                  <option value="0">No change</option>
+                  <option value="30">+30 Days</option>
+                  <option value="90">+90 Days</option>
+                  <option value="365">+1 Year</option>
+                </select>
+              </div>
+              <div className="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
+                <Button type="button" variant="outline" onClick={() => setEditingSchool(null)} className="border-zinc-700">
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={busyId === editingSchool.id} className="bg-indigo-600 hover:bg-indigo-500 text-white">
+                  Save Changes
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Reset Password Inline Panel */}
+      {resettingSchool && (
+        <Card className="bg-zinc-900 border-amber-500/40">
+          <CardHeader>
+            <CardTitle className="text-base text-amber-300">
+              Reset Password for {resettingSchool.name} (@{resettingSchool.username})
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handlePasswordReset} className="flex flex-wrap gap-3 items-end">
+              <input type="hidden" name="schoolId" value={resettingSchool.id} />
+              <div className="space-y-1.5 flex-1 min-w-[220px]">
+                <Label>New Password (min 6 chars)</Label>
+                <Input name="newPassword" type="password" required minLength={6} className="bg-zinc-950 border-zinc-800" />
+              </div>
+              <Button type="button" variant="outline" onClick={() => setResettingSchool(null)} className="border-zinc-700">
+                Cancel
+              </Button>
+              <Button type="submit" disabled={busyId === resettingSchool.id} className="bg-amber-600 hover:bg-amber-500 text-white">
+                Update Password
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Registered Schools Table */}
+      <Card className="bg-zinc-900/60 border-zinc-800 backdrop-blur-xl">
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <CardTitle className="text-xl">Registered Schools ({filteredSchools.length})</CardTitle>
+            <CardDescription className="text-zinc-400">
+              Full control: open any school&apos;s dashboard, edit plans, reset passwords, or delete.
+            </CardDescription>
+          </div>
+          <div className="relative w-full sm:w-64">
+            <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-2.5" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search school or username..."
+              className="pl-9 bg-zinc-950 border-zinc-800 h-9 text-sm"
+            />
+          </div>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow className="border-zinc-800 hover:bg-zinc-800/50">
-                <TableHead className="text-zinc-400">School Name</TableHead>
-                <TableHead className="text-zinc-400">Username</TableHead>
-                <TableHead className="text-zinc-400">Registered On</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {schools.map((school) => (
-                <TableRow key={school.id} className="border-zinc-800 hover:bg-zinc-800/50">
-                  <TableCell className="font-medium text-zinc-200">{school.name}</TableCell>
-                  <TableCell className="text-zinc-400">{school.username}</TableCell>
-                  <TableCell className="text-zinc-400">
-                    {new Date(school.createdAt).toLocaleDateString()}
-                  </TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-zinc-800 hover:bg-zinc-800/50">
+                  <TableHead className="text-zinc-400">School</TableHead>
+                  <TableHead className="text-zinc-400">Usage</TableHead>
+                  <TableHead className="text-zinc-400">Plan & Status</TableHead>
+                  <TableHead className="text-zinc-400 text-right">Super Admin Actions</TableHead>
                 </TableRow>
-              ))}
-              {schools.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={3} className="text-center text-zinc-500 py-8">
-                    No schools registered yet.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filteredSchools.map((school) => (
+                  <TableRow key={school.id} className="border-zinc-800 hover:bg-zinc-800/40">
+                    <TableCell>
+                      <div className="font-semibold text-zinc-100">{school.name}</div>
+                      <div className="text-xs text-zinc-400 font-mono">@{school.username}</div>
+                      <div className="text-[11px] text-zinc-500">
+                        Joined {new Date(school.createdAt).toLocaleDateString()}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-xs text-zinc-300">
+                      <div>{school.studentCount} students • {school.classCount} classes</div>
+                      <div className="text-zinc-500">{school.userCount} staff/users • {school.testCount} online tests</div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="px-2 py-0.5 rounded-md text-xs font-bold uppercase bg-indigo-500/15 text-indigo-300">
+                          {school.planTier}
+                        </span>
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold capitalize ${
+                          school.subscriptionStatus === 'active'
+                            ? 'bg-emerald-500/15 text-emerald-300'
+                            : school.subscriptionStatus === 'suspended' || school.subscriptionStatus === 'canceled'
+                            ? 'bg-rose-500/15 text-rose-300'
+                            : 'bg-amber-500/15 text-amber-300'
+                        }`}>
+                          {school.subscriptionStatus}
+                        </span>
+                      </div>
+                      {school.currentPeriodEnd && (
+                        <div className="text-[11px] text-zinc-500 mt-1">
+                          Until {new Date(school.currentPeriodEnd).toLocaleDateString()}
+                        </div>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end items-center gap-1.5 flex-wrap">
+                        <form action={impersonateSchoolAction}>
+                          <input type="hidden" name="schoolId" value={school.id} />
+                          <Button type="submit" size="sm" className="bg-indigo-600 hover:bg-indigo-500 text-white h-8 text-xs">
+                            <ExternalLink className="w-3.5 h-3.5 mr-1" />
+                            Open Dashboard
+                          </Button>
+                        </form>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setEditingSchool(school)}
+                          className="border-zinc-700 text-zinc-200 hover:bg-zinc-800 h-8 text-xs"
+                          title="Edit School & Plan"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setResettingSchool(school)}
+                          className="border-zinc-700 text-amber-300 hover:bg-zinc-800 h-8 text-xs"
+                          title="Reset School Password"
+                        >
+                          <KeyRound className="w-3.5 h-3.5" />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={busyId === school.id}
+                          onClick={() => handleDelete(school)}
+                          className="border-zinc-700 text-rose-400 hover:bg-rose-500/10 h-8 text-xs"
+                          title="Delete School"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {filteredSchools.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center text-zinc-500 py-8">
+                      No matching schools found.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
     </div>

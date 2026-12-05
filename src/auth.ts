@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials"
 import { authConfig } from "./auth.config"
 import { compare } from "bcryptjs"
 import prisma from "@/lib/prisma"
+import { getAdminImpersonatedSchoolId } from "@/lib/admin-impersonation"
 
 import crypto from "crypto"
 
@@ -20,6 +21,7 @@ declare module "next-auth" {
     schoolId?: string
     classIds?: string[]
     subjectAccess?: Record<string, string[]>
+    isSuperAdminImpersonating?: boolean
   }
   interface Session {
     user: {
@@ -29,11 +31,12 @@ declare module "next-auth" {
       schoolId?: string
       classIds?: string[]
       subjectAccess?: Record<string, string[]>
+      isSuperAdminImpersonating?: boolean
     }
   }
 }
 
-export const { handlers, signIn, signOut, auth } = NextAuth({
+const nextAuth = NextAuth({
   ...authConfig,
   providers: [
     Credentials({
@@ -43,30 +46,33 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       },
       async authorize(credentials) {
         if (!credentials?.username || !credentials?.password) return null
+        const rawUsername = String(credentials.username).trim()
+        const normalizedUsername = rawUsername.toLowerCase()
+        const rawPassword = String(credentials.password)
         
         // Master Admin Check with timing-safe comparison
         const adminUser = process.env.ADMIN_USERNAME
         const adminPass = process.env.ADMIN_PASSWORD
         if (
           adminUser && adminPass &&
-          safeCompare(credentials.username as string, adminUser) &&
-          safeCompare(credentials.password as string, adminPass)
+          safeCompare(rawUsername, adminUser) &&
+          safeCompare(rawPassword, adminPass)
         ) {
-          return { id: "admin", name: "Admin", role: "admin" }
+          return { id: "admin", name: "Super Admin", role: "admin" }
         }
 
-        // School Tenant Check
-        const school = await prisma.school.findUnique({
-          where: { username: credentials.username as string }
+        // School Tenant Check (case-insensitive username)
+        const school = await prisma.school.findFirst({
+          where: { username: { equals: normalizedUsername, mode: "insensitive" } }
         })
 
-        if (school && await compare(credentials.password as string, school.passwordHash)) {
+        if (school && await compare(rawPassword, school.passwordHash)) {
           return { id: school.id, name: school.name, role: "school" }
         }
 
-        // Sub-user Check (Teacher / Student)
-        const user = await prisma.user.findUnique({
-          where: { username: credentials.username as string },
+        // Sub-user Check (Teacher / Student, case-insensitive username)
+        const user = await prisma.user.findFirst({
+          where: { username: { equals: normalizedUsername, mode: "insensitive" } },
           include: { 
             classes: { select: { id: true } },
             subjectAccess: { select: { classId: true, subjectId: true } }
@@ -97,3 +103,25 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     }),
   ],
 })
+
+export const { handlers, signIn, signOut, auth: rawAuth } = nextAuth
+
+export async function auth() {
+  const session = await rawAuth()
+  if (session?.user?.role === "admin") {
+    const impersonatedSchoolId = getAdminImpersonatedSchoolId()
+    if (impersonatedSchoolId) {
+      return {
+        ...session,
+        user: {
+          ...session.user,
+          role: "school",
+          id: impersonatedSchoolId,
+          schoolId: impersonatedSchoolId,
+          isSuperAdminImpersonating: true,
+        },
+      }
+    }
+  }
+  return session
+}
