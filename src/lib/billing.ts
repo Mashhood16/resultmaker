@@ -42,13 +42,3 @@ export const PK_PAYMENT_METHODS = [
   { id: "easypaisa", label: "Easypaisa Mobile Account" },
   { id: "bank_transfer", label: "Bank Transfer (IBFT)" },
 ] as const;
-
-export function getSafepayBaseUrl(): string {
-  return process.env.SAFEPAY_ENV === "production"
-    ? "https://api.getsafepay.com"
-    : "https://sandbox.api.getsafepay.com";
-}
-
-export function isSafepayConfigured(): boolean {
-  return Boolean(process.env.SAFEPAY_API_KEY);
-}

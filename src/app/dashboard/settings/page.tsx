@@ -1,16 +1,11 @@
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
-import { isSafepayConfigured } from "@/lib/billing";
 import { SchoolSettingsForm } from "./settings-form";
 
 export const dynamic = "force-dynamic";
 
-export default async function SchoolSettingsPage({
-  searchParams,
-}: {
-  searchParams?: { billing?: string };
-}) {
+export default async function SchoolSettingsPage() {
   const session = await auth();
   if (!session?.user) {
     redirect("/login");
@@ -78,8 +73,6 @@ export default async function SchoolSettingsPage({
           status: p.status,
           createdAt: p.createdAt.toISOString(),
         }))}
-        safepayConfigured={isSafepayConfigured()}
-        billingBanner={searchParams?.billing || null}
         raastInfo={{
           iban: process.env.NEXT_PUBLIC_PK_IBAN || "",
           accountTitle: process.env.NEXT_PUBLIC_PK_ACCOUNT_TITLE || "",

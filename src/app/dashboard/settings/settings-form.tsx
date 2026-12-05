@@ -39,8 +39,6 @@ interface SchoolSettingsFormProps {
     status: string;
     createdAt: string;
   }>;
-  safepayConfigured: boolean;
-  billingBanner?: string | null;
   raastInfo: {
     iban: string;
     accountTitle: string;
@@ -52,8 +50,6 @@ interface SchoolSettingsFormProps {
 export function SchoolSettingsForm({
   school,
   recentPayments,
-  safepayConfigured,
-  billingBanner,
   raastInfo,
 }: SchoolSettingsFormProps) {
   const [name, setName] = useState(school.name);
@@ -65,7 +61,6 @@ export function SchoolSettingsForm({
   const [selectedPlan, setSelectedPlan] = useState<PlanTierId>("starter");
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [billingMessage, setBillingMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const [safepayLoading, setSafepayLoading] = useState<PlanTierId | null>(null);
   const [isPending, startTransition] = useTransition();
   const [isPaymentPending, startPaymentTransition] = useTransition();
 
@@ -81,28 +76,6 @@ export function SchoolSettingsForm({
         setStatusMessage({ type: "error", text: res.error || "Failed to save." });
       }
     });
-  }
-
-  async function handleSafepayCheckout(planId: PlanTierId) {
-    setBillingMessage(null);
-    setSafepayLoading(planId);
-    try {
-      const res = await fetch("/api/billing/safepay/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planId }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.url) {
-        setBillingMessage({ type: "error", text: data.error || "Could not start Safepay checkout." });
-        return;
-      }
-      window.location.href = data.url;
-    } catch {
-      setBillingMessage({ type: "error", text: "Network error starting Safepay checkout." });
-    } finally {
-      setSafepayLoading(null);
-    }
   }
 
   function handleManualPayment(e: React.FormEvent<HTMLFormElement>) {
@@ -123,19 +96,6 @@ export function SchoolSettingsForm({
 
   return (
     <div className="space-y-8">
-      {billingBanner === "success" && (
-        <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 flex items-center gap-2 text-sm">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          Safepay checkout completed! Your plan status updates automatically once confirmed.
-        </div>
-      )}
-      {billingBanner === "cancelled" && (
-        <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 flex items-center gap-2 text-sm">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          Checkout was cancelled. No charges were made.
-        </div>
-      )}
-
       {/* Branding & WhatsApp Sender Settings */}
       <form onSubmit={handleSave} className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-6">
         <div className="flex items-center justify-between gap-4 border-b border-slate-800 pb-4">
@@ -370,17 +330,6 @@ export function SchoolSettingsForm({
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  {safepayConfigured && (
-                    <button
-                      type="button"
-                      disabled={isCurrent || safepayLoading !== null}
-                      onClick={() => handleSafepayCheckout(plan.id)}
-                      className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2"
-                    >
-                      {safepayLoading === plan.id && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                      {isCurrent ? "Current Plan" : `Pay Online with Safepay (${plan.priceLabel})`}
-                    </button>
-                  )}
                   <button
                     type="button"
                     onClick={() => setSelectedPlan(plan.id)}
@@ -390,7 +339,7 @@ export function SchoolSettingsForm({
                         : "bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600"
                     }`}
                   >
-                    {isSelected ? "Selected for Raast / Wallet Transfer" : "Pay via Raast / JazzCash / Easypaisa"}
+                    {isCurrent ? "Current Plan (Renew)" : isSelected ? "Selected for Payment" : "Select Plan"}
                   </button>
                 </div>
               </div>
