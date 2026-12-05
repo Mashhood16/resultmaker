@@ -51,11 +51,11 @@ const nextAuth = NextAuth({
         const rawPassword = String(credentials.password)
         
         // Master Admin Check with timing-safe comparison
-        const adminUser = process.env.ADMIN_USERNAME
+        const adminUser = process.env.ADMIN_USERNAME?.trim().toLowerCase()
         const adminPass = process.env.ADMIN_PASSWORD
         if (
           adminUser && adminPass &&
-          safeCompare(rawUsername, adminUser) &&
+          safeCompare(normalizedUsername, adminUser) &&
           safeCompare(rawPassword, adminPass)
         ) {
           return { id: "admin", name: "Super Admin", role: "admin" }

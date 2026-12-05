@@ -1,6 +1,6 @@
 'use server'
 
-import { signIn, auth } from "@/auth"
+import { signIn, rawAuth } from "@/auth"
 import { AuthError } from "next-auth"
 import { cookies } from "next/headers"
 import crypto from "crypto"
@@ -42,8 +42,9 @@ export async function authenticate(formData: FormData) {
     // Clear failed attempts upon successful login
     await loginRateLimiter.clear(throttleKey)
 
-    const session = await auth()
-    if (session?.user?.role === 'admin') {
+    const adminUser = process.env.ADMIN_USERNAME?.trim().toLowerCase()
+    const session = await rawAuth()
+    if (session?.user?.role === 'admin' || (adminUser && username === adminUser)) {
       return { redirectUrl: '/admin' }
     } else {
       return { redirectUrl: '/dashboard' }
