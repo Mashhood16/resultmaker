@@ -1,7 +1,8 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, Legend } from 'recharts'
+import { useTheme } from 'next-themes'
+import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 
@@ -24,10 +25,21 @@ interface AnalyticsChartsProps {
 
 export function ClassAnalyticsCharts({ trendData, gradeDistributionData }: AnalyticsChartsProps) {
   const [mounted, setMounted] = useState(false)
+  const { resolvedTheme } = useTheme()
 
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  const isLight = resolvedTheme === 'light'
+  const axisColor = isLight ? '#475569' : 'rgba(255,255,255,0.55)'
+  const gridColor = isLight ? '#e2e8f0' : 'rgba(255,255,255,0.07)'
+  const dotStroke = isLight ? '#ffffff' : '#09090b'
+  const barCursor = isLight ? 'rgba(15,23,42,0.04)' : 'rgba(255,255,255,0.05)'
+  const tooltipStyle = isLight
+    ? { backgroundColor: '#ffffff', borderColor: '#cbd5e1', borderRadius: '8px', color: '#0f172a', fontSize: '12px' }
+    : { backgroundColor: '#18181b', borderColor: '#27272a', borderRadius: '8px', color: '#fff', fontSize: '12px' }
+  const tooltipLabelStyle = { color: isLight ? '#475569' : '#a1a1aa', marginBottom: '4px', fontWeight: 'bold' as const }
 
   if (!mounted) {
     return (
@@ -53,17 +65,19 @@ export function ClassAnalyticsCharts({ trendData, gradeDistributionData }: Analy
             {trendData.length > 1 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={trendData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
                   <XAxis 
                     dataKey="testName" 
-                    stroke="rgba(255,255,255,0.4)"
+                    stroke={axisColor}
+                    tick={{ fill: axisColor, fontSize: 10 }}
                     fontSize={10}
                     tickLine={false}
                     axisLine={false}
                     tickFormatter={(val) => val.length > 10 ? val.substring(0, 10) + '...' : val}
                   />
                   <YAxis 
-                    stroke="rgba(255,255,255,0.4)"
+                    stroke={axisColor}
+                    tick={{ fill: axisColor, fontSize: 10 }}
                     fontSize={10}
                     tickLine={false}
                     axisLine={false}
@@ -71,17 +85,17 @@ export function ClassAnalyticsCharts({ trendData, gradeDistributionData }: Analy
                     tickFormatter={(value) => `${value}%`}
                   />
                   <Tooltip 
-                    contentStyle={{ backgroundColor: '#18181b', borderColor: '#27272a', borderRadius: '8px', color: '#fff', fontSize: '12px' }}
+                    contentStyle={tooltipStyle}
                     itemStyle={{ color: '#3b82f6', fontWeight: 'bold' }}
                     formatter={(val: any) => [`${val}%`, 'Class Average']}
-                    labelStyle={{ color: '#a1a1aa', marginBottom: '4px' }}
+                    labelStyle={tooltipLabelStyle}
                   />
                   <Line 
                     type="monotone" 
                     dataKey="average" 
                     stroke="#3b82f6" 
                     strokeWidth={3}
-                    dot={{ r: 4, fill: '#3b82f6', strokeWidth: 2, stroke: '#000' }}
+                    dot={{ r: 4, fill: '#3b82f6', strokeWidth: 2, stroke: dotStroke }}
                     activeDot={{ r: 6, strokeWidth: 0, fill: '#60a5fa' }}
                     animationDuration={1500}
                   />
@@ -112,27 +126,29 @@ export function ClassAnalyticsCharts({ trendData, gradeDistributionData }: Analy
             {gradeDistributionData.reduce((sum, item) => sum + item.count, 0) > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={gradeDistributionData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
                   <XAxis 
                     dataKey="grade" 
-                    stroke="rgba(255,255,255,0.4)"
+                    stroke={axisColor}
+                    tick={{ fill: axisColor, fontSize: 11, fontWeight: 'bold' }}
                     fontSize={11}
                     fontWeight="bold"
                     tickLine={false}
                     axisLine={false}
                   />
                   <YAxis 
-                    stroke="rgba(255,255,255,0.4)"
+                    stroke={axisColor}
+                    tick={{ fill: axisColor, fontSize: 10 }}
                     fontSize={10}
                     tickLine={false}
                     axisLine={false}
                     allowDecimals={false}
                   />
                   <Tooltip 
-                    cursor={{ fill: 'rgba(255,255,255,0.05)' }}
-                    contentStyle={{ backgroundColor: '#18181b', borderColor: '#27272a', borderRadius: '8px', color: '#fff', fontSize: '12px' }}
+                    cursor={{ fill: barCursor }}
+                    contentStyle={tooltipStyle}
                     formatter={(val: any) => [val, 'Students']}
-                    labelStyle={{ color: '#a1a1aa', marginBottom: '4px', fontWeight: 'bold' }}
+                    labelStyle={tooltipLabelStyle}
                   />
                   <Bar dataKey="count" radius={[4, 4, 0, 0]} animationDuration={1500}>
                     {gradeDistributionData.map((entry, index) => (
