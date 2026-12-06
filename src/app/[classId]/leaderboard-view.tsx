@@ -198,43 +198,108 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
 
       const bgHex = reportTheme === 'light' ? '#ffffff' : '#09090b'
 
-      // Function to capture an element and add it to the PDF, handling potential multi-page slicing if the element itself is extremely tall (e.g. a huge table)
+      // Capture an element into PDF, snapping multi-page breaks to <tr> row boundaries so no student row is ever cut in half
       const captureAndAdd = async (elementId: string, isFirstPage: boolean) => {
         const el = document.getElementById(elementId)
         if (!el) return;
-        
-        const imgData = await toPng(el, { pixelRatio: 2, backgroundColor: bgHex, cacheBust: true })
-        const elRect = el.getBoundingClientRect()
-        const canvasWidth = elRect.width || el.scrollWidth || 900
-        const canvasHeight = elRect.height || el.scrollHeight
-        
-        const imgWidth = pdfWidth
-        const imgHeight = (canvasHeight * pdfWidth) / canvasWidth
-        
-        if (!isFirstPage) {
-          pdf.addPage()
-        }
-        
-        let heightLeft = imgHeight
-        let position = 0
-        
-        // Fill background for the current page
-        pdf.setFillColor(bgHex)
-        pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
 
-        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
-        heightLeft -= pdfHeight
-        
-        while (heightLeft > 0) {
-          position = position - pdfHeight
-          pdf.addPage()
-          
-          // Fill background for the new page
+        const pixelRatio = 2
+        const imgData = await toPng(el, { pixelRatio, backgroundColor: bgHex, cacheBust: true })
+        const elRect = el.getBoundingClientRect()
+        const cssWidth = elRect.width || el.scrollWidth || 900
+        const cssHeight = elRect.height || el.scrollHeight
+        const pageMaxCssHeight = (pdfHeight * cssWidth) / pdfWidth
+
+        if (cssHeight <= pageMaxCssHeight) {
+          if (!isFirstPage) pdf.addPage()
           pdf.setFillColor(bgHex)
           pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
-          
-          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
-          heightLeft -= pdfHeight
+          const imgHeight = (cssHeight * pdfWidth) / cssWidth
+          pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, imgHeight)
+          return
+        }
+
+        // Measure <tr> boundaries relative to `el`
+        const rowElements = Array.from(el.querySelectorAll('tbody tr'))
+        const rowBounds = rowElements.map((tr) => {
+          const r = tr.getBoundingClientRect()
+          return {
+            top: r.top - elRect.top,
+            bottom: r.bottom - elRect.top,
+          }
+        })
+
+        const slices: Array<{ startY: number; endY: number }> = []
+        let sliceStart = 0
+        while (sliceStart < cssHeight - 1) {
+          const maxEnd = sliceStart + pageMaxCssHeight
+          if (maxEnd >= cssHeight) {
+            slices.push({ startY: sliceStart, endY: cssHeight })
+            break
+          }
+
+          // Find the last row that fits completely within [sliceStart, maxEnd]
+          let safeEnd = sliceStart
+          for (const row of rowBounds) {
+            if (row.bottom <= maxEnd && row.bottom > safeEnd) {
+              safeEnd = row.bottom
+            }
+          }
+
+          // Fallback to fixed page height only if a single row exceeds an entire page
+          if (safeEnd <= sliceStart) {
+            safeEnd = maxEnd
+          }
+
+          slices.push({ startY: sliceStart, endY: safeEnd })
+          sliceStart = safeEnd
+        }
+
+        const loadedImg = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const img = new Image()
+          img.onload = () => resolve(img)
+          img.onerror = reject
+          img.src = imgData
+        })
+
+        const scaleY = loadedImg.naturalHeight / cssHeight
+
+        for (let idx = 0; idx < slices.length; idx++) {
+          const { startY, endY } = slices[idx]
+          const sliceCssHeight = endY - startY
+          if (sliceCssHeight <= 0) continue
+
+          const srcY = Math.round(startY * scaleY)
+          const srcH = Math.min(loadedImg.naturalHeight - srcY, Math.max(1, Math.round(sliceCssHeight * scaleY)))
+
+          const sliceCanvas = document.createElement('canvas')
+          sliceCanvas.width = loadedImg.naturalWidth
+          sliceCanvas.height = srcH
+          const ctx = sliceCanvas.getContext('2d')
+          if (!ctx) continue
+
+          ctx.fillStyle = bgHex
+          ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height)
+          ctx.drawImage(
+            loadedImg,
+            0,
+            srcY,
+            loadedImg.naturalWidth,
+            srcH,
+            0,
+            0,
+            loadedImg.naturalWidth,
+            srcH
+          )
+
+          if (!isFirstPage || idx > 0) {
+            pdf.addPage()
+          }
+          pdf.setFillColor(bgHex)
+          pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
+
+          const pdfSliceHeight = (sliceCssHeight * pdfWidth) / cssWidth
+          pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', 0, 0, pdfWidth, pdfSliceHeight)
         }
       }
 
