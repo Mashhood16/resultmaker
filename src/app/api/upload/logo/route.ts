@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { put } from "@vercel/blob";
+import { get, put } from "@vercel/blob";
 import { v2 as cloudinary } from "cloudinary";
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
@@ -17,15 +17,45 @@ function findVercelBlobToken(): string | undefined {
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     return process.env.BLOB_READ_WRITE_TOKEN;
   }
-  if (process.env.BLOB_READ_WRITE_TOKEN_READ_WRITE_TOKEN) {
-    return process.env.BLOB_READ_WRITE_TOKEN_READ_WRITE_TOKEN;
-  }
   for (const [key, val] of Object.entries(process.env)) {
     if (val && /^BLOB.*READ_WRITE_TOKEN$/i.test(key)) {
       return val;
     }
   }
   return undefined;
+}
+
+export async function GET(req: NextRequest) {
+  const pathname = req.nextUrl.searchParams.get("pathname");
+  if (!pathname || !pathname.startsWith("school-logos/") || pathname.includes("..")) {
+    return NextResponse.json({ error: "Invalid logo pathname." }, { status: 400 });
+  }
+
+  const storeId = process.env.BLOB_READ_WRITE_TOKEN_STORE_ID;
+  const blobToken = findVercelBlobToken();
+
+  try {
+    const result = await get(pathname, {
+      access: "private",
+      ...(storeId ? { storeId } : {}),
+      ...(blobToken ? { token: blobToken } : {}),
+    });
+
+    if (!result || result.statusCode !== 200 || !result.stream) {
+      return NextResponse.json({ error: "Logo not found." }, { status: 404 });
+    }
+
+    return new NextResponse(result.stream, {
+      status: 200,
+      headers: {
+        "Content-Type": result.blob.contentType || "image/png",
+        "Cache-Control": "public, max-age=86400",
+      },
+    });
+  } catch (error) {
+    console.error("Logo fetch error:", error);
+    return NextResponse.json({ error: "Failed to load logo." }, { status: 500 });
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -37,6 +67,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const storeId = process.env.BLOB_READ_WRITE_TOKEN_STORE_ID;
   const blobToken = findVercelBlobToken();
   const hasCloudinary = Boolean(
     process.env.CLOUDINARY_CLOUD_NAME &&
@@ -44,12 +75,9 @@ export async function POST(req: NextRequest) {
       process.env.CLOUDINARY_API_SECRET
   );
 
-  if (!blobToken && !hasCloudinary) {
+  if (!storeId && !blobToken && !hasCloudinary) {
     return NextResponse.json(
-      {
-        error:
-          "Vercel Blob token is missing. In Vercel Dashboard → Storage → your Blob store → Tokens, copy the Read-Write Token and add it as BLOB_READ_WRITE_TOKEN in Project Environment Variables, then redeploy.",
-      },
+      { error: "Vercel Blob Storage is not configured (missing BLOB_READ_WRITE_TOKEN_STORE_ID)." },
       { status: 503 }
     );
   }
@@ -77,15 +105,26 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    let uploadedUrl: string;
+    let logoUrl: string;
 
-    if (blobToken) {
+    if (storeId) {
+      const blob = await put(
+        `school-logos/${session.user.id}-${Date.now()}.${ext}`,
+        file,
+        {
+          access: "private",
+          storeId,
+          ...(blobToken ? { token: blobToken } : {}),
+        }
+      );
+      logoUrl = `/api/upload/logo?pathname=${encodeURIComponent(blob.pathname)}`;
+    } else if (blobToken) {
       const blob = await put(
         `school-logos/${session.user.id}-${Date.now()}.${ext}`,
         file,
         { access: "public", token: blobToken }
       );
-      uploadedUrl = blob.url;
+      logoUrl = blob.url;
     } else {
       cloudinary.config({
         cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -98,15 +137,15 @@ export async function POST(req: NextRequest) {
       const uploadRes = await cloudinary.uploader.upload(dataUri, {
         folder: "school_logos",
       });
-      uploadedUrl = uploadRes.secure_url;
+      logoUrl = uploadRes.secure_url;
     }
 
     await prisma.school.update({
       where: { id: session.user.id },
-      data: { logoUrl: uploadedUrl },
+      data: { logoUrl },
     });
 
-    return NextResponse.json({ url: uploadedUrl });
+    return NextResponse.json({ url: logoUrl });
   } catch (error) {
     console.error("Logo upload error:", error);
     return NextResponse.json(
