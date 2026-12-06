@@ -21,7 +21,11 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  const blobToken =
+    process.env.BLOB_READ_WRITE_TOKEN ||
+    process.env.BLOB_READ_WRITE_TOKEN_READ_WRITE_TOKEN;
+
+  if (!blobToken) {
     return NextResponse.json(
       { error: "Vercel Blob Storage is not connected (missing BLOB_READ_WRITE_TOKEN)." },
       { status: 503 }
@@ -54,7 +58,7 @@ export async function POST(req: NextRequest) {
     const blob = await put(
       `school-logos/${session.user.id}-${Date.now()}.${ext}`,
       file,
-      { access: "public" }
+      { access: "public", token: blobToken }
     );
 
     await prisma.school.update({
