@@ -23,15 +23,9 @@ const navItems = [
   { name: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true, roles: ["admin", "school", "teacher"] },
   { name: "Student Roster", href: "/dashboard/roster", icon: Users, roles: ["admin", "school", "teacher"] },
   { name: "Attendance (QR)", href: "/dashboard/attendance", icon: QrCode, roles: ["admin", "school", "teacher"] },
-  { name: "Result Wizard", href: "/dashboard/wizard", icon: FileText, roles: ["admin", "school", "teacher"] },
-  { name: "Online Tests", href: "/dashboard/online-tests", icon: MonitorPlay, roles: ["admin", "school", "teacher"] },
-  { name: "Study Materials", href: "/dashboard/materials", icon: BookOpen, roles: ["admin", "school", "teacher"] },
   { name: "Manage Data", href: "/dashboard/uploads", icon: UploadCloud, roles: ["admin", "school", "teacher"] },
-  { name: "Message Templates", href: "/dashboard/templates", icon: MessageSquareCode, roles: ["admin", "school", "teacher"] },
-  { name: "Manage Users", href: "/dashboard/users", icon: Settings, roles: ["admin", "school", "teacher"] },
-  { name: "School Settings", href: "/dashboard/settings", icon: Building2, roles: ["school"] },
-  { name: "Audit Log", href: "/dashboard/audit-logs", icon: ShieldCheck, roles: ["admin", "school"] },
-  { name: "My Profile", href: "/dashboard/profile", icon: UserCircle, roles: ["school", "teacher"] },
+  { name: "Online Tests", href: "/dashboard/online-tests", icon: MonitorPlay, roles: ["admin", "school", "teacher"] },
+  { name: "Result Wizard", href: "/dashboard/wizard", icon: FileText, roles: ["admin", "school", "teacher"] },
 ];
 
 export function Sidebar({ role }: { role: string }) {

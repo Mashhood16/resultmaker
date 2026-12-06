@@ -6,6 +6,7 @@ import { clearAdminImpersonatedSchoolId } from "@/lib/admin-impersonation";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
+import { DashboardGuidedTour } from "@/components/dashboard-guided-tour";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const session = await auth();
@@ -55,6 +56,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         </main>
         <MobileNav role={role} />
       </div>
+      <DashboardGuidedTour />
     </div>
   );
 }

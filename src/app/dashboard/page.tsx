@@ -2,11 +2,12 @@ import { ClassesView } from './classes-view'
 import prisma from '@/lib/prisma'
 import { auth } from '@/auth'
 import { redirect } from 'next/navigation'
-import { Home } from 'lucide-react'
+import { Home, AlertTriangle, CheckCircle2, MessageSquare, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 
 import { AnalyticsSection } from './analytics-section'
+import { DashboardSetupChecklist } from '@/components/dashboard-setup-checklist'
 
 export default async function DashboardOverview() {
   const session = await auth()
@@ -68,8 +69,97 @@ export default async function DashboardOverview() {
   const classes = JSON.parse(JSON.stringify(rawClasses))
   const classIds = rawClasses.map(c => c.id)
 
+  const totalStudents = rawClasses.reduce((sum, c) => sum + (c._count?.students || 0), 0)
+  const accountId = role === 'teacher' ? `teacher_${session.user.id}` : schoolId ? `school_${schoolId}` : undefined
+
+  const queueScope =
+    role === 'teacher'
+      ? {
+          OR: [
+            { accountId: `teacher_${session.user.id}` },
+            ...(classIds.length > 0 ? [{ student: { classId: { in: classIds } }, accountId: null }] : []),
+          ],
+        }
+      : {
+          OR: [
+            ...(accountId ? [{ accountId }] : []),
+            ...(classIds.length > 0 ? [{ student: { classId: { in: classIds } } }] : []),
+          ],
+        }
+
+  const [pendingMsgCount, failedMsgCount, sentMsgCount, scoreCount, schoolInfo, waAuthCount] =
+    await Promise.all([
+      prisma.whatsAppQueue.count({
+        where: { status: 'PENDING', ...queueScope },
+      }),
+      prisma.whatsAppQueue.count({
+        where: { status: 'FAILED', ...queueScope },
+      }),
+      prisma.whatsAppQueue.count({
+        where: { status: 'SENT', ...queueScope },
+      }),
+      classIds.length > 0
+        ? prisma.score.count({ where: { student: { classId: { in: classIds } } } })
+        : Promise.resolve(0),
+      schoolId
+        ? prisma.school.findUnique({
+            where: { id: schoolId },
+            select: { senderName: true, logoUrl: true },
+          })
+        : Promise.resolve(null),
+      accountId
+        ? prisma.whatsAppAuth.count({ where: { id: { contains: accountId } } })
+        : Promise.resolve(0),
+    ])
+
+  const unsentTotal = pendingMsgCount + failedMsgCount
+
   return (
     <div className="p-4 md:p-8 w-full max-w-6xl mx-auto">
+      {/* Unsent WhatsApp Messages Banner — First thing any teacher sees */}
+      {unsentTotal > 0 ? (
+        <div className="mb-6 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 shrink-0">
+              <AlertTriangle className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-sm font-bold text-foreground">
+                {unsentTotal} WhatsApp {unsentTotal === 1 ? 'message is' : 'messages are'} not sent yet
+              </div>
+              <div className="text-xs text-muted-foreground">
+                {pendingMsgCount} pending • {failedMsgCount} failed — check your WhatsApp connection or send via SMS/Email fallback.
+              </div>
+            </div>
+          </div>
+          <Link href="/dashboard/uploads">
+            <Button size="sm" className="bg-amber-600 hover:bg-amber-500 text-white font-semibold rounded-xl">
+              <MessageSquare className="w-4 h-4 mr-1.5" />
+              Open Queue
+              <ArrowRight className="w-3.5 h-3.5 ml-1" />
+            </Button>
+          </Link>
+        </div>
+      ) : (
+        <div className="mb-6 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-2.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-emerald-400">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>All queued WhatsApp messages are sent (0 pending or failed).</span>
+          </div>
+          <Link href="/dashboard/uploads" className="text-xs font-semibold text-muted-foreground hover:text-foreground">
+            View Queue →
+          </Link>
+        </div>
+      )}
+
+      <DashboardSetupChecklist
+        hasRoster={rawClasses.length > 0 && totalStudents > 0}
+        hasBranding={Boolean(schoolInfo?.senderName || schoolInfo?.logoUrl)}
+        hasWhatsapp={waAuthCount > 0 || sentMsgCount > 0}
+        hasScores={scoreCount > 0}
+        isSchoolAdmin={role === 'school'}
+      />
+
       <header className="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
         <div>
           <h1 className="text-3xl font-bold text-foreground">

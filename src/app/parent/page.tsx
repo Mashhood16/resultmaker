@@ -56,6 +56,12 @@ export default async function ParentPortalPage() {
         take: 30,
       },
       whatsappMessages: {
+        where: {
+          OR: [
+            { status: "SENT" },
+            { fallbackStatus: "SENT" },
+          ],
+        },
         orderBy: { createdAt: "desc" },
         take: 15,
       },

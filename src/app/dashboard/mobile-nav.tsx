@@ -19,13 +19,9 @@ const navItems = [
   { name: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true, roles: ["admin", "school", "teacher"] },
   { name: "Roster", href: "/dashboard/roster", icon: Users, roles: ["admin", "school", "teacher"] },
   { name: "Attendance", href: "/dashboard/attendance", icon: QrCode, roles: ["admin", "school", "teacher"] },
-  { name: "Wizard", href: "/dashboard/wizard", icon: FileText, roles: ["admin", "school", "teacher"] },
-  { name: "Tests", href: "/dashboard/online-tests", icon: MonitorPlay, roles: ["admin", "school", "teacher"] },
-  { name: "Materials", href: "/dashboard/materials", icon: BookOpen, roles: ["admin", "school", "teacher"] },
   { name: "Manage", href: "/dashboard/uploads", icon: UploadCloud, roles: ["admin", "school", "teacher"] },
-  { name: "Users", href: "/dashboard/users", icon: Settings, roles: ["admin", "school", "teacher"] },
-  { name: "Settings", href: "/dashboard/settings", icon: Building2, roles: ["school"] },
-  { name: "Profile", href: "/dashboard/profile", icon: UserCircle, roles: ["school", "teacher"] },
+  { name: "Tests", href: "/dashboard/online-tests", icon: MonitorPlay, roles: ["admin", "school", "teacher"] },
+  { name: "Wizard", href: "/dashboard/wizard", icon: FileText, roles: ["admin", "school", "teacher"] },
 ];
 
 export function MobileNav({ role }: { role: string }) {
