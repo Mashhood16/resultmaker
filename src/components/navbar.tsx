@@ -27,12 +27,21 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
+export interface SchoolNavbarBranding {
+  name: string
+  logoUrl?: string | null
+  primaryColor?: string | null
+  secondaryColor?: string | null
+}
+
 export function Navbar({
   session,
   avatarUrl = null,
+  schoolBranding = null,
 }: {
   session: Session | null
   avatarUrl?: string | null
+  schoolBranding?: SchoolNavbarBranding | null
 }) {
   const pathname = usePathname()
   const router = useRouter()
@@ -40,6 +49,8 @@ export function Navbar({
   const isStaff = role === 'school' || role === 'teacher'
   const isDashboard = pathname?.startsWith('/dashboard')
   const displayName = session?.user?.name || (role === 'school' ? 'School Admin' : 'Teacher')
+  const brandName = schoolBranding?.name || 'CendroClass'
+  const brandLogo = schoolBranding?.logoUrl || null
 
   function openGuidedTour() {
     window.dispatchEvent(new CustomEvent('open-guided-tour'))
@@ -48,10 +59,23 @@ export function Navbar({
   return (
     <nav className="border-b border-border bg-background/80 backdrop-blur-md sticky top-0 z-50">
       <div className="w-full px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-        <Link href="/" className="flex items-center gap-1 group shrink-0">
-          <img src="/logo.png" alt="CendroClass Logo" className="h-10 sm:h-12 w-auto object-contain" />
+        <Link href={isStaff ? '/dashboard' : '/'} className="flex items-center gap-2.5 group shrink-0">
+          {brandLogo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={brandLogo} alt={brandName} className="h-9 w-9 sm:h-10 sm:w-10 rounded-lg object-cover border border-border" />
+          ) : schoolBranding ? (
+            <div
+              className="h-9 w-9 sm:h-10 sm:w-10 rounded-lg flex items-center justify-center text-white font-bold text-base shrink-0"
+              style={{ backgroundColor: schoolBranding.primaryColor || '#4f46e5' }}
+            >
+              {brandName.slice(0, 1).toUpperCase()}
+            </div>
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src="/logo.png" alt="CendroClass Logo" className="h-10 sm:h-12 w-auto object-contain" />
+          )}
           <span className="font-bold text-lg md:text-xl tracking-tight text-foreground group-hover:text-primary transition-colors">
-            CendroClass
+            {brandName}
           </span>
         </Link>
 

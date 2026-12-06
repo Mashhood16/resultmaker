@@ -63,7 +63,7 @@ export function ShareLeaderboardModal({
     }
   }
 
-  const shareText = `🏆 View the live ${className} Leaderboard${schoolName ? ` at ${schoolName}` : ''} on CendroClass: ${publicUrl}`
+  const shareText = `🏆 View the live ${className} Leaderboard${schoolName ? ` at ${schoolName}` : ''}: ${publicUrl}`
   const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`
 
   const defaultTrigger = variant === 'icon' ? (

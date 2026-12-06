@@ -3,9 +3,10 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { Inter } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
-import { Navbar } from "@/components/navbar";
+import { Navbar, SchoolNavbarBranding } from "@/components/navbar";
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
+import { hexToOklch } from "@/lib/color-utils";
 import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -35,27 +36,77 @@ export default async function RootLayout({
 }>) {
   const session = await auth();
   let avatarUrl: string | null = null;
-  if (session?.user?.role === "teacher") {
+  let schoolBranding: SchoolNavbarBranding | null = null;
+
+  const role = session?.user?.role;
+  const schoolId =
+    role === "school"
+      ? session?.user?.id
+      : role === "teacher" || role === "student"
+      ? session?.user?.schoolId
+      : undefined;
+
+  if (role === "teacher" && session?.user?.id) {
     const u = await prisma.user.findUnique({
       where: { id: session.user.id },
       select: { avatarUrl: true },
     }).catch(() => null);
     avatarUrl = u?.avatarUrl || null;
-  } else if (session?.user?.role === "school") {
-    const s = await prisma.school.findUnique({
-      where: { id: session.user.id },
-      select: { logoUrl: true },
-    }).catch(() => null);
-    avatarUrl = s?.logoUrl || null;
   }
+
+  if (schoolId) {
+    const s = await prisma.school.findUnique({
+      where: { id: schoolId },
+      select: { name: true, logoUrl: true, primaryColor: true, secondaryColor: true },
+    }).catch(() => null);
+    if (s) {
+      schoolBranding = {
+        name: s.name,
+        logoUrl: s.logoUrl,
+        primaryColor: s.primaryColor,
+        secondaryColor: s.secondaryColor,
+      };
+      if (role === "school") {
+        avatarUrl = s.logoUrl || null;
+      }
+    }
+  }
+
+  const primaryOklch = schoolBranding?.primaryColor ? hexToOklch(schoolBranding.primaryColor) : null;
+  const secondaryOklch = schoolBranding?.secondaryColor ? hexToOklch(schoolBranding.secondaryColor) : null;
+
+  const themeCssParts: string[] = [];
+  if (primaryOklch || secondaryOklch) {
+    themeCssParts.push(":root {");
+    if (primaryOklch) {
+      themeCssParts.push(`--primary: ${primaryOklch.css}; --ring: ${primaryOklch.css}; --sidebar-primary: ${primaryOklch.css}; --primary-foreground: ${primaryOklch.foregroundCss};`);
+    }
+    if (secondaryOklch) {
+      themeCssParts.push(`--secondary: ${secondaryOklch.css}; --secondary-foreground: ${secondaryOklch.foregroundCss};`);
+    }
+    themeCssParts.push("}");
+
+    themeCssParts.push(".dark {");
+    if (primaryOklch) {
+      themeCssParts.push(`--primary: ${primaryOklch.darkModeCss}; --ring: ${primaryOklch.darkModeCss}; --sidebar-primary: ${primaryOklch.darkModeCss}; --primary-foreground: ${primaryOklch.darkForegroundCss};`);
+    }
+    if (secondaryOklch) {
+      themeCssParts.push(`--secondary: ${secondaryOklch.darkModeCss}; --secondary-foreground: ${secondaryOklch.darkForegroundCss};`);
+    }
+    themeCssParts.push("}");
+  }
+  const themeOverrideCss = themeCssParts.join("\n");
 
   return (
     <html lang="en" suppressHydrationWarning>
       <body
         className={`${inter.className} ${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground min-h-screen`}
       >
+        {themeOverrideCss && (
+          <style id="school-whitelabel-theme" dangerouslySetInnerHTML={{ __html: themeOverrideCss }} />
+        )}
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <Navbar session={session} avatarUrl={avatarUrl} />
+          <Navbar session={session} avatarUrl={avatarUrl} schoolBranding={schoolBranding} />
           {children}
           <Toaster theme="system" />
           <Analytics />

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { BILLING_PLANS, PK_PAYMENT_METHODS, PlanTierId } from "@/lib/billing";
 import { submitManualPaymentAction, updateSchoolBrandingAction } from "./actions";
 import {
@@ -26,6 +27,7 @@ interface SchoolSettingsFormProps {
     senderName: string | null;
     logoUrl: string | null;
     primaryColor: string | null;
+    secondaryColor: string | null;
     tagline: string | null;
     planTier: string | null;
     subscriptionStatus: string | null;
@@ -54,10 +56,12 @@ export function SchoolSettingsForm({
   recentPayments,
   raastInfo,
 }: SchoolSettingsFormProps) {
+  const router = useRouter();
   const [name, setName] = useState(school.name);
   const [senderName, setSenderName] = useState(school.senderName || "");
   const [logoUrl, setLogoUrl] = useState(school.logoUrl || "");
   const [primaryColor, setPrimaryColor] = useState(school.primaryColor || "#4f46e5");
+  const [secondaryColor, setSecondaryColor] = useState(school.secondaryColor || "#0ea5e9");
   const [tagline, setTagline] = useState(school.tagline || "");
 
   const [selectedPlan, setSelectedPlan] = useState<PlanTierId>("starter");
@@ -176,6 +180,7 @@ export function SchoolSettingsForm({
       const res = await updateSchoolBrandingAction(formData);
       if (res.success) {
         setStatusMessage({ type: "success", text: res.message || "Saved." });
+        router.refresh();
       } else {
         setStatusMessage({ type: "error", text: res.error || "Failed to save." });
       }
@@ -258,7 +263,7 @@ export function SchoolSettingsForm({
 
           <div>
             <label className="block text-sm font-medium text-slate-300 mb-1.5">
-              Brand Accent Color
+              Primary Brand Color
             </label>
             <div className="flex items-center gap-3">
               <input
@@ -273,6 +278,28 @@ export function SchoolSettingsForm({
                 value={primaryColor}
                 onChange={(e) => setPrimaryColor(e.target.value)}
                 placeholder="#4f46e5"
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm font-mono focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-1.5">
+              Secondary Brand Color
+            </label>
+            <div className="flex items-center gap-3">
+              <input
+                type="color"
+                value={secondaryColor}
+                onChange={(e) => setSecondaryColor(e.target.value)}
+                className="w-11 h-10 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer"
+              />
+              <input
+                type="text"
+                name="secondaryColor"
+                value={secondaryColor}
+                onChange={(e) => setSecondaryColor(e.target.value)}
+                placeholder="#0ea5e9"
                 className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm font-mono focus:outline-none focus:border-indigo-500"
               />
             </div>

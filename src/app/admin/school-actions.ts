@@ -26,6 +26,8 @@ export async function addSchool(formData: FormData) {
   const rawUsername = formData.get('username')
   const rawPassword = formData.get('password')
   const rawSenderName = formData.get('senderName')
+  const rawPrimaryColor = formData.get('primaryColor')
+  const rawSecondaryColor = formData.get('secondaryColor')
   const rawPlanTier = formData.get('planTier')
   const rawSubStatus = formData.get('subscriptionStatus')
 
@@ -37,6 +39,8 @@ export async function addSchool(formData: FormData) {
   const cleanUsername = rawUsername.trim().toLowerCase()
   const password = rawPassword
   const senderName = typeof rawSenderName === 'string' && rawSenderName.trim() ? rawSenderName.trim() : null
+  const primaryColor = typeof rawPrimaryColor === 'string' && /^#[0-9A-Fa-f]{6}$/.test(rawPrimaryColor.trim()) ? rawPrimaryColor.trim() : '#4f46e5'
+  const secondaryColor = typeof rawSecondaryColor === 'string' && /^#[0-9A-Fa-f]{6}$/.test(rawSecondaryColor.trim()) ? rawSecondaryColor.trim() : '#0ea5e9'
   const planTier = rawPlanTier === 'starter' || rawPlanTier === 'pro' ? rawPlanTier : 'free'
   const subscriptionStatus = rawSubStatus === 'active' ? 'active' : 'trialing'
 
@@ -74,6 +78,8 @@ export async function addSchool(formData: FormData) {
         username: cleanUsername,
         passwordHash,
         senderName,
+        primaryColor,
+        secondaryColor,
         planTier,
         subscriptionStatus,
         currentPeriodEnd,
@@ -99,6 +105,8 @@ export async function getSchools() {
       name: true,
       username: true,
       senderName: true,
+      primaryColor: true,
+      secondaryColor: true,
       planTier: true,
       subscriptionStatus: true,
       billingProvider: true,
@@ -125,6 +133,8 @@ export async function getSchools() {
     name: s.name,
     username: s.username,
     senderName: s.senderName,
+    primaryColor: s.primaryColor || '#4f46e5',
+    secondaryColor: s.secondaryColor || '#0ea5e9',
     planTier: s.planTier || 'free',
     subscriptionStatus: s.subscriptionStatus || 'trialing',
     billingProvider: s.billingProvider,
@@ -183,6 +193,10 @@ export async function updateSchoolAdminAction(formData: FormData) {
   const name = String(formData.get('name') || '').trim()
   const username = String(formData.get('username') || '').trim().toLowerCase()
   const senderName = String(formData.get('senderName') || '').trim() || null
+  const rawPrimary = String(formData.get('primaryColor') || '').trim()
+  const rawSecondary = String(formData.get('secondaryColor') || '').trim()
+  const primaryColor = /^#[0-9A-Fa-f]{6}$/.test(rawPrimary) ? rawPrimary : undefined
+  const secondaryColor = /^#[0-9A-Fa-f]{6}$/.test(rawSecondary) ? rawSecondary : undefined
   const planTier = String(formData.get('planTier') || 'free')
   const subscriptionStatus = String(formData.get('subscriptionStatus') || 'trialing')
   const extendDays = Number(formData.get('extendDays') || 0)
@@ -229,6 +243,8 @@ export async function updateSchoolAdminAction(formData: FormData) {
       name,
       username,
       senderName,
+      ...(primaryColor ? { primaryColor } : {}),
+      ...(secondaryColor ? { secondaryColor } : {}),
       planTier,
       subscriptionStatus,
       ...(nextPeriodEnd ? { currentPeriodEnd: nextPeriodEnd } : {}),

@@ -17,6 +17,7 @@ export async function updateSchoolBrandingAction(formData: FormData) {
   const senderName = String(formData.get("senderName") || "").trim() || null;
   const logoUrl = String(formData.get("logoUrl") || "").trim() || null;
   const primaryColor = String(formData.get("primaryColor") || "").trim() || null;
+  const secondaryColor = String(formData.get("secondaryColor") || "").trim() || null;
   const tagline = String(formData.get("tagline") || "").trim() || null;
 
   if (!name) {
@@ -31,6 +32,10 @@ export async function updateSchoolBrandingAction(formData: FormData) {
     return { success: false, error: "Primary color must be a valid 6-digit hex color (e.g. #4f46e5)." };
   }
 
+  if (secondaryColor && !/^#[0-9A-Fa-f]{6}$/.test(secondaryColor)) {
+    return { success: false, error: "Secondary color must be a valid 6-digit hex color (e.g. #0ea5e9)." };
+  }
+
   await prisma.school.update({
     where: { id: schoolId },
     data: {
@@ -38,6 +43,7 @@ export async function updateSchoolBrandingAction(formData: FormData) {
       senderName,
       logoUrl,
       primaryColor,
+      secondaryColor,
       tagline,
     },
   });
@@ -51,9 +57,10 @@ export async function updateSchoolBrandingAction(formData: FormData) {
     entityType: "School",
     entityId: schoolId,
     summary: `Updated school settings (name: "${name}", senderName: "${senderName || name}")`,
-    metadata: { name, senderName, logoUrl, primaryColor, tagline },
+    metadata: { name, senderName, logoUrl, primaryColor, secondaryColor, tagline },
   });
 
+  revalidatePath("/", "layout");
   revalidatePath("/dashboard/settings");
   revalidatePath("/dashboard");
   return { success: true, message: "School settings saved." };

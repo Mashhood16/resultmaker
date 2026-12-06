@@ -299,7 +299,7 @@ export default async function PublicSubjectLeaderboardPage({
 
         {/* Footer info */}
         <footer className="pt-8 pb-12 text-center text-xs text-muted-foreground border-t border-border/40">
-          <p>This is a read-only public view provided by Cendro Class for students and parents.</p>
+          <p>This is a read-only public view provided by {classData.school?.name || 'the school'} for students and parents.</p>
         </footer>
       </div>
     </div>

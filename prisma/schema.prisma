@@ -13,6 +13,7 @@ model School {
   senderName         String?
   logoUrl            String?
   primaryColor       String?
+  secondaryColor     String?
   tagline            String?
   billingProvider    String?
   paymentReference   String?

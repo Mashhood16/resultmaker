@@ -22,6 +22,8 @@ export type AdminSchoolRow = {
   name: string
   username: string
   senderName: string | null
+  primaryColor: string
+  secondaryColor: string
   planTier: string
   subscriptionStatus: string
   billingProvider: string | null
@@ -143,6 +145,14 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
               <Input id="senderName" name="senderName" placeholder="Defaults to School Name" className="bg-zinc-950 border-zinc-800" />
             </div>
             <div className="space-y-1.5">
+              <Label htmlFor="primaryColor">Primary Color</Label>
+              <Input id="primaryColor" name="primaryColor" type="color" defaultValue="#4f46e5" className="h-10 p-1 bg-zinc-950 border-zinc-800 cursor-pointer" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="secondaryColor">Secondary Color</Label>
+              <Input id="secondaryColor" name="secondaryColor" type="color" defaultValue="#0ea5e9" className="h-10 p-1 bg-zinc-950 border-zinc-800 cursor-pointer" />
+            </div>
+            <div className="space-y-1.5">
               <Label htmlFor="planTier">Plan Tier</Label>
               <select
                 id="planTier"
@@ -199,6 +209,14 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
               <div className="space-y-1.5">
                 <Label>WhatsApp Sender Name</Label>
                 <Input name="senderName" defaultValue={editingSchool.senderName || ''} className="bg-zinc-950 border-zinc-800" />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Primary Color</Label>
+                <Input name="primaryColor" type="color" defaultValue={editingSchool.primaryColor || '#4f46e5'} className="h-10 p-1 bg-zinc-950 border-zinc-800 cursor-pointer" />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Secondary Color</Label>
+                <Input name="secondaryColor" type="color" defaultValue={editingSchool.secondaryColor || '#0ea5e9'} className="h-10 p-1 bg-zinc-950 border-zinc-800 cursor-pointer" />
               </div>
               <div className="space-y-1.5">
                 <Label>Plan Tier</Label>
