@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { put } from "@vercel/blob";
+import { v2 as cloudinary } from "cloudinary";
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 
@@ -12,6 +13,21 @@ const ALLOWED_TYPES: Record<string, string> = {
   "image/svg+xml": "svg",
 };
 
+function findVercelBlobToken(): string | undefined {
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    return process.env.BLOB_READ_WRITE_TOKEN;
+  }
+  if (process.env.BLOB_READ_WRITE_TOKEN_READ_WRITE_TOKEN) {
+    return process.env.BLOB_READ_WRITE_TOKEN_READ_WRITE_TOKEN;
+  }
+  for (const [key, val] of Object.entries(process.env)) {
+    if (val && /^BLOB.*READ_WRITE_TOKEN$/i.test(key)) {
+      return val;
+    }
+  }
+  return undefined;
+}
+
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user || session.user.role !== "school") {
@@ -21,13 +37,19 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const blobToken =
-    process.env.BLOB_READ_WRITE_TOKEN ||
-    process.env.BLOB_READ_WRITE_TOKEN_READ_WRITE_TOKEN;
+  const blobToken = findVercelBlobToken();
+  const hasCloudinary = Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME &&
+      process.env.CLOUDINARY_API_KEY &&
+      process.env.CLOUDINARY_API_SECRET
+  );
 
-  if (!blobToken) {
+  if (!blobToken && !hasCloudinary) {
     return NextResponse.json(
-      { error: "Vercel Blob Storage is not connected (missing BLOB_READ_WRITE_TOKEN)." },
+      {
+        error:
+          "Vercel Blob token is missing. In Vercel Dashboard → Storage → your Blob store → Tokens, copy the Read-Write Token and add it as BLOB_READ_WRITE_TOKEN in Project Environment Variables, then redeploy.",
+      },
       { status: 503 }
     );
   }
@@ -55,22 +77,40 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const blob = await put(
-      `school-logos/${session.user.id}-${Date.now()}.${ext}`,
-      file,
-      { access: "public", token: blobToken }
-    );
+    let uploadedUrl: string;
+
+    if (blobToken) {
+      const blob = await put(
+        `school-logos/${session.user.id}-${Date.now()}.${ext}`,
+        file,
+        { access: "public", token: blobToken }
+      );
+      uploadedUrl = blob.url;
+    } else {
+      cloudinary.config({
+        cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+        api_key: process.env.CLOUDINARY_API_KEY,
+        api_secret: process.env.CLOUDINARY_API_SECRET,
+      });
+      const arrayBuffer = await file.arrayBuffer();
+      const base64 = Buffer.from(arrayBuffer).toString("base64");
+      const dataUri = `data:${file.type};base64,${base64}`;
+      const uploadRes = await cloudinary.uploader.upload(dataUri, {
+        folder: "school_logos",
+      });
+      uploadedUrl = uploadRes.secure_url;
+    }
 
     await prisma.school.update({
       where: { id: session.user.id },
-      data: { logoUrl: blob.url },
+      data: { logoUrl: uploadedUrl },
     });
 
-    return NextResponse.json({ url: blob.url });
+    return NextResponse.json({ url: uploadedUrl });
   } catch (error) {
     console.error("Logo upload error:", error);
     return NextResponse.json(
-      { error: "Failed to upload logo to Vercel Storage." },
+      { error: "Failed to upload logo image." },
       { status: 500 }
     );
   }
