@@ -315,7 +315,7 @@ export function ConsolidatedReport({
               <div className="flex items-center gap-3">
                 <div
                   className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-black text-xl shrink-0 overflow-hidden"
-                  style={{ backgroundColor: accentColor }}
+                  style={{ backgroundColor: schoolBranding.logoUrl ? 'transparent' : accentColor }}
                 >
                   {schoolBranding.logoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -344,8 +344,12 @@ export function ConsolidatedReport({
 
           <div className="text-center pt-1">
             <h1
-              className={`text-3xl font-black tracking-tight mb-1 uppercase ${isLight ? '' : 'bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 drop-shadow-sm'}`}
-              style={isLight ? { color: accentColor } : undefined}
+              className={`text-3xl font-black tracking-tight mb-1 uppercase ${
+                isLight || schoolBranding?.primaryColor
+                  ? ''
+                  : 'bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 drop-shadow-sm'
+              }`}
+              style={isLight || schoolBranding?.primaryColor ? { color: accentColor } : undefined}
             >
               Class Performance Report
             </h1>

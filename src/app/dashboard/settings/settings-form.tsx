@@ -67,12 +67,71 @@ export function SchoolSettingsForm({
   const [isPending, startTransition] = useTransition();
   const [isPaymentPending, startPaymentTransition] = useTransition();
 
+  async function extractDominantColor(file: File): Promise<string | null> {
+    if (file.type === "image/svg+xml") return null;
+    try {
+      const url = URL.createObjectURL(file);
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = url;
+      });
+      const canvas = document.createElement("canvas");
+      canvas.width = 48;
+      canvas.height = 48;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        URL.revokeObjectURL(url);
+        return null;
+      }
+      ctx.drawImage(img, 0, 0, 48, 48);
+      URL.revokeObjectURL(url);
+
+      const { data } = ctx.getImageData(0, 0, 48, 48);
+      const counts = new Map<string, { count: number; rSum: number; gSum: number; bSum: number }>();
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        const a = data[i + 3];
+        if (a < 128) continue;
+        // Skip near-white and near-black background pixels
+        if (r > 230 && g > 230 && b > 230) continue;
+        if (r < 20 && g < 20 && b < 20) continue;
+
+        const key = `${r >> 4}-${g >> 4}-${b >> 4}`;
+        const entry = counts.get(key) || { count: 0, rSum: 0, gSum: 0, bSum: 0 };
+        entry.count += 1;
+        entry.rSum += r;
+        entry.gSum += g;
+        entry.bSum += b;
+        counts.set(key, entry);
+      }
+
+      let best: { count: number; rSum: number; gSum: number; bSum: number } | null = null;
+      for (const entry of counts.values()) {
+        if (!best || entry.count > best.count) best = entry;
+      }
+      if (!best) return null;
+
+      const avgR = Math.round(best.rSum / best.count);
+      const avgG = Math.round(best.gSum / best.count);
+      const avgB = Math.round(best.bSum / best.count);
+      return `#${[avgR, avgG, avgB].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+    } catch {
+      return null;
+    }
+  }
+
   async function handleLogoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     setStatusMessage(null);
     setIsUploadingLogo(true);
     try {
+      const detectedColor = await extractDominantColor(file);
       const fd = new FormData();
       fd.append("file", file);
       const res = await fetch("/api/upload/logo", {
@@ -85,7 +144,22 @@ export function SchoolSettingsForm({
         return;
       }
       setLogoUrl(data.url);
-      setStatusMessage({ type: "success", text: "Logo uploaded and saved to Vercel Storage!" });
+      if (detectedColor) {
+        setPrimaryColor(detectedColor);
+        const saveFd = new FormData();
+        saveFd.append("name", name);
+        saveFd.append("senderName", senderName);
+        saveFd.append("logoUrl", data.url);
+        saveFd.append("primaryColor", detectedColor);
+        saveFd.append("tagline", tagline);
+        await updateSchoolBrandingAction(saveFd);
+      }
+      setStatusMessage({
+        type: "success",
+        text: detectedColor
+          ? `Logo uploaded & brand color (${detectedColor}) matched automatically!`
+          : "Logo uploaded and saved!",
+      });
     } catch {
       setStatusMessage({ type: "error", text: "Network error uploading logo." });
     } finally {
