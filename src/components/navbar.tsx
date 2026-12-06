@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import {
   LayoutDashboard,
@@ -23,7 +23,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
@@ -36,6 +35,7 @@ export function Navbar({
   avatarUrl?: string | null
 }) {
   const pathname = usePathname()
+  const router = useRouter()
   const role = session?.user?.role
   const isStaff = role === 'school' || role === 'teacher'
   const isDashboard = pathname?.startsWith('/dashboard')
@@ -91,76 +91,59 @@ export function Navbar({
             </div>
           ) : isStaff ? (
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  title={displayName}
-                  className="w-9 h-9 rounded-full border border-border bg-card hover:ring-2 hover:ring-primary/50 transition-all flex items-center justify-center overflow-hidden focus:outline-none"
-                >
-                  {avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="text-xs font-bold text-primary">
-                      {displayName.slice(0, 1).toUpperCase()}
-                    </span>
-                  )}
-                </button>
+              <DropdownMenuTrigger
+                title={displayName}
+                className="w-9 h-9 rounded-full border border-border bg-card hover:ring-2 hover:ring-primary/50 transition-all flex items-center justify-center overflow-hidden focus:outline-none cursor-pointer"
+              >
+                {avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-xs font-bold text-primary">
+                    {displayName.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>
+                <div className="px-2 py-1.5">
                   <div className="font-semibold text-sm text-foreground truncate">{displayName}</div>
-                  <div className="text-[11px] font-normal text-muted-foreground capitalize">{role}</div>
-                </DropdownMenuLabel>
+                  <div className="text-[11px] text-muted-foreground capitalize">{role}</div>
+                </div>
                 <DropdownMenuSeparator />
                 {!isDashboard && (
-                  <DropdownMenuItem asChild>
-                    <Link href="/dashboard" className="flex items-center gap-2 cursor-pointer">
-                      <LayoutDashboard className="w-4 h-4 text-primary" />
-                      <span>Dashboard</span>
-                    </Link>
+                  <DropdownMenuItem onClick={() => router.push('/dashboard')} className="flex items-center gap-2 cursor-pointer">
+                    <LayoutDashboard className="w-4 h-4 text-primary" />
+                    <span>Dashboard</span>
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem asChild>
-                  <Link href="/dashboard/materials" className="flex items-center gap-2 cursor-pointer">
-                    <BookOpen className="w-4 h-4 text-sky-400" />
-                    <span>Study Materials</span>
-                  </Link>
+                <DropdownMenuItem onClick={() => router.push('/dashboard/materials')} className="flex items-center gap-2 cursor-pointer">
+                  <BookOpen className="w-4 h-4 text-sky-400" />
+                  <span>Study Materials</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/dashboard/templates" className="flex items-center gap-2 cursor-pointer">
-                    <MessageSquareCode className="w-4 h-4 text-emerald-400" />
-                    <span>Message Templates</span>
-                  </Link>
+                <DropdownMenuItem onClick={() => router.push('/dashboard/templates')} className="flex items-center gap-2 cursor-pointer">
+                  <MessageSquareCode className="w-4 h-4 text-emerald-400" />
+                  <span>Message Templates</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/dashboard/users" className="flex items-center gap-2 cursor-pointer">
-                    <Settings className="w-4 h-4 text-amber-400" />
-                    <span>Manage Users</span>
-                  </Link>
+                <DropdownMenuItem onClick={() => router.push('/dashboard/users')} className="flex items-center gap-2 cursor-pointer">
+                  <Settings className="w-4 h-4 text-amber-400" />
+                  <span>Manage Users</span>
                 </DropdownMenuItem>
                 {role === 'school' && (
-                  <DropdownMenuItem asChild>
-                    <Link href="/dashboard/settings" className="flex items-center gap-2 cursor-pointer">
-                      <Building2 className="w-4 h-4 text-indigo-400" />
-                      <span>School Settings & Billing</span>
-                    </Link>
+                  <DropdownMenuItem onClick={() => router.push('/dashboard/settings')} className="flex items-center gap-2 cursor-pointer">
+                    <Building2 className="w-4 h-4 text-indigo-400" />
+                    <span>School Settings & Billing</span>
                   </DropdownMenuItem>
                 )}
                 {role === 'school' && (
-                  <DropdownMenuItem asChild>
-                    <Link href="/dashboard/audit-logs" className="flex items-center gap-2 cursor-pointer">
-                      <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                      <span>Audit Log</span>
-                    </Link>
+                  <DropdownMenuItem onClick={() => router.push('/dashboard/audit-logs')} className="flex items-center gap-2 cursor-pointer">
+                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                    <span>Audit Log</span>
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/dashboard/profile" className="flex items-center gap-2 cursor-pointer">
-                    <UserCircle className="w-4 h-4 text-muted-foreground" />
-                    <span>My Profile & Photo</span>
-                  </Link>
+                <DropdownMenuItem onClick={() => router.push('/dashboard/profile')} className="flex items-center gap-2 cursor-pointer">
+                  <UserCircle className="w-4 h-4 text-muted-foreground" />
+                  <span>My Profile & Photo</span>
                 </DropdownMenuItem>
                 {isDashboard && (
                   <DropdownMenuItem onClick={openGuidedTour} className="flex items-center gap-2 cursor-pointer text-indigo-400">
