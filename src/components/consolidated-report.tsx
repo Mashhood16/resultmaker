@@ -5,10 +5,12 @@ import { ReportCardStudent } from './report-card'
 // High-resolution inline SVG sparkline for individual student trends in the table
 function StudentSparkline({
   student,
-  tests
+  tests,
+  isLight = false,
 }: {
   student: ReportCardStudent
   tests: string[]
+  isLight?: boolean
 }) {
   const records = tests.map(testName => {
     const rec = (student.testBreakdown && student.testBreakdown.length > 0)
@@ -40,8 +42,8 @@ function StudentSparkline({
     return (
       <div className="w-[96px] h-[28px] flex items-center justify-center mx-auto">
         <svg width={width} height={height} className="overflow-visible">
-          <line x1={padX} y1={height / 2} x2={width - padX} y2={height / 2} stroke="#27272a" strokeDasharray="3 3" strokeWidth="1" />
-          <circle cx={width / 2} cy={cy} r="3.5" fill={strokeColor} stroke="#09090b" strokeWidth="1.5" />
+          <line x1={padX} y1={height / 2} x2={width - padX} y2={height / 2} stroke={isLight ? '#cbd5e1' : '#27272a'} strokeDasharray="3 3" strokeWidth="1" />
+          <circle cx={width / 2} cy={cy} r="3.5" fill={strokeColor} stroke={isLight ? '#ffffff' : '#09090b'} strokeWidth="1.5" />
         </svg>
       </div>
     )
@@ -66,8 +68,8 @@ function StudentSparkline({
       <svg width={width} height={height} className="overflow-visible">
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={strokeColor} stopOpacity="0.35" />
-            <stop offset="100%" stopColor={strokeColor} stopOpacity="0.0" />
+            <stop offset="0%" stopColor={strokeColor} stopOpacity={isLight ? '0.45' : '0.35'} />
+            <stop offset="100%" stopColor={strokeColor} stopOpacity={isLight ? '0.05' : '0.0'} />
           </linearGradient>
         </defs>
 
@@ -77,7 +79,7 @@ function StudentSparkline({
           y1={height / 2} 
           x2={width - padX} 
           y2={height / 2} 
-          stroke="#27272a" 
+          stroke={isLight ? '#cbd5e1' : '#27272a'} 
           strokeDasharray="2 2" 
           strokeWidth="1" 
         />
@@ -103,7 +105,7 @@ function StudentSparkline({
             cy={pt.y.toFixed(1)} 
             r={pt.isAbsent ? 2.5 : 3} 
             fill={pt.isAbsent ? '#ef4444' : strokeColor} 
-            stroke="#09090b" 
+            stroke={isLight ? '#ffffff' : '#09090b'} 
             strokeWidth="1.5" 
           />
         ))}
@@ -342,7 +344,7 @@ export function ConsolidatedReport({
 
           <div className="text-center pt-1">
             <h1
-              className={`text-3xl font-black tracking-tight mb-1 uppercase ${isLight ? 'text-slate-900' : 'bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 drop-shadow-sm'}`}
+              className={`text-3xl font-black tracking-tight mb-1 uppercase ${isLight ? '' : 'bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 drop-shadow-sm'}`}
               style={isLight ? { color: accentColor } : undefined}
             >
               Class Performance Report
@@ -386,7 +388,7 @@ export function ConsolidatedReport({
                     </span>
                   </td>
                   <td className="py-3 px-2 text-center whitespace-nowrap min-w-[100px]">
-                    <StudentSparkline student={student} tests={testsForTrend} />
+                    <StudentSparkline student={student} tests={testsForTrend} isLight={isLight} />
                   </td>
                   <td className={`py-3 px-3 text-center border-r ${borderCls}`}>
                     {student.percentage > 0 ? (
@@ -618,7 +620,7 @@ export function ConsolidatedReport({
                         name="Top Tier (≥ 70%)" 
                         stroke="#10b981" 
                         strokeWidth={2.5} 
-                        dot={{ fill: '#10b981', r: 4, strokeWidth: 1.5, stroke: '#09090b' }} 
+                        dot={{ fill: '#10b981', r: 4, strokeWidth: 1.5, stroke: isLight ? '#ffffff' : '#09090b' }} 
                         connectNulls
                         isAnimationActive={false}
                       />
@@ -629,7 +631,7 @@ export function ConsolidatedReport({
                         name="Middle Range (40-69%)" 
                         stroke="#38bdf8" 
                         strokeWidth={2.5} 
-                        dot={{ fill: '#38bdf8', r: 4, strokeWidth: 1.5, stroke: '#09090b' }} 
+                        dot={{ fill: '#38bdf8', r: 4, strokeWidth: 1.5, stroke: isLight ? '#ffffff' : '#09090b' }} 
                         connectNulls
                         isAnimationActive={false}
                       />
@@ -640,7 +642,7 @@ export function ConsolidatedReport({
                         name="Needs Support (< 40%)" 
                         stroke="#f43f5e" 
                         strokeWidth={2.5} 
-                        dot={{ fill: '#f43f5e', r: 4, strokeWidth: 1.5, stroke: '#09090b' }} 
+                        dot={{ fill: '#f43f5e', r: 4, strokeWidth: 1.5, stroke: isLight ? '#ffffff' : '#09090b' }} 
                         connectNulls
                         isAnimationActive={false}
                       />
@@ -664,7 +666,7 @@ export function ConsolidatedReport({
                             fill: color, 
                             r: 4, 
                             strokeWidth: 1.5, 
-                            stroke: '#09090b'
+                            stroke: isLight ? '#ffffff' : '#09090b'
                           }} 
                           activeDot={{ r: 8, fill: color, stroke: '#fff', strokeWidth: 2 }} 
                           connectNulls
