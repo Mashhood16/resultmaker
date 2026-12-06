@@ -1,12 +1,13 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
-import { UserCircle, Save, Loader2, KeyRound, ShieldCheck } from 'lucide-react'
+import { UserCircle, Save, Loader2, KeyRound, ShieldCheck, UploadCloud } from 'lucide-react'
 import { toast } from 'sonner'
 import { updateProfileAction } from './actions'
 
@@ -14,6 +15,7 @@ interface ProfileFormProps {
   role: 'teacher' | 'school'
   initialName: string
   initialSenderName?: string
+  initialAvatarUrl?: string
   initialUsername: string
   schoolName?: string
   assignedClasses?: string[]
@@ -23,12 +25,16 @@ export function ProfileForm({
   role,
   initialName,
   initialSenderName = '',
+  initialAvatarUrl = '',
   initialUsername,
   schoolName,
   assignedClasses = [],
 }: ProfileFormProps) {
+  const router = useRouter()
   const [name, setName] = useState(initialName)
   const [senderName, setSenderName] = useState(initialSenderName)
+  const [avatarUrl, setAvatarUrl] = useState(initialAvatarUrl)
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false)
   const [username, setUsername] = useState(initialUsername)
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -75,8 +81,13 @@ export function ProfileForm({
         <CardHeader className="pt-8 px-8 pb-4">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-primary/10 rounded-xl border border-primary/20 text-primary">
-                <UserCircle className="w-6 h-6" />
+              <div className="w-12 h-12 rounded-full bg-primary/10 border border-primary/20 text-primary flex items-center justify-center overflow-hidden shrink-0">
+                {avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={avatarUrl} alt={name} className="w-full h-full object-cover" />
+                ) : (
+                  <UserCircle className="w-7 h-7" />
+                )}
               </div>
               <div>
                 <CardTitle className="text-2xl font-black tracking-tight text-foreground">
@@ -85,7 +96,7 @@ export function ProfileForm({
                 <CardDescription className="text-muted-foreground mt-0.5">
                   {role === 'school'
                     ? 'Manage your school name, personal WhatsApp sign-off name, username, and password.'
-                    : 'Manage your display name (used in WhatsApp message footers), username, and password.'}
+                    : 'Manage your profile photo, display name (used in WhatsApp message footers), username, and password.'}
                 </CardDescription>
               </div>
             </div>
@@ -93,6 +104,46 @@ export function ProfileForm({
               <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
               {role === 'school' ? 'School Admin' : 'Teacher'}
             </Badge>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <label className="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-muted/60 hover:bg-muted border border-border text-xs font-semibold text-foreground transition-colors">
+              {isUploadingAvatar ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
+              ) : (
+                <UploadCloud className="w-3.5 h-3.5 text-primary" />
+              )}
+              {isUploadingAvatar ? 'Uploading...' : avatarUrl ? 'Change Profile Picture' : 'Upload Profile Picture'}
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                disabled={isUploadingAvatar}
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0]
+                  if (!file) return
+                  setIsUploadingAvatar(true)
+                  try {
+                    const fd = new FormData()
+                    fd.append('file', file)
+                    const res = await fetch('/api/upload/avatar', { method: 'POST', body: fd })
+                    const data = await res.json()
+                    if (!res.ok || !data.url) {
+                      toast.error(data.error || 'Failed to upload profile picture.')
+                      return
+                    }
+                    setAvatarUrl(data.url)
+                    toast.success('Profile picture updated!')
+                    router.refresh()
+                  } catch {
+                    toast.error('Network error uploading picture.')
+                  } finally {
+                    setIsUploadingAvatar(false)
+                    e.target.value = ''
+                  }
+                }}
+              />
+            </label>
+            <span className="text-xs text-muted-foreground">Shown in the top bar profile menu (max 2MB)</span>
           </div>
         </CardHeader>
 

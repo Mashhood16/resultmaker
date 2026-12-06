@@ -45,6 +45,7 @@ export default async function ProfilePage() {
         <ProfileForm
           role="teacher"
           initialName={user.name}
+          initialAvatarUrl={user.avatarUrl || ''}
           initialUsername={user.username}
           schoolName={user.school?.name}
           assignedClasses={user.classes.map((c) => c.name)}
@@ -56,7 +57,7 @@ export default async function ProfilePage() {
   // School admin
   const school = await prisma.school.findUnique({
     where: { id: session.user.id },
-    select: { name: true, senderName: true, username: true },
+    select: { name: true, senderName: true, username: true, logoUrl: true },
   })
 
   if (!school) redirect('/login')
@@ -67,6 +68,7 @@ export default async function ProfilePage() {
         role="school"
         initialName={school.name}
         initialSenderName={school.senderName || ''}
+        initialAvatarUrl={school.logoUrl || ''}
         initialUsername={school.username}
       />
     </div>

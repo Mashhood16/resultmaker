@@ -15,7 +15,6 @@ import {
   ShieldCheck,
   UserCircle,
   Compass,
-  LayoutGrid,
 } from 'lucide-react'
 import { Session } from 'next-auth'
 import { signOut } from 'next-auth/react'
@@ -29,11 +28,18 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-export function Navbar({ session }: { session: Session | null }) {
+export function Navbar({
+  session,
+  avatarUrl = null,
+}: {
+  session: Session | null
+  avatarUrl?: string | null
+}) {
   const pathname = usePathname()
   const role = session?.user?.role
   const isStaff = role === 'school' || role === 'teacher'
   const isDashboard = pathname?.startsWith('/dashboard')
+  const displayName = session?.user?.name || (role === 'school' ? 'School Admin' : 'Teacher')
 
   function openGuidedTour() {
     window.dispatchEvent(new CustomEvent('open-guided-tour'))
@@ -49,105 +55,8 @@ export function Navbar({ session }: { session: Session | null }) {
           </span>
         </Link>
 
-        <div className="flex items-center gap-1.5 sm:gap-2.5">
-          {isStaff && (
-            <div className="flex items-center gap-1">
-              {/* Quick Top-Bar Icons */}
-              <Link href="/dashboard/materials" title="Study Materials">
-                <Button variant="ghost" size="icon" className="hidden sm:inline-flex h-9 w-9 text-muted-foreground hover:text-foreground">
-                  <BookOpen className="w-4 h-4" />
-                </Button>
-              </Link>
-              <Link href="/dashboard/templates" title="Message Templates">
-                <Button variant="ghost" size="icon" className="hidden sm:inline-flex h-9 w-9 text-muted-foreground hover:text-foreground">
-                  <MessageSquareCode className="w-4 h-4" />
-                </Button>
-              </Link>
-              {role === 'school' && (
-                <Link href="/dashboard/settings" title="School Settings">
-                  <Button variant="ghost" size="icon" className="hidden sm:inline-flex h-9 w-9 text-muted-foreground hover:text-foreground">
-                    <Building2 className="w-4 h-4" />
-                  </Button>
-                </Link>
-              )}
-              {isDashboard && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={openGuidedTour}
-                  title="Start Guided Tour"
-                  className="h-9 w-9 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10"
-                >
-                  <Compass className="w-4 h-4" />
-                </Button>
-              )}
-
-              {/* Dropdown Menu for Secondary & Admin Tools */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="h-9 px-2.5 sm:px-3 gap-1.5 border-border bg-card/70 text-foreground">
-                    <LayoutGrid className="w-4 h-4 text-primary" />
-                    <span className="hidden md:inline text-xs font-semibold">Tools</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-52">
-                  <DropdownMenuLabel className="text-xs text-muted-foreground">
-                    School & Account Tools
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href="/dashboard/materials" className="flex items-center gap-2 cursor-pointer">
-                      <BookOpen className="w-4 h-4 text-sky-400" />
-                      <span>Study Materials</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/dashboard/templates" className="flex items-center gap-2 cursor-pointer">
-                      <MessageSquareCode className="w-4 h-4 text-emerald-400" />
-                      <span>Message Templates</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/dashboard/users" className="flex items-center gap-2 cursor-pointer">
-                      <Settings className="w-4 h-4 text-amber-400" />
-                      <span>Manage Users</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  {role === 'school' && (
-                    <DropdownMenuItem asChild>
-                      <Link href="/dashboard/settings" className="flex items-center gap-2 cursor-pointer">
-                        <Building2 className="w-4 h-4 text-indigo-400" />
-                        <span>School Settings & Billing</span>
-                      </Link>
-                    </DropdownMenuItem>
-                  )}
-                  {role === 'school' && (
-                    <DropdownMenuItem asChild>
-                      <Link href="/dashboard/audit-logs" className="flex items-center gap-2 cursor-pointer">
-                        <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                        <span>Audit Log</span>
-                      </Link>
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href="/dashboard/profile" className="flex items-center gap-2 cursor-pointer">
-                      <UserCircle className="w-4 h-4 text-muted-foreground" />
-                      <span>My Profile</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  {isDashboard && (
-                    <DropdownMenuItem onClick={openGuidedTour} className="flex items-center gap-2 cursor-pointer text-indigo-400">
-                      <Compass className="w-4 h-4" />
-                      <span>Guided Tour</span>
-                    </DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          )}
-
+        <div className="flex items-center gap-2.5">
+          {/* Dark / Light switch sits directly to the left of the profile icon */}
           <ThemeToggle />
 
           {!session ? (
@@ -180,22 +89,96 @@ export function Navbar({ session }: { session: Session | null }) {
                 <span className="hidden sm:inline">Sign Out</span>
               </Button>
             </div>
-          ) : (
-            <div className="flex items-center gap-1.5">
-              {!isDashboard && (
-                <Link href="/dashboard">
-                  <Button variant="outline" className="bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground border-primary/20 font-semibold rounded-full px-2 sm:px-4 transition-all h-8 sm:h-10">
-                    <LayoutDashboard className="w-4 h-4 sm:mr-2" />
-                    <span className="hidden sm:inline">Dashboard</span>
-                  </Button>
-                </Link>
-              )}
-              <Button onClick={() => signOut({ callbackUrl: '/' })} variant="ghost" className="rounded-full w-8 h-8 sm:w-auto sm:h-10 sm:px-3 flex items-center justify-center text-muted-foreground hover:text-destructive" title="Sign Out">
-                <LogOut className="w-4 h-4 sm:mr-1.5" />
-                <span className="hidden sm:inline">Sign Out</span>
-              </Button>
-            </div>
-          )}
+          ) : isStaff ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  title={displayName}
+                  className="w-9 h-9 rounded-full border border-border bg-card hover:ring-2 hover:ring-primary/50 transition-all flex items-center justify-center overflow-hidden focus:outline-none"
+                >
+                  {avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-xs font-bold text-primary">
+                      {displayName.slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>
+                  <div className="font-semibold text-sm text-foreground truncate">{displayName}</div>
+                  <div className="text-[11px] font-normal text-muted-foreground capitalize">{role}</div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {!isDashboard && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard" className="flex items-center gap-2 cursor-pointer">
+                      <LayoutDashboard className="w-4 h-4 text-primary" />
+                      <span>Dashboard</span>
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard/materials" className="flex items-center gap-2 cursor-pointer">
+                    <BookOpen className="w-4 h-4 text-sky-400" />
+                    <span>Study Materials</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard/templates" className="flex items-center gap-2 cursor-pointer">
+                    <MessageSquareCode className="w-4 h-4 text-emerald-400" />
+                    <span>Message Templates</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard/users" className="flex items-center gap-2 cursor-pointer">
+                    <Settings className="w-4 h-4 text-amber-400" />
+                    <span>Manage Users</span>
+                  </Link>
+                </DropdownMenuItem>
+                {role === 'school' && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard/settings" className="flex items-center gap-2 cursor-pointer">
+                      <Building2 className="w-4 h-4 text-indigo-400" />
+                      <span>School Settings & Billing</span>
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                {role === 'school' && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard/audit-logs" className="flex items-center gap-2 cursor-pointer">
+                      <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                      <span>Audit Log</span>
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard/profile" className="flex items-center gap-2 cursor-pointer">
+                    <UserCircle className="w-4 h-4 text-muted-foreground" />
+                    <span>My Profile & Photo</span>
+                  </Link>
+                </DropdownMenuItem>
+                {isDashboard && (
+                  <DropdownMenuItem onClick={openGuidedTour} className="flex items-center gap-2 cursor-pointer text-indigo-400">
+                    <Compass className="w-4 h-4" />
+                    <span>Guided Tour</span>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => signOut({ callbackUrl: '/' })}
+                  className="flex items-center gap-2 cursor-pointer text-destructive focus:text-destructive"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Sign Out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
         </div>
       </div>
     </nav>

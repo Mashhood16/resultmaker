@@ -124,6 +124,7 @@ model User {
   username      String                 @unique
   passwordHash  String
   name          String
+  avatarUrl     String?
   role          Role
   schoolId      String
   school        School                 @relation(fields: [schoolId], references: [id], onDelete: Cascade)

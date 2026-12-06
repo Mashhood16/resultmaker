@@ -5,6 +5,7 @@ import { Inter } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { Navbar } from "@/components/navbar";
 import { auth } from "@/auth";
+import prisma from "@/lib/prisma";
 import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -33,13 +34,28 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const session = await auth();
+  let avatarUrl: string | null = null;
+  if (session?.user?.role === "teacher") {
+    const u = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { avatarUrl: true },
+    }).catch(() => null);
+    avatarUrl = u?.avatarUrl || null;
+  } else if (session?.user?.role === "school") {
+    const s = await prisma.school.findUnique({
+      where: { id: session.user.id },
+      select: { logoUrl: true },
+    }).catch(() => null);
+    avatarUrl = s?.logoUrl || null;
+  }
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body
         className={`${inter.className} ${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground min-h-screen`}
       >
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <Navbar session={session} />
+          <Navbar session={session} avatarUrl={avatarUrl} />
           {children}
           <Toaster theme="system" />
           <Analytics />
