@@ -15,6 +15,8 @@ import {
   ExternalLink,
   Loader2,
   Landmark,
+  UploadCloud,
+  Trash2,
 } from "lucide-react";
 
 interface SchoolSettingsFormProps {
@@ -61,8 +63,36 @@ export function SchoolSettingsForm({
   const [selectedPlan, setSelectedPlan] = useState<PlanTierId>("starter");
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [billingMessage, setBillingMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [isPaymentPending, startPaymentTransition] = useTransition();
+
+  async function handleLogoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setStatusMessage(null);
+    setIsUploadingLogo(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/upload/logo", {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        setStatusMessage({ type: "error", text: data.error || "Logo upload failed." });
+        return;
+      }
+      setLogoUrl(data.url);
+      setStatusMessage({ type: "success", text: "Logo uploaded and saved to Vercel Storage!" });
+    } catch {
+      setStatusMessage({ type: "error", text: "Network error uploading logo." });
+    } finally {
+      setIsUploadingLogo(false);
+      e.target.value = "";
+    }
+  }
 
   function handleSave(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -176,16 +206,41 @@ export function SchoolSettingsForm({
 
           <div className="md:col-span-2">
             <label className="block text-sm font-medium text-slate-300 mb-1.5">
-              Logo URL (HTTPS)
+              School Logo (Stored on Vercel Storage)
             </label>
-            <input
-              type="text"
-              name="logoUrl"
-              value={logoUrl}
-              onChange={(e) => setLogoUrl(e.target.value)}
-              placeholder="https://example.com/logo.png"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-indigo-500"
-            />
+            <input type="hidden" name="logoUrl" value={logoUrl} />
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-sm font-semibold text-white transition-colors">
+                {isUploadingLogo ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-indigo-400" />
+                ) : (
+                  <UploadCloud className="w-4 h-4 text-indigo-400" />
+                )}
+                {isUploadingLogo ? "Uploading..." : logoUrl ? "Change Logo Image" : "Upload Logo Image"}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+                  onChange={handleLogoUpload}
+                  disabled={isUploadingLogo}
+                  className="hidden"
+                />
+              </label>
+
+              {logoUrl && (
+                <button
+                  type="button"
+                  onClick={() => setLogoUrl("")}
+                  className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-300 transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Remove Logo
+                </button>
+              )}
+
+              <span className="text-xs text-slate-500">
+                PNG, JPG, WebP, GIF, or SVG (max 2MB)
+              </span>
+            </div>
           </div>
         </div>
 
