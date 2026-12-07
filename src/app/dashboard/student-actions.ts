@@ -879,3 +879,34 @@ export async function uploadContactsAction(formData: FormData, className: string
     return { success: false, error: error.message }
   }
 }
+
+export async function appendStudentToClassAction(className: string, name: string, rollNumber?: string) {
+  if (!className || className.trim() === '' || !name || name.trim() === '') {
+    return { success: false, error: 'Class name and student name are required.' }
+  }
+
+  try {
+    const authRes = await requireSchoolOrTeacherAccess(className.trim())
+    const schoolId = authRes.schoolId as string
+
+    const targetClass = await prisma.class.upsert({
+      where: { name_schoolId: { name: className.trim(), schoolId } },
+      update: {},
+      create: { name: className.trim(), schoolId }
+    })
+
+    await prisma.student.create({
+      data: {
+        name: name.trim(),
+        rollNumber: rollNumber && rollNumber.trim() !== '' ? rollNumber.trim() : null,
+        classId: targetClass.id
+      }
+    })
+
+    revalidatePath('/dashboard')
+    return { success: true, message: `Added ${name.trim()} to ${className.trim()}.` }
+  } catch (error: any) {
+    console.error('Append Student Error:', error)
+    return { success: false, error: error.message || 'Failed to add student.' }
+  }
+}

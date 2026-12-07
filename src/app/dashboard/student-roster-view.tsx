@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
 import { UploadCloud, Trash2, Search, Loader2, Users, Pencil, Layers, X, Eye, EyeOff, Download, ListOrdered } from 'lucide-react'
-import { uploadStudentRosterAction, deleteStudentAction, editStudentAction, bulkMoveStudentsAction, toggleStudentVisibilityAction, bulkToggleVisibilityAction, setStudentStudyGroupAction, bulkSetStudyGroupAction, deleteAllStudentsInClassAction, uploadSpecificClassRosterAction, renumberClassAction } from './student-actions'
+import { uploadStudentRosterAction, deleteStudentAction, editStudentAction, bulkMoveStudentsAction, toggleStudentVisibilityAction, bulkToggleVisibilityAction, setStudentStudyGroupAction, bulkSetStudyGroupAction, deleteAllStudentsInClassAction, uploadSpecificClassRosterAction, renumberClassAction, appendStudentToClassAction } from './student-actions'
 import { toast } from 'sonner'
 import { Student, Class } from '@prisma/client'
 import * as xlsx from 'xlsx'
@@ -111,6 +111,9 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
   const fastAppendInputRef = useRef<HTMLInputElement>(null)
   const [isFastAppending, setIsFastAppending] = useState(false)
+  const [quickName, setQuickName] = useState('')
+  const [quickRoll, setQuickRoll] = useState('')
+  const [isAppendingSingle, setIsAppendingSingle] = useState(false)
 
   async function handleFastAppend(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -138,6 +141,33 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
     } finally {
       setIsFastAppending(false)
       if (fastAppendInputRef.current) fastAppendInputRef.current.value = ''
+    }
+  }
+
+  async function handleAppendSingle() {
+    if (!selectedClass.trim()) {
+      toast.error('Please specify a class name first (e.g., Class 6)')
+      return
+    }
+    if (!quickName.trim()) {
+      toast.error('Student name is required')
+      return
+    }
+    setIsAppendingSingle(true)
+    try {
+      const result = await appendStudentToClassAction(selectedClass, quickName, quickRoll)
+      if (result.success) {
+        toast.success(result.message)
+        setQuickName('')
+        setQuickRoll('')
+        window.location.reload()
+      } else {
+        toast.error(result.error)
+      }
+    } catch (error) {
+      toast.error('An unexpected error occurred')
+    } finally {
+      setIsAppendingSingle(false)
     }
   }
 
@@ -479,6 +509,14 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             variant="outline"
             buttonText="Template"
           />
+          <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center w-full md:w-auto">
+            <Input placeholder="Student name" value={quickName} onChange={(e) => setQuickName(e.target.value)} className="bg-background border-border text-foreground w-full sm:w-40" />
+            <Input placeholder="Roll no. (optional)" value={quickRoll} onChange={(e) => setQuickRoll(e.target.value)} className="bg-background border-border text-foreground w-full sm:w-32" />
+            <Button onClick={handleAppendSingle} disabled={isAppendingSingle || !selectedClass.trim() || !quickName.trim()} variant="secondary" className="font-bold whitespace-nowrap h-10">
+              {isAppendingSingle ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Users className="w-4 h-4 mr-2" />}
+              Add Student
+            </Button>
+          </div>
           <Button 
             onClick={() => fastAppendInputRef.current?.click()}
             disabled={isFastAppending || !selectedClass.trim()}
