@@ -485,8 +485,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
           />
           <Button
             onClick={openAddStudent}
-            variant="secondary"
-            className="font-bold whitespace-nowrap h-10"
+            className="font-bold whitespace-nowrap h-10 bg-primary text-primary-foreground hover:bg-primary/90"
           >
             <Users className="w-4 h-4 mr-2" />
             Add Student
