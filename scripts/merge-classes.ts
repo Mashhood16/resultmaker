@@ -46,11 +46,6 @@ async function main() {
           }
         }
 
-        await prisma.onlineTest.updateMany({
-          where: { classId: source.id },
-          data: { classId: keep.id }
-        })
-
         const usersWithSourceClass = await prisma.user.findMany({
           where: { classes: { some: { id: source.id } } },
           include: { classes: true }

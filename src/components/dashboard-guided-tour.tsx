@@ -31,7 +31,7 @@ const TOUR_STEPS = [
   {
     icon: PanelLeft,
     title: "3. Clean Daily Sidebar",
-    body: "Your left sidebar now holds only the tools teachers use every day: Overview, Student Roster, Attendance (QR), Manage Data, Online Tests, and Result Wizard.",
+    body: "Your left sidebar now holds only the tools teachers use every day: Overview, Student Roster, Attendance (QR), Manage Data, and Result Wizard.",
     tip: "Use Attendance (QR) to print student QR badges or scan check-ins with any phone.",
   },
   {

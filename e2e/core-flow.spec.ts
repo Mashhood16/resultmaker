@@ -34,11 +34,9 @@ test.describe('Core School Flow: Login -> Upload -> Grade -> WhatsApp', () => {
     await expect(page.getByText(/Import Data/i)).toBeVisible()
     await expect(page.getByText(/Group A \/ B \/ C Total Marks/i)).toBeVisible()
 
-    // 3. Grade / Manual Entry & Online Tests
+    // 3. Grade / Manual Entry
     await page.goto('/dashboard/uploads?tab=manual')
     await expect(page.getByText(/Manual Marks Entry/i)).toBeVisible()
-    await page.goto('/dashboard/online-tests')
-    await expect(page).toHaveURL(/\/dashboard\/online-tests/)
 
     // 4. WhatsApp Queue & Connection
     await page.goto('/dashboard/uploads?tab=queue')

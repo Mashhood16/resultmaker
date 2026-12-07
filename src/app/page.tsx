@@ -30,13 +30,13 @@ export default async function LandingPage() {
             The Future of School Administration
           </div>
           <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-8 text-foreground leading-[1.1]">
-            AI-Powered Grading & <br />
+            Result Management & <br />
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
               Live Leaderboards.
             </span>
           </h1>
           <p className="mt-4 text-xl text-muted-foreground mb-10 leading-relaxed max-w-lg">
-            Cendro Class revolutionizes school administration. Generate tests, auto-grade with AI, and track student performance on beautiful real-time podiums.
+            Cendro Class revolutionizes school administration. Manage scores, track student performance, and share results on beautiful real-time podiums.
           </p>
           <div className="flex flex-col sm:flex-row gap-4">
             <Link href="/dashboard">
@@ -120,7 +120,7 @@ export default async function LandingPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 border-t border-border bg-background/50 backdrop-blur-3xl">
         <div className="text-center mb-16 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-150">
           <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">Everything a school needs</h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">Stop wrestling with manual grading. Cendro Class automates the entire assessment pipeline from online tests to live 3D leaderboards.</p>
+          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">Stop wrestling with spreadsheets. Cendro Class streamlines the entire assessment pipeline from score entry to live 3D leaderboards.</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:auto-rows-[280px]">
@@ -131,8 +131,8 @@ export default async function LandingPage() {
               <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 border bg-blue-500/10 border-blue-500/20">
                 <Zap className="w-7 h-7 text-blue-400" />
               </div>
-              <h3 className="text-2xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">AI Auto-Grading & Feedback</h3>
-              <p className="text-muted-foreground leading-relaxed max-w-md">Let students take tests online. Our AI instantly grades submissions, assigns per-question marks based on your rubric, and provides personalized Roman Urdu feedback with deduction reasoning.</p>
+              <h3 className="text-2xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Manual Grading & Feedback</h3>
+              <p className="text-muted-foreground leading-relaxed max-w-md">Grade tests with our digital pen tool, assign marks per question, and send personalized Roman Urdu feedback via WhatsApp.</p>
             </div>
           </div>
 
@@ -178,6 +178,11 @@ export default async function LandingPage() {
       <footer className="border-t border-border bg-background py-12 text-center relative overflow-hidden">
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/5 blur-[120px] rounded-full pointer-events-none" />
         <p className="text-muted-foreground font-medium relative z-10">© {new Date().getFullYear()} Cendro Class. All rights reserved.</p>
+        <div className="mt-3 flex items-center justify-center gap-4 text-xs text-muted-foreground relative z-10">
+          <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
+          <Link href="/terms" className="hover:text-foreground">Terms</Link>
+          <Link href="/data-deletion" className="hover:text-foreground">Data Deletion</Link>
+        </div>
       </footer>
     </main>
   )

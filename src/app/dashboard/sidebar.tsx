@@ -9,13 +9,13 @@ import {
   UploadCloud,
   LogOut,
   Settings,
-  MonitorPlay,
   BookOpen,
   MessageSquareCode,
   UserCircle,
   Building2,
   ShieldCheck,
-  QrCode
+  QrCode,
+  Download
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 
@@ -24,8 +24,8 @@ const navItems = [
   { name: "Student Roster", href: "/dashboard/roster", icon: Users, roles: ["admin", "school", "teacher"] },
   { name: "Attendance (QR)", href: "/dashboard/attendance", icon: QrCode, roles: ["admin", "school", "teacher"] },
   { name: "Manage Data", href: "/dashboard/uploads", icon: UploadCloud, roles: ["admin", "school", "teacher"] },
-  { name: "Online Tests", href: "/dashboard/online-tests", icon: MonitorPlay, roles: ["admin", "school", "teacher"] },
   { name: "Result Wizard", href: "/dashboard/wizard", icon: FileText, roles: ["admin", "school", "teacher"] },
+  { name: "Data Export", href: "/dashboard/export", icon: Download, roles: ["admin", "school"] },
 ];
 
 export function Sidebar({ role }: { role: string }) {

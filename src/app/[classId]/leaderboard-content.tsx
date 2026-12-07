@@ -19,31 +19,6 @@ export async function LeaderboardContent({ classId, subjectId, availableSubjects
     orderBy: { createdAt: 'asc' }
   })
 
-  const attempts = await prisma.testAttempt.findMany({
-    where: {
-      student: { classId, showInLeaderboard: true },
-      test: { subjectId }
-    },
-    select: {
-      studentId: true,
-      test: { select: { testName: true } },
-      annotatedImage: true,
-      feedback: true,
-      answers: true,
-      questionMarks: true
-    }
-  })
-
-  const attemptDataMap = new Map<string, { image: string | null, feedback: string | null, answers: string | null, questionMarks: any }>()
-  attempts.forEach(a => {
-    attemptDataMap.set(`${a.studentId}_${a.test.testName}`, {
-      image: a.annotatedImage,
-      feedback: a.feedback,
-      answers: a.answers,
-      questionMarks: a.questionMarks
-    })
-  })
-
   // Group by student
   const studentMap = new Map<string, {
     id: string
@@ -102,7 +77,6 @@ export async function LeaderboardContent({ classId, subjectId, availableSubjects
     // Prevent duplicate scores for the same testName if students were merged
     const existingTest = sData.breakdown.find(b => b.testName === score.testName)
     if (!existingTest) {
-      const attemptInfo = attemptDataMap.get(`${score.studentId}_${score.testName}`)
       // Add to breakdown
       sData.breakdown.push({
         testName: score.testName,
@@ -111,10 +85,10 @@ export async function LeaderboardContent({ classId, subjectId, availableSubjects
         total: score.totalMarks,
         percentage: Number(score.percentage.toFixed(2)),
         isAbsent: score.isAbsent,
-        annotatedImage: attemptInfo?.image,
-        feedback: attemptInfo?.feedback,
-        answers: attemptInfo?.answers,
-        questionMarks: attemptInfo?.questionMarks ? (typeof attemptInfo.questionMarks === 'string' ? JSON.parse(attemptInfo.questionMarks) : attemptInfo.questionMarks) : null
+        annotatedImage: null,
+        feedback: null,
+        answers: null,
+        questionMarks: null
       })
 
       // Aggregate Student totals

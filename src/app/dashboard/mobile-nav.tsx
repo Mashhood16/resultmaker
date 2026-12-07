@@ -8,11 +8,11 @@ import {
   FileText, 
   UploadCloud,
   Settings,
-  MonitorPlay,
   BookOpen,
   UserCircle,
   Building2,
-  QrCode
+  QrCode,
+  Download
 } from "lucide-react";
 
 const navItems = [
@@ -20,8 +20,8 @@ const navItems = [
   { name: "Roster", href: "/dashboard/roster", icon: Users, roles: ["admin", "school", "teacher"] },
   { name: "Attendance", href: "/dashboard/attendance", icon: QrCode, roles: ["admin", "school", "teacher"] },
   { name: "Manage", href: "/dashboard/uploads", icon: UploadCloud, roles: ["admin", "school", "teacher"] },
-  { name: "Tests", href: "/dashboard/online-tests", icon: MonitorPlay, roles: ["admin", "school", "teacher"] },
   { name: "Wizard", href: "/dashboard/wizard", icon: FileText, roles: ["admin", "school", "teacher"] },
+  { name: "Export", href: "/dashboard/export", icon: Download, roles: ["admin", "school"] },
 ];
 
 export function MobileNav({ role }: { role: string }) {

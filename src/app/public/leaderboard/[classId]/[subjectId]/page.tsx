@@ -120,12 +120,6 @@ export default async function PublicSubjectLeaderboardPage({
     subjects.sort((a, b) => a.name.localeCompare(b.name))
   }
 
-  // Check for active online tests that students can take
-  const activeTests = await prisma.onlineTest.findMany({
-    where: { classId: classData.id, isActive: true },
-    include: { subject: true }
-  })
-
   return (
     <div className="min-h-screen bg-background text-foreground p-4 md:p-8 selection:bg-primary/30">
       <div className="max-w-7xl mx-auto space-y-8">
@@ -175,30 +169,6 @@ export default async function PublicSubjectLeaderboardPage({
             </Link>
           </div>
         </header>
-
-        {/* Live Tests Banner */}
-        {activeTests.length > 0 && (
-          <div className="bg-primary/10 border border-primary/20 rounded-2xl p-4 md:p-6 flex flex-col md:flex-row items-center justify-between gap-4 shadow-lg">
-            <div>
-              <h3 className="text-lg font-bold text-primary flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-primary animate-ping"></span>
-                Live Online Tests Active
-              </h3>
-              <p className="text-sm text-muted-foreground mt-0.5">
-                Students can enter their access PIN to begin taking their scheduled tests online.
-              </p>
-            </div>
-            <div className="flex gap-2 flex-wrap">
-              {activeTests.map(test => (
-                <Link key={test.id} href={`/${classData.id}/test/${test.id}`}>
-                  <Button className="font-bold shadow-lg shadow-primary/20 rounded-xl">
-                    Take {test.subject.name} Test
-                  </Button>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
 
         <div className="space-y-6">
           {/* Top Level View Toggle (Tests vs Copies) */}

@@ -116,7 +116,6 @@ export async function getSchools() {
         select: {
           classes: true,
           users: true,
-          onlineTests: true,
         },
       },
       classes: {
@@ -142,7 +141,6 @@ export async function getSchools() {
     createdAt: s.createdAt.toISOString(),
     classCount: s._count.classes,
     userCount: s._count.users,
-    testCount: s._count.onlineTests,
     studentCount: s.classes.reduce((sum, c) => sum + c._count.students, 0),
   }))
 }

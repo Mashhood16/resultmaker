@@ -31,7 +31,6 @@ export type AdminSchoolRow = {
   createdAt: string
   classCount: number
   userCount: number
-  testCount: number
   studentCount: number
 }
 
@@ -325,7 +324,7 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
                     </TableCell>
                     <TableCell className="text-xs text-zinc-300">
                       <div>{school.studentCount} students • {school.classCount} classes</div>
-                      <div className="text-zinc-500">{school.userCount} staff/users • {school.testCount} online tests</div>
+                      <div className="text-zinc-500">{school.userCount} staff/users</div>
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1.5 flex-wrap">

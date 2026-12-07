@@ -25,7 +25,6 @@ model School {
   classes            Class[]
   subjects           Subject[]
   users              User[]
-  onlineTests        OnlineTest[]
   materials          ClassMaterial[]
   messageTemplates   MessageTemplate[]
   auditLogs          AuditLog[]
@@ -43,7 +42,6 @@ model Class {
   users             User[]                 @relation("UserClasses")
   students          Student[]
   subjectAccess     TeacherSubjectAccess[]
-  onlineTests       OnlineTest[]
   materials         ClassMaterial[]
   attendanceRecords AttendanceRecord[]
   createdAt         DateTime               @default(now())
@@ -60,7 +58,6 @@ model Subject {
   school        School                 @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   scores        Score[]
   teacherAccess TeacherSubjectAccess[]
-  onlineTests   OnlineTest[]
   materials     ClassMaterial[]
   createdAt     DateTime               @default(now())
   updatedAt     DateTime               @updatedAt
@@ -85,7 +82,6 @@ model Student {
   classId            String
   class              Class           @relation(fields: [classId], references: [id])
   scores             Score[]
-  testAttempts       TestAttempt[]
   badges             Badge[]
   whatsappMessages   WhatsAppQueue[]
   attendanceRecords  AttendanceRecord[]
@@ -131,7 +127,6 @@ model User {
   school        School                 @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   classes       Class[]                @relation("UserClasses")
   subjectAccess TeacherSubjectAccess[]
-  onlineTests   OnlineTest[]
   materials     ClassMaterial[]
 
   createdAt DateTime @default(now())
@@ -149,73 +144,6 @@ model TeacherSubjectAccess {
   subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
 
   @@unique([userId, classId, subjectId])
-}
-
-model OnlineTest {
-  id         String  @id @default(cuid())
-  title      String
-  testName   String // Matches the testName in Score
-  totalMarks Float
-  isActive   Boolean @default(false)
-  schoolId   String
-  teacherId  String?
-  classId    String
-  subjectId  String
-
-  school  School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  teacher User?   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
-  class   Class   @relation(fields: [classId], references: [id], onDelete: Cascade)
-  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-
-  variants TestVariant[]
-  attempts TestAttempt[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model TestVariant {
-  id        String @id @default(cuid())
-  testId    String
-  name      String
-  accessPin String
-  content   String // HTML/Rich text questions
-
-  test      OnlineTest    @relation(fields: [testId], references: [id], onDelete: Cascade)
-  attempts  TestAttempt[]
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
-
-  @@unique([testId, accessPin])
-}
-
-enum AttemptStatus {
-  NOT_STARTED
-  IN_PROGRESS
-  SUBMITTED
-  GRADED
-}
-
-model TestAttempt {
-  id        String @id @default(cuid())
-  studentId String
-  testId    String
-  variantId String
-
-  status         AttemptStatus @default(IN_PROGRESS)
-  answers        String? // JSON or HTML of answers
-  annotatedImage String? // Cloudinary URL for graded image
-  obtainedMarks  Float?
-  questionMarks  Json?
-  feedback       String?
-
-  student   Student     @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  test      OnlineTest  @relation(fields: [testId], references: [id], onDelete: Cascade)
-  variant   TestVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
-
-  @@unique([studentId, testId]) // Only one attempt per test
 }
 
 model Badge {

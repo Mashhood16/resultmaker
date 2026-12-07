@@ -15,7 +15,7 @@ export const BILLING_PLANS: BillingPlan[] = [
     name: "Starter School",
     pricePkr: 4900,
     priceLabel: "PKR 4,900/mo",
-    description: "Essential leaderboards, WhatsApp alerts, and online tests for growing schools.",
+    description: "Essential leaderboards, WhatsApp alerts, and reporting for growing schools.",
     features: [
       "Up to 300 students",
       "Automated WhatsApp result & copy alerts",
