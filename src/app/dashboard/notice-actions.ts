@@ -105,7 +105,7 @@ export async function sendParentNoticeAction(data: {
           const footer = formatMessageTemplate(messageTemplates.MESSAGE_FOOTER, {
             schoolName: senderName
           })
-          if (footer && footer.trim()) {
+          if (footer && footer.trim() && !finalMessage.trimEnd().endsWith(footer.trim())) {
             finalMessage += `\n\n${footer.trim()}`
           }
         }

@@ -525,7 +525,7 @@ export async function sendReportSummariesToParents(params: {
       `\n\n*Mashwara:* ${advice}`
 
     const footerText = formatMessageTemplate(messageTemplates.MESSAGE_FOOTER, { schoolName: senderName })
-    if (footerText && footerText.trim()) {
+    if (footerText && footerText.trim() && !msg.trimEnd().endsWith(footerText.trim())) {
       msg += `\n\n${footerText.trim()}`
     }
     for (const phone of phones) {

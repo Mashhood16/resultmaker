@@ -256,7 +256,7 @@ export async function uploadCopyCheckingAction(formData: FormData) {
           }
 
           const footerText = formatMessageTemplate(messageTemplates.MESSAGE_FOOTER, { schoolName: senderName })
-          if (footerText && footerText.trim()) {
+          if (footerText && footerText.trim() && !urduMessage.trimEnd().endsWith(footerText.trim())) {
             urduMessage += `\n\n${footerText.trim()}`
           }
 
@@ -588,7 +588,7 @@ export async function saveInteractiveCopyChecksAction(data: {
           }
           
           const footerText = formatMessageTemplate(messageTemplates.MESSAGE_FOOTER, { schoolName: senderName })
-          if (footerText && footerText.trim()) {
+          if (footerText && footerText.trim() && !urduMessage.trimEnd().endsWith(footerText.trim())) {
             urduMessage += `\n\n${footerText.trim()}`
           }
 

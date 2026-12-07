@@ -160,7 +160,7 @@ export async function uploadManualMarksAction(data: {
         }
         
         const footerText = formatMessageTemplate(messageTemplates.MESSAGE_FOOTER, { schoolName: senderName });
-        if (footerText && footerText.trim()) {
+        if (footerText && footerText.trim() && !urduMessage.trimEnd().endsWith(footerText.trim())) {
           urduMessage += `\n\n${footerText.trim()}`;
         }
         
