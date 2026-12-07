@@ -302,7 +302,7 @@ export function WhatsAppConnector({
             ) : (
               <div className="flex flex-col items-center">
                 <div className="bg-white p-4 rounded-xl shadow-lg border border-border/50 mb-4">
-                  <img src={qrCode} alt="WhatsApp QR Code" className="w-64 h-64" />
+                                    <img /* eslint-disable-line @next/next/no-img-element */ src={qrCode} alt="WhatsApp QR Code" className="w-64 h-64" />
                 </div>
                 <p className="text-sm font-medium text-foreground flex items-center gap-2">
                   <QrCode className="w-4 h-4" /> Open WhatsApp {'>'} Linked Devices {'>'} Link a Device

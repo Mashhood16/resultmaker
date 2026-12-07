@@ -288,7 +288,7 @@ export function StudentDetailsModal({
 
                           {test.annotatedImage ? (
                             <div className="flex justify-center bg-zinc-950 rounded-xl p-3 border border-border overflow-hidden">
-                              <img src={test.annotatedImage} alt="Graded Test" className="max-w-full h-auto object-contain rounded-lg shadow-lg" />
+                                                            <img /* eslint-disable-line @next/next/no-img-element */ src={test.annotatedImage} alt="Graded Test" className="max-w-full h-auto object-contain rounded-lg shadow-lg" />
                             </div>
                           ) : test.answers ? (
                             <div className="bg-muted/20 rounded-xl p-4 border border-border overflow-hidden prose prose-invert max-w-none text-xs sm:text-sm text-foreground">

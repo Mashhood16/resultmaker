@@ -300,6 +300,7 @@ export default function GradingClient({ attempt, test, variant, student }: any) 
                 className="relative border rounded-xl overflow-hidden bg-white min-h-[800px] h-auto select-none"
               >
                 {attempt.annotatedImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={attempt.annotatedImage} alt="Graded Snapshot" className="w-full h-auto block pointer-events-none" crossOrigin="anonymous" />
                 ) : (
                   <div className="p-8 prose prose-sm md:prose-base max-w-none text-black pointer-events-none">
