@@ -239,57 +239,13 @@ export default function GradingClient({ attempt, test, variant, student }: any) 
         <div className="flex items-center gap-4">
           <div className="flex-1 flex flex-col gap-2">
             <Label>Grading Rubric / Answer Key (Optional)</Label>
-            <Textarea 
-              placeholder="e.g. 5 marks for correct formula, 5 marks for final answer..." 
-              value={rubric} 
+            <Textarea
+              placeholder="e.g. 5 marks for correct formula, 5 marks for final answer..."
+              value={rubric}
               onChange={e => setRubric(e.target.value)}
               className="min-h-[60px]"
             />
           </div>
-          <Button 
-            variant="secondary" 
-            className="bg-indigo-500/10 text-indigo-500 hover:bg-indigo-500/20 shadow-none border-0 mt-auto mb-1"
-            onClick={async () => {
-              const toastId = toast.loading('AI is reviewing submission...')
-              try {
-                const res = await fetch('/api/ai/grade-submission', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ 
-                    imageUrl: attempt.annotatedImage || undefined,
-                    textAnswers: !attempt.annotatedImage ? attempt.answers : undefined,
-                    totalMarks: test.totalMarks,
-                    testTitle: test.title,
-                    questionPaper: test.content,
-                    rubric: rubric
-                  })
-                })
-                const data = await res.json()
-                if (res.ok) {
-                  setMarks(data.obtainedMarks?.toString() || '')
-                  
-                  let combinedFeedback = data.overallFeedback || ''
-                  
-                  if (data.questionBreakdown && Array.isArray(data.questionBreakdown)) {
-                    const qMarks = data.questionBreakdown.map((q: any) => q.marks?.toString() || '0')
-                    setQuestionMarks(qMarks)
-                    
-                    const qFeedback = data.questionBreakdown.map((q: any, i: number) => `Q${i+1} (${q.marks} marks): ${q.feedback}`).join('\n')
-                    combinedFeedback = combinedFeedback ? `${combinedFeedback}\n\n${qFeedback}` : qFeedback
-                  }
-                  
-                  setFeedback(combinedFeedback)
-                  toast.success('AI grading complete! Please review.', { id: toastId })
-                } else {
-                  throw new Error(data.error)
-                }
-              } catch (err: any) {
-                toast.error(err.message || 'AI grading failed', { id: toastId })
-              }
-            }}
-          >
-            ✨ Auto-Grade with AI
-          </Button>
           <div className="flex items-center gap-2">
             <Label>Marks:</Label>
             <Input 
