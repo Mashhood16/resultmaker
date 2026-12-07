@@ -50,7 +50,7 @@ export async function sendParentNoticeAction(data: {
 
     const authRes = await requireSchoolOrTeacherAccess(classRecord.name, data.classId)
     const schoolId = authRes.schoolId
-    const accountId = session.user.id
+    const accountId = session.user.role === 'teacher' ? `teacher_${session.user.id}` : (session.user.role === 'school' ? `school_${schoolId}` : session.user.id)
     const senderName = await resolveMessageSenderName({
       schoolId,
       userId: session.user.id,

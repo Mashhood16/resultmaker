@@ -44,7 +44,7 @@ export async function uploadManualMarksAction(data: {
 
   try {
     const schoolId = session.user.role === 'school' ? session.user.id : session.user.schoolId
-    const accountId = session.user.id
+    const accountId = session.user.role === 'teacher' ? `teacher_${session.user.id}` : (session.user.role === 'school' ? `school_${schoolId}` : session.user.id)
     const senderName = await resolveMessageSenderName({
       schoolId,
       userId: session.user.id,
