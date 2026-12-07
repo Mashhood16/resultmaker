@@ -352,7 +352,6 @@ export function ManualEntryForm({
                       />
                     </div>
                   </div>
-                  )}
 
                   {useGroupTotals && (
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-3 rounded-xl border border-amber-500/20 bg-background/50">
