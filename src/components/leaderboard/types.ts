@@ -21,6 +21,7 @@ export type StudentBreakdownItem = {
 export type StudentScore = {
   id: string
   rank: number
+  overallRank?: number | null
   previousRank?: number | null
   rankChange?: number | null
   name: string

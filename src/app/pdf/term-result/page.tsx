@@ -57,7 +57,7 @@ export default async function TermResultPDFPage({
   })
 
   if (!targetClass) {
-    return <div className="p-8 text-center text-red-500">Class "{className}" not found for this school.</div>
+    return <div className="p-8 text-center text-red-500">Class &quot;{className}&quot; not found for this school.</div>
   }
 
   if (role === 'teacher') {

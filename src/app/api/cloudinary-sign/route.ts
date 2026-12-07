@@ -10,7 +10,7 @@ cloudinary.config({
 
 export async function GET() {
   const session = await auth()
-  if (!session?.user || !['teacher', 'school', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !['teacher', 'school', 'admin'].includes(session.user.role as string)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
   }
 

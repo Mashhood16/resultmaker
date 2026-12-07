@@ -87,7 +87,7 @@ export function ManageDataView() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="space-y-2">
               <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Class</label>
-              <Select value={classId} onValueChange={setClassId}>
+              <Select value={classId} onValueChange={(v) => setClassId(v ?? '')}>
                 <SelectTrigger className="bg-background/40 border-border text-foreground h-12">
                   <SelectValue placeholder="Select a class">
                     {options.classes.find(c => c.id === classId)?.name || 'Select a class'}
@@ -103,7 +103,7 @@ export function ManageDataView() {
 
             <div className="space-y-2">
               <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Subject</label>
-              <Select value={subjectId} onValueChange={setSubjectId}>
+              <Select value={subjectId} onValueChange={(v) => setSubjectId(v ?? '')}>
                 <SelectTrigger className="bg-background/40 border-border text-foreground h-12">
                   <SelectValue placeholder="Select a subject">
                     {options.subjects.find(s => s.id === subjectId)?.name || 'Select a subject'}
@@ -119,7 +119,7 @@ export function ManageDataView() {
 
             <div className="space-y-2">
               <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Test Name</label>
-              <Select value={testName} onValueChange={setTestName}>
+              <Select value={testName} onValueChange={(v) => setTestName(v ?? '')}>
                 <SelectTrigger className="bg-background/40 border-border text-foreground h-12">
                   <SelectValue placeholder="Select a test">
                     {testName || 'Select a test'}

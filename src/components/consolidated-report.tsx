@@ -485,12 +485,12 @@ export function ConsolidatedReport({
                   <Tooltip 
                     cursor={{ fill: '#ffffff08' }}
                     contentStyle={{ backgroundColor: '#09090b', borderColor: '#27272a', borderRadius: '16px', color: '#fff', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.5)', padding: '16px' }}
-                    formatter={(val: number, name: string, item: any) => [
+                    formatter={((val: number, name: string, item: any) => [
                       item.payload.total > 0
                         ? `${val}% (${item.payload.obtained} / ${item.payload.total} marks)`
                         : `${val}%`,
                       `Total Score (#${item.payload.rank})`
-                    ]}
+                    ]) as any}
                   />
                   <Bar 
                     dataKey="score" 
@@ -501,7 +501,7 @@ export function ConsolidatedReport({
                     <LabelList 
                       dataKey="score" 
                       position="top" 
-                      formatter={(val: number) => `${val}%`} 
+                      formatter={((val: number) => `${val}%`) as any} 
                       fill={barLabelFill} 
                       fontSize={students.length > 15 ? 9 : 11} 
                       fontWeight="black" 
@@ -577,7 +577,7 @@ export function ConsolidatedReport({
                   <Tooltip 
                     contentStyle={{ backgroundColor: '#09090b', borderColor: '#27272a', borderRadius: '16px', color: '#fff', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.5)', padding: '16px' }}
                     itemStyle={{ fontWeight: 'bold', fontSize: '14px', padding: '4px 0' }}
-                    formatter={(val: number, name: string, item: any) => {
+                    formatter={((val: number, name: string, item: any) => {
                       if (name === 'Class Average') {
                         return [`${val}% (Benchmark)`, 'Class Average']
                       }
@@ -596,7 +596,7 @@ export function ConsolidatedReport({
                         return ['Absent (0%)', name]
                       }
                       return [`${val}%`, name]
-                    }}
+                    }) as any}
                   />
 
                   {/* Class Average Benchmark Line */}

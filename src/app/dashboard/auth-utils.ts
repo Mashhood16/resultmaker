@@ -15,7 +15,7 @@ export async function requireSchoolOrTeacherAccess(className?: string, classId?:
       schoolId: null,
       session,
       isTeacher: false,
-      classIds: [],
+      classIds: [] as string[],
       isAdmin: true
     }
   }
@@ -72,7 +72,7 @@ export async function requireSchoolOrTeacherAccess(className?: string, classId?:
     schoolId, 
     session,
     isTeacher: role === 'teacher',
-    classIds: role === 'teacher' ? session.user.classIds || [] : [],
+    classIds: (role === 'teacher' ? session.user.classIds || [] : []) as string[],
     isAdmin: false
   }
 }

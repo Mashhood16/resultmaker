@@ -111,7 +111,7 @@ export async function uploadCopyCheckingAction(formData: FormData) {
   const senderMode = (formData.get('senderMode') as string | null) || 'personal'
   try {
     const authRes = await requireSchoolOrTeacherAccess(className, undefined, subjectName)
-    schoolId = authRes.schoolId
+    schoolId = authRes.schoolId as string
     accountId = authRes.session.user.id
     senderName = await resolveMessageSenderName({
       schoolId,
@@ -139,7 +139,7 @@ export async function uploadCopyCheckingAction(formData: FormData) {
     
     const rawData = xlsx.utils.sheet_to_json(worksheet, { blankrows: false })
     
-    const validatedData = []
+    const validatedData: any[] = []
     const DANGEROUS_KEYS = ['__proto__', 'constructor', 'prototype']
 
     for (const rawRow of rawData as any[]) {
@@ -191,7 +191,7 @@ export async function uploadCopyCheckingAction(formData: FormData) {
       }
 
       const subjectRecord = await tx.subject.upsert({
-        where: { name_schoolId: { name: subjectName, schoolId } },
+        where: { name_schoolId: { name: subjectName, schoolId: schoolId as string } },
         update: {},
         create: { name: subjectName, schoolId }
       })
@@ -278,7 +278,7 @@ export async function uploadCopyCheckingAction(formData: FormData) {
         // Also save to NotebookCheck permanently!
         if (student) {
           const subject = await tx.subject.findUnique({
-            where: { name_schoolId: { name: subjectName, schoolId } }
+            where: { name_schoolId: { name: subjectName, schoolId: schoolId as string } }
           })
           
           if (subject) {
@@ -351,7 +351,7 @@ export async function getStudentsForCopyCheckAction(
     if (!classRecord) throw new Error('Class not found')
     
     const authRes = await requireSchoolOrTeacherAccess(classRecord.name, classId, subjectName)
-    const schoolId = authRes.schoolId
+    const schoolId = authRes.schoolId as string as string
 
     const students = await prisma.student.findMany({
       where: { classId },
@@ -374,7 +374,7 @@ export async function getStudentsForCopyCheckAction(
     }
 
     const subject = await prisma.subject.findUnique({
-      where: { name_schoolId: { name: subjectName, schoolId } }
+      where: { name_schoolId: { name: subjectName, schoolId: schoolId as string } }
     })
 
     if (!subject) {
@@ -470,7 +470,7 @@ export async function saveInteractiveCopyChecksAction(data: {
     if (!classRecord) throw new Error('Class not found')
 
     const authRes = await requireSchoolOrTeacherAccess(classRecord.name, data.classId, data.subjectName)
-    const schoolId = authRes.schoolId
+    const schoolId = authRes.schoolId as string as string
     const accountId = session.user.id
     const senderName = await resolveMessageSenderName({
       schoolId,
@@ -486,7 +486,7 @@ export async function saveInteractiveCopyChecksAction(data: {
 
     await prisma.$transaction(async (tx) => {
       const subject = await tx.subject.upsert({
-        where: { name_schoolId: { name: data.subjectName, schoolId } },
+        where: { name_schoolId: { name: data.subjectName, schoolId: schoolId as string } },
         update: {},
         create: { name: data.subjectName, schoolId }
       })
@@ -573,9 +573,7 @@ export async function saveInteractiveCopyChecksAction(data: {
           }
 
           let urduMessage = ''
-          if (check.status === 'C') {
-            urduMessage = formatMessageTemplate(messageTemplates.COPY_COMPLETE, copyVars)
-          } else if (check.status === 'I') {
+          if (check.status === 'I') {
             urduMessage = buildIncompleteMessage({
               template: messageTemplates.COPY_INCOMPLETE,
               ...copyVars,

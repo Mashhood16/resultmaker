@@ -17,6 +17,7 @@ function safeCompare(a: string, b: string): boolean {
 
 declare module "next-auth" {
   interface User {
+    username?: string
     role?: string
     schoolId?: string
     classIds?: string[]
@@ -26,6 +27,7 @@ declare module "next-auth" {
   interface Session {
     user: {
       id: string
+      username?: string
       role?: string
       name?: string | null
       schoolId?: string

@@ -40,7 +40,7 @@ export function ClassTrendChart({ data }: { data: ChartData[] }) {
               border: 'none',
               boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
             }}
-            formatter={(value: number) => [`${value}%`, 'Average']}
+            formatter={((value: number) => [`${value}%`, 'Average']) as any}
             labelStyle={{ color: isDark ? '#ccc' : '#666', marginBottom: '4px' }}
           />
           <Line 

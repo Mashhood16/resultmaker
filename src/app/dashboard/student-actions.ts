@@ -43,8 +43,9 @@ export async function uploadStudentRosterAction(formData: FormData) {
   const defaultClassName = formData.get('className') as string | null
 
   let schoolId: string
+  let authRes: any
   try {
-    const authRes = await requireSchoolOrTeacherAccess(defaultClassName || undefined)
+    authRes = await requireSchoolOrTeacherAccess(defaultClassName || undefined)
     schoolId = authRes.schoolId
   } catch (e: any) {
     return { success: false, error: e.message }
@@ -68,7 +69,7 @@ export async function uploadStudentRosterAction(formData: FormData) {
     const worksheet = workbook.Sheets[sheetName]
     
     const rawData = xlsx.utils.sheet_to_json(worksheet, { blankrows: false })
-    const validatedData = []
+    const validatedData: any[] = []
     const DANGEROUS_KEYS = ['__proto__', 'constructor', 'prototype']
 
     for (const rawRow of rawData as any[]) {
@@ -443,10 +444,10 @@ export async function renumberClassAction(className: string) {
     }
 
     const authRes = await requireSchoolOrTeacherAccess(className.trim())
-    const schoolId = authRes.schoolId
+    const schoolId = authRes.schoolId as string
 
     const targetClass = await prisma.class.findUnique({
-      where: { name_schoolId: { name: className.trim(), schoolId } }
+      where: { name_schoolId: { name: className.trim(), schoolId: schoolId as string } }
     })
 
     if (!targetClass) {
@@ -514,7 +515,7 @@ export async function bulkMoveStudentsAction(studentIds: string[], targetClassNa
     }
 
     const authRes = await requireSchoolOrTeacherAccess(targetClassName.trim())
-    const schoolId = authRes.schoolId
+    const schoolId = authRes.schoolId as string
 
     if (authRes.isTeacher) {
       // Verify that all students being moved currently belong to classes this teacher is assigned to
@@ -539,7 +540,7 @@ export async function bulkMoveStudentsAction(studentIds: string[], targetClassNa
     await prisma.$transaction(async (tx) => {
       // Find or create the target class
       const targetClass = await tx.class.upsert({
-        where: { name_schoolId: { name: targetClassName.trim(), schoolId } },
+        where: { name_schoolId: { name: targetClassName.trim(), schoolId: schoolId as string } },
         update: {},
         create: { name: targetClassName.trim(), schoolId }
       })
@@ -694,10 +695,10 @@ export async function deleteAllStudentsInClassAction(className: string) {
     }
 
     const authRes = await requireSchoolOrTeacherAccess(className.trim())
-    const schoolId = authRes.schoolId
+    const schoolId = authRes.schoolId as string
 
     const targetClass = await prisma.class.findUnique({
-      where: { name_schoolId: { name: className.trim(), schoolId } }
+      where: { name_schoolId: { name: className.trim(), schoolId: schoolId as string } }
     })
 
     if (!targetClass) {
@@ -733,7 +734,7 @@ export async function uploadSpecificClassRosterAction(formData: FormData) {
 
   try {
     const authRes = await requireSchoolOrTeacherAccess(className.trim());
-    const schoolId = authRes.schoolId;
+    const schoolId = authRes.schoolId as string;
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
@@ -746,7 +747,7 @@ export async function uploadSpecificClassRosterAction(formData: FormData) {
     const DANGEROUS_KEYS = ['__proto__', 'constructor', 'prototype'];
 
     const targetClass = await prisma.class.upsert({
-      where: { name_schoolId: { name: className.trim(), schoolId } },
+      where: { name_schoolId: { name: className.trim(), schoolId: schoolId as string } },
       update: {},
       create: { name: className.trim(), schoolId }
     });
@@ -759,7 +760,7 @@ export async function uploadSpecificClassRosterAction(formData: FormData) {
         row[cleanKey] = value;
       }
 
-      function findKey(r: Record<string, any>, possibleKeys: string[]) {
+      const findKey = (r: Record<string, any>, possibleKeys: string[]) => {
         const keys = Object.keys(r);
         return keys.find(k => possibleKeys.some(pk => k.includes(pk)));
       }
@@ -817,9 +818,9 @@ export async function uploadContactsAction(formData: FormData, className: string
     
     await prisma.$transaction(async (tx) => {
       const classRecord = await tx.class.upsert({
-        where: { name_schoolId: { name: className.trim(), schoolId: authRes.schoolId } },
+        where: { name_schoolId: { name: className.trim(), schoolId: authRes.schoolId as string } },
         update: {},
-        create: { name: className.trim(), schoolId: authRes.schoolId }
+        create: { name: className.trim(), schoolId: authRes.schoolId as string }
       })
 
       const DANGEROUS_KEYS = ['__proto__', 'constructor', 'prototype']

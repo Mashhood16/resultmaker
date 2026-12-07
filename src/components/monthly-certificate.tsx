@@ -93,7 +93,7 @@ export function MonthlyCertificate({ monthName, className, subjectName, topStude
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
+      <DialogTrigger>
         <Button variant="outline" className="bg-amber-600/10 text-amber-500 border-amber-500/30 hover:bg-amber-600/20 shadow-sm whitespace-nowrap">
           {buttonLabel || (
             <>

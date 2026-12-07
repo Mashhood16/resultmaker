@@ -183,7 +183,7 @@ export default function TestWizardClient({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Class</Label>
-              <Select value={classId} onValueChange={(val) => { setClassId(val); setSubjectId('') }}>
+              <Select value={classId} onValueChange={(val) => { setClassId(val ?? ''); setSubjectId('') }}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select class">
                     {classes.find(c => c.id === classId)?.name}
@@ -196,7 +196,7 @@ export default function TestWizardClient({
             </div>
             <div className="space-y-2">
               <Label>Subject</Label>
-              <Select value={subjectId} onValueChange={setSubjectId} disabled={!classId}>
+              <Select value={subjectId} onValueChange={(v) => setSubjectId(v ?? '')} disabled={!classId}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select subject">
                     {availableSubjects.find(s => s.id === subjectId)?.name}

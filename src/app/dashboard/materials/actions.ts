@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache'
 
 export async function getTeacherClassesAndSubjects() {
   const session = await auth()
-  if (!session?.user || !['teacher', 'school'].includes(session.user.role)) {
+  if (!session?.user || !['teacher', 'school'].includes(session.user.role as string)) {
     throw new Error('Unauthorized')
   }
 
@@ -53,7 +53,7 @@ export async function createMaterial(data: {
   topic?: string
 }) {
   const session = await auth()
-  if (!session?.user || !['teacher', 'school'].includes(session.user.role)) {
+  if (!session?.user || !['teacher', 'school'].includes(session.user.role as string)) {
     throw new Error('Unauthorized')
   }
 
@@ -97,7 +97,7 @@ export async function createMaterial(data: {
 
 export async function deleteMaterial(materialId: string) {
   const session = await auth()
-  if (!session?.user || !['teacher', 'school'].includes(session.user.role)) {
+  if (!session?.user || !['teacher', 'school'].includes(session.user.role as string)) {
     throw new Error('Unauthorized')
   }
 
@@ -131,7 +131,7 @@ export async function deleteMaterial(materialId: string) {
 
 export async function getTeacherMaterials() {
   const session = await auth()
-  if (!session?.user || !['teacher', 'school'].includes(session.user.role)) {
+  if (!session?.user || !['teacher', 'school'].includes(session.user.role as string)) {
     throw new Error('Unauthorized')
   }
 

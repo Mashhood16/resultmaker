@@ -25,7 +25,7 @@ export function WhatsAppQueueClearButton() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+      <DropdownMenuTrigger>
         <Button variant="outline" disabled={isClearing} className="border-red-500/20 text-red-500 hover:bg-red-500/10 hover:text-red-600">
           <Trash2 className="w-4 h-4 mr-2" />
           Clear Queue

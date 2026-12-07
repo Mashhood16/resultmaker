@@ -1,6 +1,5 @@
 import React from 'react'
 import { ComprehensiveStudentScore } from '@/app/actions/result-card-actions'
-import { SubjectConfig } from './result-card-modal'
 
 interface FederalResultCardProps {
   students: ComprehensiveStudentScore[]

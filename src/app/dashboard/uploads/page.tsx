@@ -29,7 +29,7 @@ export default async function UploadsPage({
   if (role !== 'school' && role !== 'teacher') {
     redirect('/')
   }
-  const schoolId = role === 'school' ? session.user.id : session.user.schoolId
+  const schoolId = (role === 'school' ? session.user.id : session.user.schoolId) as string
 
   const rawClasses = await prisma.class.findMany({
     where: { 
@@ -185,7 +185,7 @@ export default async function UploadsPage({
             <WhatsAppQueueView 
               accountId={session.user.id} 
               accountName={session.user.name || (role === 'school' ? 'School Admin' : 'Teacher')} 
-              isAdmin={role === 'school' || role === 'admin'} 
+              isAdmin={role === 'school'} 
             />
           </TabsContent>
           

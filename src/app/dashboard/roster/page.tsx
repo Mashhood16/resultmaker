@@ -15,7 +15,7 @@ export default async function RosterPage() {
     redirect('/')
   }
 
-  const schoolId = role === 'school' ? session.user.id : session.user.schoolId
+  const schoolId = (role === 'school' ? session.user.id : session.user.schoolId) as string
   
   let rawStudents = []
   if (role === 'teacher') {

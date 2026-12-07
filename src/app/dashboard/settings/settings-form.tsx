@@ -115,7 +115,7 @@ export function SchoolSettingsForm({
       }
 
       let best: { count: number; rSum: number; gSum: number; bSum: number } | null = null;
-      for (const entry of counts.values()) {
+      for (const entry of Array.from(counts.values())) {
         if (!best || entry.count > best.count) best = entry;
       }
       if (!best) return null;

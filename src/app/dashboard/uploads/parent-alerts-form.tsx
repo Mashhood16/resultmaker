@@ -789,7 +789,7 @@ export function ParentAlertsForm({
                         Strict Clause: Disallow Class Entry If Not Complied With
                       </span>
                       <span className="text-[11px] text-muted-foreground block mt-0.5">
-                        Appends: <em>"Bache ko class mein baithne ki ijazat nahi di jaye gi"</em> (بچے کو کلاس میں بیٹھنے کی اجازت نہیں ہوگی).
+                        Appends: <em>&quot;Bache ko class mein baithne ki ijazat nahi di jaye gi&quot;</em> (بچے کو کلاس میں بیٹھنے کی اجازت نہیں ہوگی).
                       </span>
                     </div>
                   </label>
@@ -975,7 +975,7 @@ export function ParentAlertsForm({
                   <Sparkles className="w-3.5 h-3.5 text-primary" />
                   Click to insert placeholder tags into message:
                 </span>
-                <span className="text-[11px] text-muted-foreground/80">Each parent receives their child's details</span>
+                <span className="text-[11px] text-muted-foreground/80">Each parent receives their child&apos;s details</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {[
@@ -1062,7 +1062,7 @@ export function ParentAlertsForm({
             <div className="text-xs text-muted-foreground flex items-center gap-2">
               <Info className="w-4 h-4 text-primary shrink-0" />
               <span>
-                Notices will be dispatched to all registered parent numbers under your account's active WhatsApp session.
+                Notices will be dispatched to all registered parent numbers under your account&apos;s active WhatsApp session.
               </span>
             </div>
 

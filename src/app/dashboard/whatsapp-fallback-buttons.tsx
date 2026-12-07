@@ -15,6 +15,10 @@ export function WhatsAppBatchFallbackButton() {
       onClick={() => {
         startTransition(async () => {
           const res = await triggerBatchFallbackAction()
+          if ('error' in res) {
+            toast.error(res.error)
+            return
+          }
           if (res.total === 0) {
             toast.info('No failed or stale pending messages need fallback.')
           } else {

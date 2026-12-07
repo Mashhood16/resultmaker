@@ -38,7 +38,7 @@ export default async function DashboardOverview() {
   // Teacher or School logic
   const schoolId = role === 'school' ? session.user.id : session.user.schoolId
   
-  let rawClasses = []
+  let rawClasses: any[] = []
   if (role === 'school' && schoolId) {
     rawClasses = await prisma.class.findMany({
       where: { schoolId },

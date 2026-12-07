@@ -168,7 +168,7 @@ export function MaterialsClient({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label>Class</Label>
-                <Select value={selectedClass} onValueChange={(v) => { setSelectedClass(v); setSelectedSubject('general') }}>
+                <Select value={selectedClass} onValueChange={(v) => { setSelectedClass(v ?? ''); setSelectedSubject('general') }}>
                   <SelectTrigger><SelectValue placeholder="Select Class" /></SelectTrigger>
                   <SelectContent>
                     {classes.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
@@ -177,7 +177,7 @@ export function MaterialsClient({
               </div>
               <div className="space-y-2">
                 <Label>Subject (Optional)</Label>
-                <Select value={selectedSubject} onValueChange={setSelectedSubject} disabled={!selectedClass}>
+                <Select value={selectedSubject} onValueChange={(v) => setSelectedSubject(v ?? '')} disabled={!selectedClass}>
                   <SelectTrigger><SelectValue placeholder="Select Subject" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="general">-- General Class Material --</SelectItem>
@@ -216,7 +216,7 @@ export function MaterialsClient({
               <div className="space-y-2 p-4 border rounded-xl bg-card">
                 <Label>{resourceType === 'YOUTUBE' ? 'YouTube Video URL' : 'Google Drive Shareable Link'}</Label>
                 <Input type="url" required={resourceType !== 'UPLOAD'} value={externalUrl} onChange={e => setExternalUrl(e.target.value)} placeholder="https://" />
-                {resourceType === 'GOOGLE_DRIVE' && <p className="text-xs text-muted-foreground mt-1">Make sure link sharing is set to "Anyone with the link".</p>}
+                {resourceType === 'GOOGLE_DRIVE' && <p className="text-xs text-muted-foreground mt-1">Make sure link sharing is set to &quot;Anyone with the link&quot;.</p>}
               </div>
             )}
 

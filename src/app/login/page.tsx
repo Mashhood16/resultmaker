@@ -46,7 +46,7 @@ export default function LoginPage() {
               Welcome Back
             </CardTitle>
             <CardDescription className="text-muted-foreground text-center text-base">
-              Sign in to manage your school's results.
+              Sign in to manage your school&apos;s results.
             </CardDescription>
           </CardHeader>
           <CardContent className="px-8 pb-10">

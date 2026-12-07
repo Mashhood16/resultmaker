@@ -68,7 +68,7 @@ export function UploadContactsForm({ classes }: { classes: { id: string, name: s
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="className" className="text-muted-foreground font-semibold text-xs uppercase tracking-wider">Select Class</Label>
-              <Select value={selectedClass} onValueChange={setSelectedClass}>
+              <Select value={selectedClass} onValueChange={(v) => setSelectedClass(v ?? '')}>
                 <SelectTrigger className="bg-transparent border-border text-foreground focus-visible:ring-green-500/50 focus-visible:border-green-500 transition-all rounded-xl h-12 px-4 shadow-inner">
                   <SelectValue placeholder="Select a class..." />
                 </SelectTrigger>

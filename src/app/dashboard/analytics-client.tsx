@@ -102,7 +102,7 @@ export function AnalyticsClient({ scores, classes }: { scores: ScoreData[], clas
   return (
     <div className="flex flex-col gap-4 mb-10">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <Tabs value={selectedClass} onValueChange={setSelectedClass} className="w-full sm:w-auto">
+        <Tabs value={selectedClass} onValueChange={(v) => setSelectedClass(v ?? '')} className="w-full sm:w-auto">
           <TabsList className="flex flex-wrap h-auto justify-start">
             <TabsTrigger value="all">All Classes</TabsTrigger>
             {classes.map(c => (
@@ -112,7 +112,7 @@ export function AnalyticsClient({ scores, classes }: { scores: ScoreData[], clas
         </Tabs>
 
         {availableSubjects.length > 0 && (
-          <Select value={selectedSubject} onValueChange={setSelectedSubject}>
+          <Select value={selectedSubject} onValueChange={(v) => setSelectedSubject(v ?? '')}>
             <SelectTrigger className="w-[180px]">
               <SelectValue placeholder="Filter by subject" />
             </SelectTrigger>

@@ -58,12 +58,12 @@ export async function createOnlineTest(data: {
 
   // Validate that the target class and subject belong to this school
   const targetClass = await prisma.class.findFirst({
-    where: { id: data.classId, schoolId: access.schoolId }
+    where: { id: data.classId, schoolId: access.schoolId as string }
   })
   if (!targetClass) throw new Error('Class not found in your school')
 
   const targetSubject = await prisma.subject.findFirst({
-    where: { id: data.subjectId, schoolId: access.schoolId }
+    where: { id: data.subjectId, schoolId: access.schoolId as string }
   })
   if (!targetSubject) throw new Error('Subject not found in your school')
 
@@ -72,7 +72,7 @@ export async function createOnlineTest(data: {
       title: data.title.trim(),
       testName: data.testName.trim(),
       totalMarks: data.totalMarks,
-      schoolId: access.schoolId,
+      schoolId: access.schoolId as string,
       teacherId: session.user.role === 'teacher' ? session.user.id : null,
       classId: data.classId,
       subjectId: data.subjectId,

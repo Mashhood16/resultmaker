@@ -12,7 +12,7 @@ import dynamic from 'next/dynamic'
 import { ReactSketchCanvas, ReactSketchCanvasRef } from 'react-sketch-canvas'
 import { sanitizeHtml } from '@/lib/sanitize'
 
-const ReactQuill = dynamic(() => import('react-quill'), { ssr: false })
+const ReactQuill = dynamic(() => import("react-quill"), { ssr: false }) as any
 import 'react-quill/dist/quill.snow.css'
 import 'katex/dist/katex.min.css'
 import katex from 'katex'
@@ -155,7 +155,7 @@ export default function TestTakingClient({
                 <li>This test requires Fullscreen mode.</li>
                 <li>Do not change tabs, minimize the browser, or open other windows.</li>
                 <li>If you leave the test tab 2 times, your test will be <strong>auto-submitted</strong>.</li>
-                <li>Do not close the browser until you click "Finish Test".</li>
+                <li>Do not close the browser until you click &quot;Finish Test&quot;.</li>
               </ul>
             </div>
             <Button onClick={startTest} className="w-full h-14 text-lg font-bold">

@@ -43,7 +43,7 @@ export async function uploadManualMarksAction(data: {
   if (!session?.user) return { success: false, error: 'Unauthorized' }
 
   try {
-    const schoolId = session.user.role === 'school' ? session.user.id : session.user.schoolId
+    const schoolId = (session.user.role === 'school' ? session.user.id : session.user.schoolId) as string
     const accountId = session.user.id
     const senderName = await resolveMessageSenderName({
       schoolId,

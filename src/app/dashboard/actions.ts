@@ -35,7 +35,7 @@ export async function uploadMarksAction(formData: FormData) {
   const senderMode = (formData.get('senderMode') as string | null) || 'personal'
   try {
     const authRes = await requireSchoolOrTeacherAccess(className || undefined, undefined, subjectName || undefined)
-    schoolId = authRes.schoolId
+    schoolId = authRes.schoolId as string
     accountId = authRes.session.user.id
     senderName = await resolveMessageSenderName({
       schoolId,
@@ -100,7 +100,7 @@ export async function uploadMarksAction(formData: FormData) {
     
     const rawData = xlsx.utils.sheet_to_json(worksheet, { blankrows: false })
     
-    const validatedData = []
+    const validatedData: any[] = []
     const DANGEROUS_KEYS = ['__proto__', 'constructor', 'prototype']
 
     for (const rawRow of rawData as any[]) {
@@ -382,6 +382,13 @@ export async function uploadMarksAction(formData: FormData) {
           })
           
           if (rosterStudent.fatherPhone) {
+            let subjectUrduName = subjectRecord.urduName;
+            if (!subjectUrduName) {
+              subjectUrduName = await translateToUrdu(subjectRecord.name);
+              await tx.subject.update({ where: { id: subjectRecord.id }, data: { urduName: subjectUrduName } });
+            }
+            const d = new Date(testDate);
+            const urduDate = `${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}`;
             const formattedDate = new Date(testDate).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' });
             const absentVars = {
               studentName: rosterStudent.name,
@@ -437,7 +444,7 @@ export async function uploadMarksAction(formData: FormData) {
       timeout: 60000 // 60 seconds
     })
 
-    if (sendWhatsapp) {
+    {
       const session = await auth()
       await logAudit({
         schoolId,
@@ -470,7 +477,7 @@ export async function deleteUploadedMarksAction(className: string, subjectName: 
   let schoolId: string
   try {
     const authRes = await requireSchoolOrTeacherAccess(className, undefined, subjectName)
-    schoolId = authRes.schoolId
+    schoolId = authRes.schoolId as string
   } catch (e: any) {
     return { success: false, error: e.message }
   }
@@ -528,7 +535,7 @@ export async function uploadMasterMarksAction(formData: FormData) {
   let schoolId: string
   try {
     const authRes = await requireSchoolOrTeacherAccess(className || undefined)
-    schoolId = authRes.schoolId
+    schoolId = authRes.schoolId as string
   } catch (e: any) {
     return { success: false, error: e.message }
   }
@@ -770,7 +777,7 @@ export async function uploadMasterMarksAction(formData: FormData) {
       timeout: 60000 // 60 seconds
     })
 
-    if (sendWhatsapp) {
+    {
       const session = await auth()
       await logAudit({
         schoolId,
@@ -780,8 +787,8 @@ export async function uploadMasterMarksAction(formData: FormData) {
         action: 'WHATSAPP_QUEUE',
         entityType: 'WhatsAppQueue',
         entityId: `${classRecordId}:${testName}`,
-        summary: `Queued WhatsApp test results for ${classRecordName} / ${subjectRecordName} (${testName}) — ${validatedData.length} uploaded, ${absentCount} absent`,
-        metadata: { className: classRecordName, subjectName: subjectRecordName, testName, uploadedCount: validatedData.length, absentCount }
+        summary: `Queued WhatsApp test results for ${classRecordName} (${testName}) — ${validatedData.length} uploaded, ${absentStudentsCount} absent`,
+        metadata: { className: classRecordName, subjectName: expectedSubjects.join(', '), testName, uploadedCount: validatedData.length, absentCount: absentStudentsCount }
       })
     }
 
@@ -803,7 +810,7 @@ export async function getTestNamesForClassAction(className: string) {
   let schoolId: string
   try {
     const authRes = await requireSchoolOrTeacherAccess(className)
-    schoolId = authRes.schoolId
+    schoolId = authRes.schoolId as string
   } catch (e: any) {
     return { success: false, error: e.message }
   }

@@ -27,7 +27,7 @@ export default async function UsersPage() {
   const schoolId = role === 'school' ? session.user.id : session.user.schoolId
 
   // Fetch users depending on role
-  let users = []
+  let users: any[] = []
   if (role === 'school') {
     // School admin sees all sub-users
     users = await prisma.user.findMany({
@@ -54,8 +54,8 @@ export default async function UsersPage() {
   }
 
   // Fetch classes for the assignment form
-  let availableClasses = []
-  let availableSubjects = []
+  let availableClasses: any[] = []
+  let availableSubjects: any[] = []
   if (role === 'school') {
     availableClasses = await prisma.class.findMany({
       where: { schoolId },
@@ -93,7 +93,7 @@ export default async function UsersPage() {
             Create New Account
           </h3>
           <CreateUserForm 
-            role={role} 
+            role={role as string} 
             availableClasses={availableClasses} 
             availableSubjects={availableSubjects} 
           />
@@ -140,7 +140,7 @@ export default async function UsersPage() {
                       </TableCell>
                       <TableCell>
                         <div className="text-xs text-muted-foreground max-w-[200px] max-h-24 overflow-y-auto">
-                          {u.classes.map(c => {
+                          {u.classes.map((c: any) => {
                             const subjects = u.subjectAccess?.filter((sa: any) => sa.classId === c.id).map((sa: any) => sa.subject.name) || []
                             return (
                               <div key={c.id}>

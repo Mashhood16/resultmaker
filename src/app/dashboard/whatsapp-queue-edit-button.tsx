@@ -52,7 +52,7 @@ export function WhatsAppQueueEditButton({ id, currentMessage, currentPhone, disa
         setPhone(currentPhone)
       }
     }}>
-      <DialogTrigger asChild>
+      <DialogTrigger>
         <Button 
           variant="ghost" 
           size="icon" 

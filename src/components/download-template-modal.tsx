@@ -526,7 +526,7 @@ export function DownloadTemplateModal({
                 )}
               </div>
 
-              <Select value={selectedClass} onValueChange={setSelectedClass}>
+              <Select value={selectedClass} onValueChange={(v) => setSelectedClass(v ?? '')}>
                 <SelectTrigger id="template-class-select" className="w-full h-11 rounded-xl bg-background border-border text-foreground">
                   <SelectValue placeholder="Choose a class to prefill..." />
                 </SelectTrigger>

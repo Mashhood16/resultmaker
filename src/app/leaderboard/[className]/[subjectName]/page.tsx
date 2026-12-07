@@ -47,7 +47,7 @@ export default async function ClassLeaderboardPage({
     }
   })
 
-  if (!classData) return <div className="p-8 text-center text-red-500">Class "{decodedClassName}" not found for your school.</div>
+  if (!classData) return <div className="p-8 text-center text-red-500">Class &quot;{decodedClassName}&quot; not found for your school.</div>
 
   // Prevent teachers/students from viewing classes they don't have access to
   if ((session.user.role === 'teacher' || session.user.role === 'student') && 
@@ -94,7 +94,7 @@ export default async function ClassLeaderboardPage({
       }
     })
 
-    if (!subjectData) return <div className="p-8 text-center text-red-500">Subject "{decodedSubjectName}" not found.</div>
+    if (!subjectData) return <div className="p-8 text-center text-red-500">Subject &quot;{decodedSubjectName}&quot; not found.</div>
 
     // Ensure the current subject is in the list of tabs, even if it has no scores yet
     if (!subjects.find(s => s.id === subjectData!.id)) {

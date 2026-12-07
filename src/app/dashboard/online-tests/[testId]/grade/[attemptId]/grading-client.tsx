@@ -269,7 +269,7 @@ export default function GradingClient({ attempt, test, variant, student }: any) 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
-                <CardTitle>{student.name}'s Submission (Roll: {student.rollNumber})</CardTitle>
+                <CardTitle>{student.name}&apos;s Submission (Roll: {student.rollNumber})</CardTitle>
                 <p className="text-sm text-muted-foreground mt-1">Variant: {variant.name}</p>
               </div>
               <div className="flex gap-2 bg-muted p-1 rounded-lg">

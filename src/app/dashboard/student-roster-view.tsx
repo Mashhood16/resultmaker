@@ -397,7 +397,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
           </div>
           
           <div className="w-40">
-            <Select value={filterClass} onValueChange={setFilterClass}>
+            <Select value={filterClass} onValueChange={(v) => setFilterClass(v ?? '')}>
               <SelectTrigger className="bg-background border-border text-foreground">
                 <SelectValue placeholder="All Classes" />
               </SelectTrigger>
@@ -594,7 +594,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                   <TableHead className="text-muted-foreground">Class</TableHead>
                   <TableHead className="text-muted-foreground text-center">Group</TableHead>
                   <TableHead className="text-muted-foreground text-center">Leaderboard</TableHead>
-                  <TableHead className="text-muted-foreground">Father's Name</TableHead>
+                  <TableHead className="text-muted-foreground">Father&apos;s Name</TableHead>
                   <TableHead className="text-muted-foreground">Contact</TableHead>
                   <TableHead className="text-right text-muted-foreground">Actions</TableHead>
                 </TableRow>
@@ -737,7 +737,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 <Input className="bg-background border-border text-foreground" value={editForm.registrationNumber} onChange={e => setEditForm({...editForm, registrationNumber: e.target.value})} />
               </div>
               <div className="space-y-2">
-                <Label className="text-muted-foreground">Father's Name</Label>
+                <Label className="text-muted-foreground">Father&apos;s Name</Label>
                 <Input className="bg-background border-border text-foreground" value={editForm.fatherName} onChange={e => setEditForm({...editForm, fatherName: e.target.value})} />
               </div>
               <div className="space-y-2">
@@ -756,7 +756,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 </p>
               </div>
               <div className="space-y-2">
-                <Label className="text-muted-foreground">Father's CNIC</Label>
+                <Label className="text-muted-foreground">Father&apos;s CNIC</Label>
                 <Input className="bg-card border-border text-foreground" value={editForm.fatherCnic} onChange={e => setEditForm({...editForm, fatherCnic: e.target.value})} />
               </div>
               <Button className="w-full bg-primary hover:bg-primary/90 text-black font-bold mt-4" onClick={handleSaveEdit} disabled={isSavingEdit}>

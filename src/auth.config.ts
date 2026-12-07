@@ -11,6 +11,7 @@ export const authConfig = {
   callbacks: {
     jwt({ token, user }) {
       if (user) {
+        (token as any).username = (user as { username?: string }).username
         token.role = user.role
         token.schoolId = user.schoolId
         token.classIds = user.classIds
@@ -20,6 +21,7 @@ export const authConfig = {
     },
     session({ session, token }) {
       if (session.user) {
+        session.user.username = (token as any).username as string | undefined
         session.user.role = token.role as string
         session.user.id = token.sub as string
         session.user.schoolId = token.schoolId as string | undefined

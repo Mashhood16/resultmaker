@@ -70,8 +70,8 @@ export async function submitGrade(data: {
     data: {
       status: 'GRADED',
       obtainedMarks: data.obtainedMarks,
-      feedback: data.feedback,
-      questionMarks: data.questionMarks ? JSON.stringify(data.questionMarks) : null,
+      feedback: data.feedback as any,
+      questionMarks: (data.questionMarks ? data.questionMarks : null) as any,
       ...(data.annotatedImage ? { annotatedImage: data.annotatedImage } : {})
     }
   })
