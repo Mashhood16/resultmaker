@@ -3,7 +3,7 @@
 import prisma from '@/lib/prisma'
 import { auth } from '@/auth'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
-import { resolveMessageSenderName } from '@/lib/message-templates'
+import { resolveMessageSenderName, getSchoolMessageTemplates, formatMessageTemplate } from '@/lib/message-templates'
 import { logAudit } from '@/lib/audit'
 
 export type ComprehensiveSubjectScore = {
@@ -385,12 +385,14 @@ export async function sendReportSummariesToParents(params: {
   if (!school) throw new Error('School not found.')
 
   const senderName = await resolveMessageSenderName({
+    schoolId,
+    userId: session.user.id,
     role,
     userName: session.user.name,
-    schoolName: school.name,
-    schoolSenderName: school.senderName,
-    senderMode: role === 'teacher' ? 'personal' : 'school',
+    senderMode: 'personal',
   })
+
+  const messageTemplates = await getSchoolMessageTemplates(schoolId)
 
   const scoresData = await fetchComprehensiveScores(
     params.classId,
@@ -511,7 +513,7 @@ export async function sendReportSummariesToParents(params: {
       advice += ` Aur ${missedTestsCount} imtihanat mey ghair hazir raha hai, koshish karein ke aainda koi imtihan na chhote.`
     }
 
-    const msg =
+    let msg =
       `Assalam-o-Alaikum,\n` +
       `${introLine}\n\n` +
       `• *Kul Number:* ${stu.totalMarks} mein se ${stu.totalObtained} (*${stu.pct}%*)` +
@@ -520,9 +522,12 @@ export async function sendReportSummariesToParents(params: {
       progressLine +
       (subjectLines ? `\n\n*Har Mazmoon ke Number:*\n${subjectLines}` : '') +
       bestWorstLines +
-      `\n\n*Mashwara:* ${advice}\n\n` +
-      `— *${senderName}*`
+      `\n\n*Mashwara:* ${advice}`
 
+    const footerText = formatMessageTemplate(messageTemplates.MESSAGE_FOOTER, { schoolName: senderName })
+    if (footerText && footerText.trim()) {
+      msg += `\n\n${footerText.trim()}`
+    }
     for (const phone of phones) {
       await prisma.whatsAppQueue.create({
         data: {
