@@ -70,7 +70,7 @@ export default async function DashboardOverview() {
   const classIds = rawClasses.map(c => c.id)
 
   const totalStudents = rawClasses.reduce((sum, c) => sum + (c._count?.students || 0), 0)
-  const accountId = role === 'teacher' ? `teacher_${session.user.id}` : schoolId ? `school_${schoolId}` : undefined
+  const accountId = session.user.id
 
   const queueScope =
     role === 'teacher'

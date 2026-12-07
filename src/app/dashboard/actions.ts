@@ -36,7 +36,7 @@ export async function uploadMarksAction(formData: FormData) {
   try {
     const authRes = await requireSchoolOrTeacherAccess(className || undefined, undefined, subjectName || undefined)
     schoolId = authRes.schoolId
-    accountId = authRes.session.user.role === 'teacher' ? `teacher_${authRes.session.user.id}` : (authRes.session.user.role === 'school' ? `school_${authRes.schoolId}` : authRes.session.user.id)
+    accountId = authRes.session.user.id
     senderName = await resolveMessageSenderName({
       schoolId,
       userId: authRes.session.user.id,

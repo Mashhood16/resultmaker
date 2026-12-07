@@ -428,7 +428,7 @@ export async function sendReportSummariesToParents(params: {
       ? params.selectedTests.join(', ')
       : `${params.selectedTests.slice(0, 3).join(', ')} (+${params.selectedTests.length - 3} mazeed)`
 
-  const accountId = role === 'teacher' ? `teacher_${session.user.id}` : `school_${schoolId}`
+  const accountId = role === 'teacher' ? session.user.id : schoolId
   let queued = 0
   let skippedNoPhone = 0
 

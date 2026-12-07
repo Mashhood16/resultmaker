@@ -229,7 +229,7 @@ export async function sendAbsenteeAlertsAction(classId: string, dateStr: string)
   }
 
   const senderLabel = school?.senderName || school?.name || "School Administration";
-  const accountId = role === "teacher" ? `teacher_${session.user.id}` : `school_${schoolId}`;
+  const accountId = session.user.id;
   let queued = 0;
 
   for (const rec of absentees) {

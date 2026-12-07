@@ -112,7 +112,7 @@ export async function uploadCopyCheckingAction(formData: FormData) {
   try {
     const authRes = await requireSchoolOrTeacherAccess(className, undefined, subjectName)
     schoolId = authRes.schoolId
-    accountId = authRes.session.user.role === 'teacher' ? `teacher_${authRes.session.user.id}` : (authRes.session.user.role === 'school' ? `school_${authRes.schoolId}` : authRes.session.user.id)
+    accountId = authRes.session.user.id
     senderName = await resolveMessageSenderName({
       schoolId,
       userId: authRes.session.user.id,
@@ -471,7 +471,7 @@ export async function saveInteractiveCopyChecksAction(data: {
 
     const authRes = await requireSchoolOrTeacherAccess(classRecord.name, data.classId, data.subjectName)
     const schoolId = authRes.schoolId
-    const accountId = session.user.role === 'teacher' ? `teacher_${session.user.id}` : (session.user.role === 'school' ? `school_${authRes.schoolId}` : session.user.id)
+    const accountId = session.user.id
     const senderName = await resolveMessageSenderName({
       schoolId,
       userId: session.user.id,
