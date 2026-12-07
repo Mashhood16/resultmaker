@@ -880,7 +880,7 @@ export async function uploadContactsAction(formData: FormData, className: string
   }
 }
 
-export async function appendStudentToClassAction(className: string, name: string, rollNumber?: string) {
+export async function appendStudentToClassAction(className: string, name: string, rollNumber?: string, section?: string) {
   if (!className || className.trim() === '' || !name || name.trim() === '') {
     return { success: false, error: 'Class name and student name are required.' }
   }
@@ -899,6 +899,7 @@ export async function appendStudentToClassAction(className: string, name: string
       data: {
         name: name.trim(),
         rollNumber: rollNumber && rollNumber.trim() !== '' ? rollNumber.trim() : null,
+        section: section && section.trim() !== '' ? section.trim() : null,
         classId: targetClass.id
       }
     })

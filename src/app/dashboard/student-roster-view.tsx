@@ -2,6 +2,7 @@
 
 import { useState, useRef, useMemo } from 'react'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Input } from '@/components/ui/input'
@@ -109,57 +110,38 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
     }
   }
 
-  const fastAppendInputRef = useRef<HTMLInputElement>(null)
-  const [isFastAppending, setIsFastAppending] = useState(false)
-  const [quickName, setQuickName] = useState('')
-  const [quickRoll, setQuickRoll] = useState('')
-  const [isAppendingSingle, setIsAppendingSingle] = useState(false)
+  const [isAddStudentOpen, setIsAddStudentOpen] = useState(false)
+  const [addStep, setAddStep] = useState(1)
+  const [addClass, setAddClass] = useState('')
+  const [addSection, setAddSection] = useState('')
+  const [addName, setAddName] = useState('')
+  const [addRoll, setAddRoll] = useState('')
+  const [isAddingStudent, setIsAddingStudent] = useState(false)
 
-  async function handleFastAppend(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    if (!selectedClass || selectedClass.trim() === '') {
-      toast.error('Please specify a class name first (e.g., Class 6)')
-      return
-    }
-
-    setIsFastAppending(true)
-    try {
-      const formData = new FormData()
-      formData.append('file', file)
-      formData.append('className', selectedClass)
-
-      const result = await uploadSpecificClassRosterAction(formData)
-      if (result.success) {
-        toast.success(result.message)
-        window.location.reload()
-      } else {
-        toast.error(result.error)
-      }
-    } catch (error) {
-      toast.error('An unexpected error occurred')
-    } finally {
-      setIsFastAppending(false)
-      if (fastAppendInputRef.current) fastAppendInputRef.current.value = ''
-    }
+  function openAddStudent() {
+    setAddClass(selectedClass.trim() || (filterClass !== 'all' ? filterClass : ''))
+    setAddSection('')
+    setAddName('')
+    setAddRoll('')
+    setAddStep(1)
+    setIsAddStudentOpen(true)
   }
 
-  async function handleAppendSingle() {
-    if (!selectedClass.trim()) {
-      toast.error('Please specify a class name first (e.g., Class 6)')
+  async function handleAddStudent() {
+    if (!addClass.trim()) {
+      toast.error('Class is required')
       return
     }
-    if (!quickName.trim()) {
+    if (!addName.trim()) {
       toast.error('Student name is required')
       return
     }
-    setIsAppendingSingle(true)
+    setIsAddingStudent(true)
     try {
-      const result = await appendStudentToClassAction(selectedClass, quickName, quickRoll)
+      const result = await appendStudentToClassAction(addClass, addName, addRoll, addSection)
       if (result.success) {
         toast.success(result.message)
-        setQuickName('')
-        setQuickRoll('')
+        setIsAddStudentOpen(false)
         window.location.reload()
       } else {
         toast.error(result.error)
@@ -167,7 +149,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
     } catch (error) {
       toast.error('An unexpected error occurred')
     } finally {
-      setIsAppendingSingle(false)
+      setIsAddingStudent(false)
     }
   }
 
@@ -492,15 +474,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             ref={fileInputRef}
             className="hidden"
             onChange={handleFileUpload}
-            disabled={isUploading || isFastAppending}
-          />
-          <input
-            type="file"
-            accept=".xlsx, .xls, .csv"
-            ref={fastAppendInputRef}
-            className="hidden"
-            onChange={handleFastAppend}
-            disabled={isUploading || isFastAppending}
+            disabled={isUploading}
           />
           <DownloadTemplateModal 
             actionType="roster"
@@ -509,23 +483,13 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             variant="outline"
             buttonText="Template"
           />
-          <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center w-full md:w-auto">
-            <Input placeholder="Student name" value={quickName} onChange={(e) => setQuickName(e.target.value)} className="bg-background border-border text-foreground w-full sm:w-40" />
-            <Input placeholder="Roll no. (optional)" value={quickRoll} onChange={(e) => setQuickRoll(e.target.value)} className="bg-background border-border text-foreground w-full sm:w-32" />
-            <Button onClick={handleAppendSingle} disabled={isAppendingSingle || !selectedClass.trim() || !quickName.trim()} variant="secondary" className="font-bold whitespace-nowrap h-10">
-              {isAppendingSingle ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Users className="w-4 h-4 mr-2" />}
-              Add Student
-            </Button>
-          </div>
-          <Button 
-            onClick={() => fastAppendInputRef.current?.click()}
-            disabled={isFastAppending || !selectedClass.trim()}
+          <Button
+            onClick={openAddStudent}
             variant="secondary"
             className="font-bold whitespace-nowrap h-10"
-            title="Fast append requires only Name and Roll Number columns. Ideal for avoiding timeouts on large uploads."
           >
-            {isFastAppending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <UploadCloud className="w-4 h-4 mr-2" />}
-            Fast Append to Class
+            <Users className="w-4 h-4 mr-2" />
+            Add Student
           </Button>
           <Button 
             onClick={() => fileInputRef.current?.click()}
@@ -837,6 +801,50 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
         </div>
       )}
 
+
+      <Dialog open={isAddStudentOpen} onOpenChange={setIsAddStudentOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add Student</DialogTitle>
+            <DialogDescription>
+              {addStep === 1 ? 'Select class and section first.' : 'Enter student details.'}
+            </DialogDescription>
+          </DialogHeader>
+          {addStep === 1 ? (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label>Class</Label>
+                <Input value={addClass} onChange={(e) => setAddClass(e.target.value)} placeholder="e.g. Class 6" />
+              </div>
+              <div className="space-y-2">
+                <Label>Section (optional)</Label>
+                <Input value={addSection} onChange={(e) => setAddSection(e.target.value)} placeholder="e.g. A" />
+              </div>
+              <DialogFooter>
+                <Button onClick={() => setAddStep(2)} disabled={!addClass.trim()}>Next</Button>
+              </DialogFooter>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label>Name</Label>
+                <Input value={addName} onChange={(e) => setAddName(e.target.value)} placeholder="Student name" />
+              </div>
+              <div className="space-y-2">
+                <Label>Roll Number (optional)</Label>
+                <Input value={addRoll} onChange={(e) => setAddRoll(e.target.value)} placeholder="Roll no." />
+              </div>
+              <DialogFooter className="gap-2">
+                <Button variant="outline" onClick={() => setAddStep(1)}>Back</Button>
+                <Button onClick={handleAddStudent} disabled={isAddingStudent || !addName.trim()}>
+                  {isAddingStudent ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Users className="w-4 h-4 mr-2" />}
+                  Add
+                </Button>
+              </DialogFooter>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
