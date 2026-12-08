@@ -15,26 +15,26 @@
     --font-sans: var(--font-sans);
   }
   :root {
-    /* Warm ivory — feels like paper, not a screen */
-    --background: 0.975 0.012 85;
-    --foreground: 0.20 0.02 60;
-    --card: 1 0.003 85;
-    --card-foreground: 0.20 0.02 60;
-    --popover: 1 0.003 85;
-    --popover-foreground: 0.20 0.02 60;
-    /* Rich teal-indigo — distinct from dark mode's purple */
-    --primary: 0.42 0.18 250;
+    /* Clean white canvas — crisp, not tinted */
+    --background: 1 0 0;
+    --foreground: 0.15 0.01 260;
+    --card: 1 0 0;
+    --card-foreground: 0.15 0.01 260;
+    --popover: 1 0 0;
+    --popover-foreground: 0.15 0.01 260;
+    /* Strong, saturated indigo — the hero color */
+    --primary: 0.42 0.26 264;
     --primary-foreground: 0.985 0 0;
-    --secondary: 0.92 0.015 85;
-    --secondary-foreground: 0.25 0.02 60;
-    --muted: 0.92 0.015 85;
-    --muted-foreground: 0.48 0.02 60;
-    --accent: 0.92 0.015 85;
-    --accent-foreground: 0.25 0.02 60;
+    --secondary: 0.95 0.01 260;
+    --secondary-foreground: 0.20 0.01 260;
+    --muted: 0.95 0.01 260;
+    --muted-foreground: 0.45 0.015 260;
+    --accent: 0.95 0.01 260;
+    --accent-foreground: 0.20 0.01 260;
     --destructive: 0.577 0.245 27.325;
-    --border: 0.88 0.012 85;
-    --input: 0.88 0.012 85;
-    --ring: 0.42 0.18 250;
+    --border: 0.90 0.01 260;
+    --input: 0.90 0.01 260;
+    --ring: 0.42 0.26 264;
     --chart-1: 0.87 0 0;
     --chart-2: 0.556 0 0;
     --chart-3: 0.439 0 0;
@@ -73,13 +73,13 @@
   * {
     border-color: oklch(var(--border));
   }
-  /* Light mode: warm paper cards with soft depth */
+  /* Light mode: cards have clear elevation via shadow */
   :root:not(.dark) [class*="bg-card"] {
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 4px 16px -4px rgb(0 0 0 / 0.08);
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 4px 12px -2px rgb(0 0 0 / 0.10);
     border: 1px solid oklch(var(--border));
   }
   :root:not(.dark) [class*="bg-card/"] {
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   }
 
   :focus-visible {
@@ -88,11 +88,7 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* Warm, layered — like sunlight through a window */
-    background-image:
-      radial-gradient(ellipse 100% 70% at top, oklch(0.99 0.02 85 / 0.8) 0%, transparent 50%),
-      radial-gradient(ellipse 80% 60% at bottom right, oklch(var(--primary) / 0.06) 0%, transparent 55%),
-      radial-gradient(ellipse 60% 50% at top left, oklch(0.75 0.08 40 / 0.08) 0%, transparent 50%);
+    /* Clean white — no gradients, no tints. Let content breathe. */
   }
   html.dark body {
     background-image:
