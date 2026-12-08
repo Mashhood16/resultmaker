@@ -135,7 +135,7 @@ export function MonthlyCertificate({ monthName, className, subjectName, topStude
                 </h2>
                 <Star className="w-8 h-8 text-yellow-500 fill-yellow-500 drop-shadow-[0_0_10px_rgba(234,179,8,0.5)]" />
               </div>
-              <h1 className="text-5xl font-black text-white mb-4 tracking-tight drop-shadow-lg">{monthName}</h1>
+              <h1 className="text-5xl font-black text-yellow-300 mb-4 tracking-tight drop-shadow-lg">{monthName}</h1>
               <div className="bg-zinc-900/80 border border-zinc-700/50 rounded-full px-6 py-2 shadow-inner backdrop-blur-sm">
                 <p className="text-xl text-zinc-300 font-bold tracking-wide">
                   <span className="text-white">{displayClass}</span> {displaySubject ? <span className="text-zinc-500 mx-2">•</span> : ''} {displaySubject ? <span className="text-amber-400">{displaySubject}</span> : ''}
