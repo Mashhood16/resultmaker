@@ -577,7 +577,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <Table>
+            <Table className="min-w-[900px]">
               <TableHeader className="bg-background/40">
                 <TableRow className="border-border hover:bg-transparent">
                   <TableHead className="w-12 text-center">

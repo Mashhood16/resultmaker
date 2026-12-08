@@ -35,14 +35,14 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-[calc(100vh-4rem)] w-full bg-background text-foreground relative overflow-hidden">
       {/* Dynamic Background */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-indigo-900/40 via-background to-background z-0" />
-      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-blue-900/20 blur-[120px] rounded-full z-0 pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-primary/20 via-background to-background z-0" />
+      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-primary/10 blur-[120px] rounded-full z-0 pointer-events-none" />
 
       <div className="w-full flex items-center justify-center z-10 px-4">
         <Card className="w-full max-w-md border-border bg-card/60 backdrop-blur-3xl shadow-2xl overflow-hidden rounded-3xl">
           <div className="h-2 w-full bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400" />
           <CardHeader className="space-y-3 pb-8 pt-8 px-8">
-            <CardTitle className="text-3xl font-black tracking-tight text-center bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">
+            <CardTitle className="text-3xl font-black tracking-tight text-center text-foreground">
               Welcome Back
             </CardTitle>
             <CardDescription className="text-muted-foreground text-center text-base">

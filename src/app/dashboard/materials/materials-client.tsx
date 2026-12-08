@@ -230,7 +230,7 @@ export function MaterialsClient({
 
       <div className="space-y-4">
         <h3 className="text-xl font-bold">Your Saved Resources</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[520px] overflow-y-auto pr-1">
           {existingMaterials.map(mat => (
             <Card key={mat.id} className="bg-card/50 border-border">
               <CardContent className="p-4 flex flex-col justify-between h-full">

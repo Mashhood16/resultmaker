@@ -28,7 +28,7 @@ export function MobileNav({ role }: { role: string }) {
   const pathname = usePathname();
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 border-t border-border bg-background/80 backdrop-blur-xl z-50 pb-2">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 border-t border-border bg-background/80 backdrop-blur-xl z-50 pb-4">
       <nav className="flex justify-between items-center px-1 py-2 w-full max-w-full overflow-hidden">
         {navItems.filter(item => item.roles.includes(role)).map((item) => {
           const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href);

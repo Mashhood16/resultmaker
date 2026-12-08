@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, FileText, BarChart3, Database, Users, Shield, Zap, Trophy, MessageCircle, LineChart, Award } from 'lucide-react'
+import { ArrowRight, FileText, BarChart3, Database, Users, Shield, Zap, Trophy, MessageCircle, LineChart, Award, CalendarCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export const dynamic = 'force-dynamic'
@@ -20,13 +20,13 @@ export default async function LandingPage() {
   return (
     <main className="min-h-screen bg-background text-foreground selection:bg-primary/30 overflow-hidden">
       {/* Background gradients */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-900/20 via-background to-background -z-10" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-background to-background -z-10" />
       
       {/* Split Hero Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16 lg:pt-32 flex flex-col lg:flex-row items-center gap-12">
         <div className="lg:w-1/2 animate-in fade-in slide-in-from-bottom-8 duration-1000 text-left">
-          <div className="inline-flex items-center max-w-full px-3 sm:px-4 py-1.5 mb-6 rounded-full bg-card border border-border text-indigo-400 text-sm font-semibold tracking-wide uppercase shadow-sm">
-            <span className="flex h-2 w-2 rounded-full bg-indigo-500 mr-2 animate-pulse"></span>
+          <div className="inline-flex items-center max-w-full px-3 sm:px-4 py-1.5 mb-6 rounded-full bg-card border border-border text-primary text-sm font-semibold tracking-wide uppercase shadow-sm">
+            <span className="flex h-2 w-2 rounded-full bg-primary mr-2 animate-pulse"></span>
             The Future of School Administration
           </div>
           <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-8 text-foreground leading-[1.1]">
@@ -58,9 +58,9 @@ export default async function LandingPage() {
           {/* Abstract overlapping cards representing UI */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[85%] max-w-sm sm:max-w-md h-[300px] sm:h-[400px] perspective-1000">
             {/* Back Card */}
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-indigo-500/5 rounded-3xl border border-border/50 shadow-2xl backdrop-blur-sm transform rotate-6 translate-x-4 translate-y-4 sm:translate-x-8 sm:translate-y-8" />
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-indigo-500/5 rounded-3xl border border-border/50 shadow-md backdrop-blur-sm transform rotate-6 translate-x-4 translate-y-4 sm:translate-x-8 sm:translate-y-8" />
             {/* Middle Card */}
-            <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-blue-500/5 rounded-3xl border border-border/50 shadow-2xl backdrop-blur-md transform -rotate-3 -translate-x-2 translate-y-2 sm:-translate-x-4 sm:translate-y-4" />
+            <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-blue-500/5 rounded-3xl border border-border/50 shadow-md backdrop-blur-md transform -rotate-3 -translate-x-2 translate-y-2 sm:-translate-x-4 sm:translate-y-4" />
             {/* Front Card */}
             <div className="absolute inset-0 bg-card rounded-3xl border border-border shadow-2xl backdrop-blur-xl p-5 sm:p-6 flex flex-col overflow-hidden">
               {/* Mock App Header */}
@@ -132,7 +132,7 @@ export default async function LandingPage() {
                 <Zap className="w-7 h-7 text-blue-400" />
               </div>
               <h3 className="text-2xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Manual Grading & Feedback</h3>
-              <p className="text-muted-foreground leading-relaxed max-w-md">Grade tests with our digital pen tool, assign marks per question, and send personalized Roman Urdu feedback via WhatsApp.</p>
+              <p className="text-muted-foreground leading-relaxed max-w-md">Grade tests, assign marks per question, and send personalized Roman Urdu feedback to parents via WhatsApp.</p>
             </div>
           </div>
 
@@ -152,11 +152,11 @@ export default async function LandingPage() {
           <div className="bg-card border border-border rounded-3xl p-8 hover:bg-accent/50 transition-all duration-300 relative overflow-hidden group">
              <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-amber-500/10 blur-3xl rounded-full transition-transform group-hover:scale-150 duration-700" />
              <div className="relative z-10">
-              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 border bg-amber-500/10 border-amber-500/20">
-                <FileText className="w-7 h-7 text-amber-400" />
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 border bg-emerald-500/10 border-emerald-500/20">
+                <CalendarCheck className="w-7 h-7 text-emerald-400" />
               </div>
-              <h3 className="text-xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Digital Pen Tool</h3>
-              <p className="text-muted-foreground leading-relaxed">Prefer grading by hand? Use our integrated digital pen tool to manually annotate test images.</p>
+              <h3 className="text-xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Daily Attendance & Alerts</h3>
+              <p className="text-muted-foreground leading-relaxed">Mark each student Present, Late, or Absent with one tap, and queue WhatsApp alerts for absent students.</p>
             </div>
           </div>
 

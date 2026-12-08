@@ -361,20 +361,22 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
                           size="sm"
                           variant="outline"
                           onClick={() => setEditingSchool(school)}
-                          className="border-border text-foreground hover:bg-accent h-8 text-xs"
+                          className="border-border text-foreground hover:bg-accent h-9 w-9 text-xs"
                           title="Edit School & Plan"
+                          aria-label="Edit school and plan"
                         >
-                          <Pencil className="w-3.5 h-3.5" />
+                          <Pencil className="w-4 h-4" />
                         </Button>
                         <Button
                           type="button"
                           size="sm"
                           variant="outline"
                           onClick={() => setResettingSchool(school)}
-                          className="border-border text-amber-300 hover:bg-accent h-8 text-xs"
+                          className="border-border text-amber-300 hover:bg-accent h-9 w-9 text-xs"
                           title="Reset School Password"
+                          aria-label="Reset school password"
                         >
-                          <KeyRound className="w-3.5 h-3.5" />
+                          <KeyRound className="w-4 h-4" />
                         </Button>
                         <Button
                           type="button"
@@ -382,10 +384,11 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
                           variant="outline"
                           disabled={busyId === school.id}
                           onClick={() => handleDelete(school)}
-                          className="border-border text-rose-400 hover:bg-rose-500/10 h-8 text-xs"
+                          className="border-border text-rose-400 hover:bg-rose-500/10 h-9 w-9 text-xs"
                           title="Delete School"
+                          aria-label="Delete school"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </Button>
                       </div>
                     </TableCell>

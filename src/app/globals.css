@@ -52,7 +52,7 @@
     --secondary: 0.2 0.02 260;
     --secondary-foreground: 0.98 0.01 260;
     --muted: 0.2 0.02 260;
-    --muted-foreground: 0.6 0.02 260;
+    --muted-foreground: 0.72 0.02 260;
     --accent: 0.2 0.02 260;
     --accent-foreground: 0.98 0.01 260;
     --destructive: 0.6 0.19 22;
@@ -71,8 +71,12 @@
   * {
     border-color: oklch(var(--border));
   }
+  :focus-visible {
+    outline: 2px solid oklch(var(--ring));
+    outline-offset: 2px;
+  }
   body {
-    @apply bg-background text-foreground bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-background via-background to-indigo-900/20;
+    @apply bg-background text-foreground bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-background via-background to-primary/5;
   }
   html {
     @apply font-sans;
