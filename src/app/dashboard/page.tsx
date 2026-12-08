@@ -130,9 +130,9 @@ export default async function DashboardOverview() {
     <div className="p-4 md:p-8 w-full max-w-6xl mx-auto">
       {/* Unsent WhatsApp Messages Banner — First thing any teacher sees */}
       {unsentTotal > 0 ? (
-        <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-6 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-amber-100 text-amber-600 shrink-0">
+            <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 shrink-0">
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
@@ -153,8 +153,8 @@ export default async function DashboardOverview() {
           </Link>
         </div>
       ) : (
-        <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-emerald-700">
+        <div className="mb-6 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-2.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-emerald-400">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>All queued WhatsApp messages are sent (0 pending or failed).</span>
           </div>
@@ -172,7 +172,7 @@ export default async function DashboardOverview() {
         isSchoolAdmin={role === 'school'}
       />
 
-      <header className="flex flex-col md:flex-row justify-between items-center mb-10 gap-4 pb-6 border-b border-border">
+      <header className="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
         <div>
           <h1 className="text-3xl font-bold text-foreground">
             Overview

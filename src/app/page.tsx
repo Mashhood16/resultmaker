@@ -1,10 +1,11 @@
 import Link from 'next/link'
-import { ArrowRight, Trophy, Zap, CalendarCheck, Database, Award } from 'lucide-react'
+import { ArrowRight, FileText, BarChart3, Database, Users, Shield, Zap, Trophy, MessageCircle, LineChart, Award, CalendarCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { auth } from '@/auth'
-import { redirect } from 'next/navigation'
 
 export const dynamic = 'force-dynamic'
+
+import { auth } from '@/auth'
+import { redirect } from 'next/navigation'
 
 export default async function LandingPage() {
   const session = await auth()
@@ -16,155 +17,172 @@ export default async function LandingPage() {
       redirect('/dashboard')
     }
   }
-
   return (
-    <main className="min-h-screen bg-white text-foreground">
-      {/* Hero */}
-      <section className="border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            <div>
-              <p className="inline-flex items-center gap-2 text-sm font-semibold text-primary mb-6">
-                <span className="w-2 h-2 rounded-full bg-primary" />
-                School result management, simplified
-              </p>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.05] mb-6">
-                Results, rankings, and parent updates
-                <span className="block text-primary mt-2">in one place.</span>
-              </h1>
-              <p className="text-lg text-muted-foreground leading-relaxed max-w-xl mb-8">
-                CendroClass helps schools manage scores, attendance, and public leaderboards without spreadsheets.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3">
-                <Link href="/dashboard">
-                  <Button size="lg" className="h-12 px-7 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl w-full sm:w-auto">
-                    Go to Dashboard
-                    <ArrowRight className="ml-2 w-4 h-4" />
-                  </Button>
-                </Link>
-                <Link href="/login">
-                  <Button size="lg" variant="outline" className="h-12 px-7 bg-white border-border text-foreground hover:bg-secondary rounded-xl w-full sm:w-auto">
-                    Sign In
-                  </Button>
-                </Link>
+    <main className="min-h-screen bg-background text-foreground selection:bg-primary/30 overflow-hidden">
+      {/* Background gradients */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/20 via-primary/5 to-background -z-10" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-indigo-500/10 via-transparent to-transparent -z-10" />
+      
+      {/* Split Hero Section */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16 lg:pt-32 flex flex-col lg:flex-row items-center gap-12">
+        <div className="lg:w-1/2 animate-in fade-in slide-in-from-bottom-8 duration-1000 text-left">
+          <div className="inline-flex items-center max-w-full px-3 sm:px-4 py-1.5 mb-6 rounded-full bg-card border border-border text-primary text-sm font-semibold tracking-wide uppercase shadow-sm">
+            <span className="flex h-2 w-2 rounded-full bg-primary mr-2 animate-pulse"></span>
+            The Future of School Administration
+          </div>
+          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-8 text-foreground leading-[1.1]">
+            Result Management & <br />
+            <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
+              Live Leaderboards.
+            </span>
+          </h1>
+          <p className="mt-4 text-xl text-muted-foreground mb-10 leading-relaxed max-w-lg">
+            Cendro Class revolutionizes school administration. Manage scores, track student performance, and share results on beautiful real-time podiums.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4">
+            <Link href="/dashboard">
+              <Button size="lg" className="h-14 px-8 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-full text-lg w-full sm:w-auto transition-all shadow-lg hover:shadow-primary/25">
+                Go to Dashboard
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Button>
+            </Link>
+            <Link href="/login">
+              <Button size="lg" variant="outline" className="h-14 px-8 bg-card border-border text-foreground hover:bg-accent rounded-full text-lg w-full sm:w-auto shadow-sm">
+                Sign In
+              </Button>
+            </Link>
+          </div>
+        </div>
+        
+        {/* Abstract Visual Right Side */}
+        <div className="lg:w-1/2 relative w-full h-[400px] lg:h-[600px] animate-in fade-in slide-in-from-right-8 duration-1000 delay-300">
+          {/* Abstract overlapping cards representing UI */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[85%] max-w-sm sm:max-w-md h-[300px] sm:h-[400px] perspective-1000">
+            {/* Back Card */}
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/15 to-indigo-500/8 rounded-3xl border border-border/50 shadow-md backdrop-blur-sm transform rotate-6 translate-x-4 translate-y-4 sm:translate-x-8 sm:translate-y-8" />
+            {/* Middle Card */}
+            <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/15 to-blue-500/8 rounded-3xl border border-border/50 shadow-md backdrop-blur-md transform -rotate-3 -translate-x-2 translate-y-2 sm:-translate-x-4 sm:translate-y-4" />
+            {/* Front Card */}
+            <div className="absolute inset-0 bg-card rounded-3xl border border-border shadow-2xl backdrop-blur-xl p-5 sm:p-6 flex flex-col overflow-hidden">
+              {/* Mock App Header */}
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <div className="text-xs text-muted-foreground font-semibold uppercase tracking-wider mb-1">Live Rankings</div>
+                  <div className="text-lg sm:text-xl font-black text-foreground">Grade 10 - Midterms</div>
+                </div>
+                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
+                  <Trophy className="w-4 h-4 text-primary" />
+                </div>
+              </div>
+
+              {/* Mock Leaderboard Items */}
+              <div className="space-y-3">
+                {/* 1st Place */}
+                <div className="flex items-center justify-between bg-yellow-500/10 border border-yellow-500/20 rounded-2xl p-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center font-bold text-yellow-600">1</div>
+                    <span className="font-bold text-foreground text-sm sm:text-base">Sarah Jenkins</span>
+                  </div>
+                  <span className="font-black text-yellow-600">98.5%</span>
+                </div>
+                {/* 2nd Place */}
+                <div className="flex items-center justify-between bg-zinc-500/10 border border-zinc-500/20 rounded-2xl p-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-zinc-500/20 flex items-center justify-center font-bold text-zinc-400">2</div>
+                    <span className="font-bold text-foreground text-sm sm:text-base">Michael Chen</span>
+                  </div>
+                  <span className="font-black text-zinc-400">95.2%</span>
+                </div>
+                {/* 3rd Place */}
+                <div className="flex items-center justify-between bg-orange-500/10 border border-orange-500/20 rounded-2xl p-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-orange-500/20 flex items-center justify-center font-bold text-orange-500">3</div>
+                    <span className="font-bold text-foreground text-sm sm:text-base">Emma Wilson</span>
+                  </div>
+                  <span className="font-black text-orange-500">92.8%</span>
+                </div>
+              </div>
+
+              {/* Mock Action Button */}
+              <div className="mt-auto pt-4">
+                <div className="w-full py-3 bg-primary text-primary-foreground rounded-xl flex items-center justify-center gap-2 font-bold text-sm shadow-lg shadow-primary/25">
+                  <Award className="w-4 h-4" />
+                  Generate Certificate
+                </div>
               </div>
             </div>
+          </div>
+          {/* Glowing orb */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-indigo-500/25 blur-[100px] rounded-full -z-10" />
+        </div>
+      </div>
 
-            {/* Product preview */}
-            <div className="relative">
-              <div className="bg-white border border-border rounded-2xl shadow-sm p-6 sm:p-8">
-                <div className="flex items-center justify-between mb-6 pb-4 border-b border-border">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Live Rankings</p>
-                    <p className="text-xl font-bold text-foreground">Grade 10 — Midterms</p>
-                  </div>
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                    <Trophy className="w-5 h-5 text-primary" />
-                  </div>
-                </div>
+      {/* Bento Grid Feature Section */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 border-t border-border bg-gradient-to-b from-background/50 to-primary/5 backdrop-blur-3xl">
+        <div className="text-center mb-16 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-150">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">Everything a school needs</h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">Stop wrestling with spreadsheets. Cendro Class streamlines the entire assessment pipeline from score entry to live 3D leaderboards.</p>
+        </div>
 
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <span className="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-sm font-bold">1</span>
-                      <span className="font-semibold text-foreground">Sarah Jenkins</span>
-                    </div>
-                    <span className="font-bold text-amber-700">98.5%</span>
-                  </div>
-                  <div className="flex items-center justify-between rounded-xl border border-border bg-secondary/50 px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <span className="w-8 h-8 rounded-full bg-white border border-border text-foreground flex items-center justify-center text-sm font-bold">2</span>
-                      <span className="font-semibold text-foreground">Michael Chen</span>
-                    </div>
-                    <span className="font-bold text-foreground">95.2%</span>
-                  </div>
-                  <div className="flex items-center justify-between rounded-xl border border-orange-200 bg-orange-50 px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <span className="w-8 h-8 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center text-sm font-bold">3</span>
-                      <span className="font-semibold text-foreground">Emma Wilson</span>
-                    </div>
-                    <span className="font-bold text-orange-700">92.8%</span>
-                  </div>
-                </div>
-
-                <div className="mt-6 pt-5 border-t border-border">
-                  <div className="w-full py-3 bg-primary text-primary-foreground rounded-xl flex items-center justify-center gap-2 font-semibold text-sm">
-                    <Award className="w-4 h-4" />
-                    Generate Certificate
-                  </div>
-                </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:auto-rows-[280px]">
+          {/* Feature 1 - Large spanning 2 columns */}
+          <div className="bg-card border border-border rounded-3xl p-8 hover:bg-accent/50 transition-all duration-300 md:col-span-2 relative overflow-hidden group">
+            <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-blue-500/10 blur-3xl rounded-full transition-transform group-hover:scale-150 duration-700" />
+            <div className="relative z-10">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 border bg-blue-500/10 border-blue-500/20">
+                <Zap className="w-7 h-7 text-blue-400" />
               </div>
+              <h3 className="text-2xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Manual Grading & Feedback</h3>
+              <p className="text-muted-foreground leading-relaxed max-w-md">Grade tests, assign marks per question, and send personalized Roman Urdu feedback to parents via WhatsApp.</p>
+            </div>
+          </div>
+
+          {/* Feature 2 - Standard */}
+          <div className="bg-card border border-border rounded-3xl p-8 hover:bg-accent/50 transition-all duration-300 relative overflow-hidden group">
+             <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-purple-500/10 blur-3xl rounded-full transition-transform group-hover:scale-150 duration-700" />
+             <div className="relative z-10">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 border bg-purple-500/10 border-purple-500/20">
+                <Trophy className="w-7 h-7 text-purple-400" />
+              </div>
+              <h3 className="text-xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Interactive Podiums</h3>
+              <p className="text-muted-foreground leading-relaxed">Live, dynamic 3D-style podium leaderboards to celebrate student success for every class and subject.</p>
+            </div>
+          </div>
+
+          {/* Feature 3 - Standard */}
+          <div className="bg-card border border-border rounded-3xl p-8 hover:bg-accent/50 transition-all duration-300 relative overflow-hidden group">
+             <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-amber-500/10 blur-3xl rounded-full transition-transform group-hover:scale-150 duration-700" />
+             <div className="relative z-10">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 border bg-emerald-500/10 border-emerald-500/20">
+                <CalendarCheck className="w-7 h-7 text-emerald-400" />
+              </div>
+              <h3 className="text-xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Daily Attendance & Alerts</h3>
+              <p className="text-muted-foreground leading-relaxed">Mark each student Present, Late, or Absent with one tap, and queue WhatsApp alerts for absent students.</p>
+            </div>
+          </div>
+
+          {/* Feature 4 - Large spanning 2 columns */}
+          <div className="bg-card border border-border rounded-3xl p-8 hover:bg-accent/50 transition-all duration-300 md:col-span-2 relative overflow-hidden group flex flex-col justify-end">
+            <div className="absolute -left-10 -top-10 w-64 h-64 bg-indigo-500/10 blur-3xl rounded-full transition-transform group-hover:scale-150 duration-700" />
+            <div className="relative z-10 flex flex-col items-end text-right">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 border bg-indigo-500/10 border-indigo-500/20 mr-0 ml-auto">
+                <Database className="w-7 h-7 text-indigo-400" />
+              </div>
+              <h3 className="text-2xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Offline Roster Sync</h3>
+              <p className="text-muted-foreground leading-relaxed max-w-md">Seamlessly upload Excel (.xlsx) or CSV files to instantly update real-time leaderboards with offline exam marks.</p>
             </div>
           </div>
         </div>
-      </section>
-
-      {/* Features */}
-      <section className="bg-secondary/40 border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-          <div className="max-w-2xl mb-12">
-            <p className="text-sm font-semibold text-primary mb-3">What you can do</p>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground mb-4">
-              Everything a school needs to run results.
-            </h2>
-            <p className="text-muted-foreground text-lg">
-              From score entry to public leaderboards and parent alerts — built for real school workflows.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white border border-border rounded-2xl p-6 sm:p-8">
-              <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center mb-5">
-                <Zap className="w-6 h-6 text-blue-600" />
-              </div>
-              <h3 className="text-xl font-bold text-foreground mb-2">Manual Grading & Feedback</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                Grade tests, assign marks per question, and send personalized feedback to parents via WhatsApp.
-              </p>
-            </div>
-
-            <div className="bg-white border border-border rounded-2xl p-6 sm:p-8">
-              <div className="w-12 h-12 rounded-xl bg-violet-50 border border-violet-100 flex items-center justify-center mb-5">
-                <Trophy className="w-6 h-6 text-violet-600" />
-              </div>
-              <h3 className="text-xl font-bold text-foreground mb-2">Interactive Podiums</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                Live, dynamic leaderboards to celebrate student success for every class and subject.
-              </p>
-            </div>
-
-            <div className="bg-white border border-border rounded-2xl p-6 sm:p-8">
-              <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center mb-5">
-                <CalendarCheck className="w-6 h-6 text-emerald-600" />
-              </div>
-              <h3 className="text-xl font-bold text-foreground mb-2">Daily Attendance & Alerts</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                Mark each student Present, Late, or Absent with one tap, and queue WhatsApp alerts for absent students.
-              </p>
-            </div>
-
-            <div className="bg-white border border-border rounded-2xl p-6 sm:p-8">
-              <div className="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center mb-5">
-                <Database className="w-6 h-6 text-indigo-600" />
-              </div>
-              <h3 className="text-xl font-bold text-foreground mb-2">Offline Roster Sync</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                Upload Excel (.xlsx) or CSV files to instantly update leaderboards with offline exam marks.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
+      </div>
+      
       {/* Footer */}
-      <footer className="bg-white py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-muted-foreground">© {new Date().getFullYear()} CendroClass. All rights reserved.</p>
-          <div className="flex items-center gap-5 text-sm text-muted-foreground">
-            <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
-            <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>
-            <Link href="/data-deletion" className="hover:text-foreground transition-colors">Data Deletion</Link>
-          </div>
+      <footer className="border-t border-border bg-background py-12 text-center relative overflow-hidden">
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/5 blur-[120px] rounded-full pointer-events-none" />
+        <p className="text-muted-foreground font-medium relative z-10">© {new Date().getFullYear()} Cendro Class. All rights reserved.</p>
+        <div className="mt-3 flex items-center justify-center gap-4 text-xs text-muted-foreground relative z-10">
+          <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
+          <Link href="/terms" className="hover:text-foreground">Terms</Link>
+          <Link href="/data-deletion" className="hover:text-foreground">Data Deletion</Link>
         </div>
       </footer>
     </main>

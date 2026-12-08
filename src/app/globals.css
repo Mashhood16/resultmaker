@@ -15,28 +15,24 @@
     --font-sans: var(--font-sans);
   }
   :root {
-    /* Pure white — clean canvas */
-    --background: 1 0 0;
-    --foreground: 0.13 0.01 260;
-    --card: 1 0 0;
-    --card-foreground: 0.13 0.01 260;
-    --popover: 1 0 0;
-    --popover-foreground: 0.13 0.01 260;
-    /* Deep indigo — the brand anchor, used boldly */
-    --primary: 0.36 0.24 264;
+    --background: 0.97 0.015 260; /* Soft cool white, not pure white */
+    --foreground: 0.15 0.02 260;
+    --card: 0.995 0.005 260; /* Slightly off-white for depth */
+    --card-foreground: 0.15 0.02 260;
+    --popover: 0.995 0.005 260;
+    --popover-foreground: 0.15 0.02 260;
+    --primary: 0.488 0.26 264.376; /* Brand Blue/Indigo - slightly more saturated */
     --primary-foreground: 0.985 0 0;
-    /* Light gray surfaces */
-    --secondary: 0.95 0.008 260;
-    --secondary-foreground: 0.22 0.01 260;
-    --muted: 0.95 0.008 260;
-    --muted-foreground: 0.48 0.012 260;
-    --accent: 0.95 0.008 260;
-    --accent-foreground: 0.22 0.01 260;
+    --secondary: 0.94 0.02 260;
+    --secondary-foreground: 0.205 0 0;
+    --muted: 0.94 0.02 260;
+    --muted-foreground: 0.45 0.02 260;
+    --accent: 0.94 0.02 260;
+    --accent-foreground: 0.205 0 0;
     --destructive: 0.577 0.245 27.325;
-    /* Crisp borders */
-    --border: 0.88 0.01 260;
-    --input: 0.88 0.01 260;
-    --ring: 0.36 0.24 264;
+    --border: 0.88 0.015 260;
+    --input: 0.88 0.015 260;
+    --ring: 0.488 0.243 264.376;
     --chart-1: 0.87 0 0;
     --chart-2: 0.556 0 0;
     --chart-3: 0.439 0 0;
@@ -75,22 +71,16 @@
   * {
     border-color: oklch(var(--border));
   }
-  /* Light mode: cards are clean — border + subtle shadow */
-  :root:not(.dark) [class*="bg-card"] {
-    border: 1px solid oklch(var(--border));
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04);
-  }
-  :root:not(.dark) [class*="bg-card/"] {
-    border: 1px solid oklch(var(--border));
-  }
 
   :focus-visible {
     outline: 2px solid oklch(var(--ring));
     outline-offset: 2px;
   }
-    body {
+  body {
     @apply bg-background text-foreground;
-    /* Pure white — no background tricks */
+    background-image:
+      radial-gradient(ellipse at top right, oklch(var(--primary) / 0.12) 0%, transparent 55%),
+      radial-gradient(ellipse at bottom left, oklch(var(--primary) / 0.06) 0%, transparent 50%);
   }
   html.dark body {
     background-image:
