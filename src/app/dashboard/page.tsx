@@ -132,7 +132,7 @@ export default async function DashboardOverview() {
       {unsentTotal > 0 ? (
         <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 shrink-0">
+            <div className="p-2 rounded-xl bg-amber-100 text-amber-600 shrink-0">
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
