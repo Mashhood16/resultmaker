@@ -51,7 +51,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       )}
       <div className="flex flex-1">
         <Sidebar role={role} />
-        <main className="flex-1 overflow-x-hidden pb-24 md:pb-0">
+        <main className="flex-1 overflow-x-hidden px-6 py-6 pb-24 md:pb-6">
           {children}
         </main>
         <MobileNav role={role} />
