@@ -103,10 +103,10 @@ export function MonthlyCertificate({ monthName, className, subjectName, topStude
           )}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-4xl bg-card border-border shadow-2xl p-6 sm:p-8">
-        <DialogHeader className="flex flex-row items-center justify-between border-b border-border pb-4">
-          <DialogTitle className="text-2xl font-bold">Monthly Stars Report</DialogTitle>
-          <Button onClick={handleDownload} disabled={isExporting} className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-card border-border shadow-2xl p-4 sm:p-6 md:p-8">
+        <DialogHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-border pb-4">
+          <DialogTitle className="text-xl sm:text-2xl font-bold">Monthly Stars Report</DialogTitle>
+          <Button onClick={handleDownload} disabled={isExporting} className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg w-full sm:w-auto">
             <Download className="w-4 h-4 mr-2" />
             {isExporting ? 'Saving...' : 'Download Image'}
           </Button>
@@ -148,14 +148,13 @@ export function MonthlyCertificate({ monthName, className, subjectName, topStude
               {/* Silver */}
               {second && (
                 <div className="flex flex-col items-center flex-1">
-                  <div className="bg-zinc-800/80 border border-zinc-600/50 rounded-2xl p-4 w-full text-center mb-3 shadow-[0_10px_20px_rgba(0,0,0,0.3)] backdrop-blur-md relative transform hover:-translate-y-1 transition-transform">
+                  <div className="bg-slate-800 border border-slate-400/60 rounded-2xl p-4 w-full text-center mb-3 shadow-[0_10px_24px_rgba(0,0,0,0.35)] relative">
                     <div className="text-xl font-bold text-white truncate px-2">{second.name}</div>
-                    <div className="text-zinc-300 font-black mt-1.5 text-lg bg-zinc-900/50 rounded-lg py-1">{second.percentage}%</div>
+                    <div className="text-slate-100 font-black mt-1.5 text-lg bg-slate-900/80 rounded-lg py-1">{second.percentage}%</div>
                   </div>
-                  <div className="w-full h-36 bg-gradient-to-t from-zinc-900 via-zinc-800 to-zinc-700 rounded-t-xl border-t-4 border-zinc-300 flex flex-col items-center pt-5 relative overflow-hidden shadow-[inset_0_4px_15px_rgba(0,0,0,0.4)]">
-                    <div className="absolute inset-0 bg-[url('/noise.png')] opacity-20 mix-blend-overlay pointer-events-none"></div>
-                    <Medal className="w-12 h-12 text-zinc-300 drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)] mb-2" />
-                    <span className="text-4xl font-black text-zinc-400/80 tracking-tighter">2ND</span>
+                  <div className="w-full h-36 bg-gradient-to-t from-slate-900 via-slate-700 to-slate-500 rounded-t-xl border-t-4 border-slate-200 flex flex-col items-center pt-5 relative overflow-hidden shadow-[inset_0_4px_15px_rgba(0,0,0,0.35)]">
+                    <Medal className="w-12 h-12 text-slate-100 drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)] mb-2" />
+                    <span className="text-4xl font-black text-slate-100 tracking-tighter">2ND</span>
                   </div>
                 </div>
               )}
@@ -163,14 +162,13 @@ export function MonthlyCertificate({ monthName, className, subjectName, topStude
               {/* Gold */}
               {first && (
                 <div className="flex flex-col items-center flex-1 relative z-20 mx-2">
-                  <div className="bg-gradient-to-b from-yellow-900/60 to-yellow-900/30 border-2 border-yellow-500/60 rounded-2xl p-5 w-[110%] text-center mb-3 shadow-[0_15px_30px_rgba(234,179,8,0.2)] backdrop-blur-md relative transform -translate-y-4">
-                    <Trophy className="absolute -top-8 left-1/2 transform -translate-x-1/2 w-16 h-16 text-yellow-400 drop-shadow-[0_0_25px_rgba(234,179,8,0.8)] fill-yellow-400/20" />
+                  <div className="bg-[#3a2a10] border-2 border-yellow-400 rounded-2xl p-5 w-[110%] text-center mb-3 shadow-[0_15px_30px_rgba(234,179,8,0.25)] relative transform -translate-y-4">
+                    <Trophy className="absolute -top-8 left-1/2 transform -translate-x-1/2 w-16 h-16 text-yellow-400 drop-shadow-[0_0_18px_rgba(234,179,8,0.75)] fill-yellow-400/20" />
                     <div className="text-3xl font-black text-white truncate px-2 mt-4 drop-shadow-md">{first.name}</div>
-                    <div className="text-yellow-400 font-black mt-2 text-2xl bg-black/30 rounded-xl py-1.5 shadow-inner">{first.percentage}%</div>
+                    <div className="text-yellow-300 font-black mt-2 text-2xl bg-black/40 rounded-xl py-1.5">{first.percentage}%</div>
                   </div>
-                  <div className="w-full h-48 bg-gradient-to-t from-yellow-950 via-yellow-900/80 to-yellow-600/80 rounded-t-xl border-t-4 border-yellow-400 flex flex-col items-center pt-8 relative overflow-hidden shadow-[inset_0_4px_20px_rgba(0,0,0,0.5)]">
-                    <div className="absolute inset-0 bg-[url('/noise.png')] opacity-20 mix-blend-overlay pointer-events-none"></div>
-                    <span className="text-6xl font-black text-yellow-300/90 tracking-tighter drop-shadow-xl">1ST</span>
+                  <div className="w-full h-48 bg-gradient-to-t from-amber-950 via-amber-700 to-yellow-500 rounded-t-xl border-t-4 border-yellow-300 flex flex-col items-center pt-8 relative overflow-hidden shadow-[inset_0_4px_20px_rgba(0,0,0,0.4)]">
+                    <span className="text-6xl font-black text-yellow-100 tracking-tighter drop-shadow-xl">1ST</span>
                   </div>
                 </div>
               )}
@@ -178,14 +176,13 @@ export function MonthlyCertificate({ monthName, className, subjectName, topStude
               {/* Bronze */}
               {third && (
                 <div className="flex flex-col items-center flex-1">
-                  <div className="bg-orange-900/50 border border-orange-700/50 rounded-2xl p-4 w-full text-center mb-3 shadow-[0_10px_20px_rgba(0,0,0,0.3)] backdrop-blur-md relative transform hover:-translate-y-1 transition-transform">
+                  <div className="bg-[#3a2416] border border-orange-400/60 rounded-2xl p-4 w-full text-center mb-3 shadow-[0_10px_24px_rgba(0,0,0,0.35)] relative">
                     <div className="text-xl font-bold text-white truncate px-2">{third.name}</div>
-                    <div className="text-orange-300 font-black mt-1.5 text-lg bg-orange-950/50 rounded-lg py-1">{third.percentage}%</div>
+                    <div className="text-orange-200 font-black mt-1.5 text-lg bg-black/30 rounded-lg py-1">{third.percentage}%</div>
                   </div>
-                  <div className="w-full h-28 bg-gradient-to-t from-orange-950 via-orange-900/80 to-orange-800/90 rounded-t-xl border-t-4 border-orange-500 flex flex-col items-center pt-4 relative overflow-hidden shadow-[inset_0_4px_15px_rgba(0,0,0,0.4)]">
-                    <div className="absolute inset-0 bg-[url('/noise.png')] opacity-20 mix-blend-overlay pointer-events-none"></div>
-                    <Medal className="w-10 h-10 text-orange-400 drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)] mb-1" />
-                    <span className="text-3xl font-black text-orange-400/80 tracking-tighter">3RD</span>
+                  <div className="w-full h-28 bg-gradient-to-t from-orange-950 via-orange-800 to-orange-600 rounded-t-xl border-t-4 border-orange-300 flex flex-col items-center pt-4 relative overflow-hidden shadow-[inset_0_4px_15px_rgba(0,0,0,0.35)]">
+                    <Medal className="w-10 h-10 text-orange-100 drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)] mb-1" />
+                    <span className="text-3xl font-black text-orange-100 tracking-tighter">3RD</span>
                   </div>
                 </div>
               )}
