@@ -71,6 +71,13 @@
   * {
     border-color: oklch(var(--border));
   }
+  /* Light mode: give cards a subtle lift */
+  :root:not(.dark) [class*="bg-card"] {
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 4px 12px -2px rgb(0 0 0 / 0.04);
+  }
+  :root:not(.dark) [class*="bg-card/"] {
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.03), 0 2px 8px -2px rgb(0 0 0 / 0.03);
+  }
 
   :focus-visible {
     outline: 2px solid oklch(var(--ring));
@@ -79,8 +86,9 @@
   body {
     @apply bg-background text-foreground;
     background-image:
-      radial-gradient(ellipse at top right, oklch(var(--primary) / 0.12) 0%, transparent 55%),
-      radial-gradient(ellipse at bottom left, oklch(var(--primary) / 0.06) 0%, transparent 50%);
+      radial-gradient(ellipse 80% 50% at top right, oklch(var(--primary) / 0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at bottom left, oklch(0.7 0.15 300 / 0.10) 0%, transparent 55%),
+      linear-gradient(180deg, oklch(var(--primary) / 0.04) 0%, transparent 30%);
   }
   html.dark body {
     background-image:
