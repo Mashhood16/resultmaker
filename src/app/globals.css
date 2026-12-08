@@ -15,28 +15,28 @@
     --font-sans: var(--font-sans);
   }
   :root {
-    /* Pure white canvas — the light mode is intentionally minimal */
-    --background: 1 0 0;
-    --foreground: 0.13 0.01 260;
-    --card: 1 0 0;
-    --card-foreground: 0.13 0.01 260;
-    --popover: 1 0 0;
-    --popover-foreground: 0.13 0.01 260;
-    /* Deep, authoritative indigo — used boldly throughout */
-    --primary: 0.38 0.24 264;
+    /* Warm off-white — not pure white, gives a paper-like feel */
+    --background: 0.985 0.006 260;
+    --foreground: 0.14 0.012 260;
+    --card: 1 0.003 260;
+    --card-foreground: 0.14 0.012 260;
+    --popover: 1 0.003 260;
+    --popover-foreground: 0.14 0.012 260;
+    /* Rich, saturated indigo — the brand anchor */
+    --primary: 0.40 0.25 264;
     --primary-foreground: 0.985 0 0;
-    /* Warm gray for secondary surfaces — distinct from primary */
-    --secondary: 0.94 0.005 80;
-    --secondary-foreground: 0.22 0.01 80;
-    --muted: 0.94 0.005 80;
-    --muted-foreground: 0.45 0.01 80;
-    --accent: 0.94 0.005 80;
-    --accent-foreground: 0.22 0.01 80;
+    /* Cool gray surfaces — clean, not warm */
+    --secondary: 0.93 0.012 260;
+    --secondary-foreground: 0.20 0.012 260;
+    --muted: 0.93 0.012 260;
+    --muted-foreground: 0.46 0.015 260;
+    --accent: 0.93 0.012 260;
+    --accent-foreground: 0.20 0.012 260;
     --destructive: 0.577 0.245 27.325;
-    /* Crisp, visible borders */
-    --border: 0.88 0.008 260;
-    --input: 0.88 0.008 260;
-    --ring: 0.38 0.24 264;
+    /* Subtle but visible borders */
+    --border: 0.86 0.012 260;
+    --input: 0.86 0.012 260;
+    --ring: 0.40 0.25 264;
     --chart-1: 0.87 0 0;
     --chart-2: 0.556 0 0;
     --chart-3: 0.439 0 0;
@@ -75,13 +75,14 @@
   * {
     border-color: oklch(var(--border));
   }
-  /* Light mode: cards are defined by borders, not shadows */
+  /* Light mode: cards have a crisp shadow + border combo */
   :root:not(.dark) [class*="bg-card"] {
     border: 1px solid oklch(var(--border));
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 4px 12px -2px rgb(0 0 0 / 0.06);
   }
   :root:not(.dark) [class*="bg-card/"] {
     border: 1px solid oklch(var(--border));
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.03);
   }
 
   :focus-visible {
@@ -90,7 +91,8 @@
   }
     body {
     @apply bg-background text-foreground;
-    /* No background gradient — pure white. Let content define the space. */
+    /* Light mode: soft top wash that fades — adds depth without being heavy */
+    background-image: linear-gradient(180deg, oklch(var(--primary) / 0.05) 0%, transparent 25%);
   }
   html.dark body {
     background-image:
