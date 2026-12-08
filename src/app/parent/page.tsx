@@ -2,6 +2,7 @@ import prisma from "@/lib/prisma";
 import { getParentSession, normalizePhoneTail } from "@/lib/parent-auth";
 import { parentLogoutAction, switchParentChildAction } from "./actions";
 import { ParentLoginForm } from "./parent-login-form";
+import { ThemeToggle } from "@/components/theme-toggle";
 import Link from "next/link";
 import {
   Award,
@@ -157,6 +158,8 @@ export default async function ParentPortalPage() {
                 </button>
               </form>
             )}
+
+            <ThemeToggle />
 
             <form action={parentLogoutAction}>
               <button

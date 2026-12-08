@@ -770,7 +770,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-[10px] text-zinc-500 font-mono px-1.5 py-0.5 rounded bg-zinc-800/40">
+                              <span className="text-[10px] text-muted-foreground font-mono px-1.5 py-0.5 rounded bg-muted/40">
                                 New
                               </span>
                             )}

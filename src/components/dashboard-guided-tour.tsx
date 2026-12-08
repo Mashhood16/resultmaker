@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   Compass,
   BellRing,
@@ -49,24 +50,29 @@ const TOUR_STEPS = [
 ];
 
 export function DashboardGuidedTour() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
 
   useEffect(() => {
-    try {
-      const done = localStorage.getItem(TOUR_STORAGE_KEY);
-      if (!done) {
-        setOpen(true);
-      }
-    } catch {}
-
     const handleOpen = () => {
       setStepIndex(0);
       setOpen(true);
     };
     window.addEventListener("open-guided-tour", handleOpen);
+
+    // Auto-show only on the Overview page, and only once
+    if (pathname === "/dashboard") {
+      try {
+        const done = localStorage.getItem(TOUR_STORAGE_KEY);
+        if (!done) setOpen(true);
+      } catch {}
+    } else {
+      setOpen(false);
+    }
+
     return () => window.removeEventListener("open-guided-tour", handleOpen);
-  }, []);
+  }, [pathname]);
 
   function closeTour() {
     setOpen(false);

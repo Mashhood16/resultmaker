@@ -580,7 +580,7 @@ export function TermResultWizard({ role }: { role?: string }) {
             <Button 
               onClick={() => setStep(2)}
               disabled={!term || !selectedClass}
-              className="bg-white text-black hover:bg-zinc-200"
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
             >
               Next Step
               <ArrowRight className="w-4 h-4 ml-2" />
@@ -591,7 +591,7 @@ export function TermResultWizard({ role }: { role?: string }) {
             <Button 
               onClick={() => setStep(3)}
               disabled={!isFinished}
-              className="bg-white text-black hover:bg-zinc-200 disabled:bg-card disabled:text-foreground/30"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-card disabled:text-foreground/30"
             >
               Review & Generate
               <ArrowRight className="w-4 h-4 ml-2" />

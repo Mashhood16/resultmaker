@@ -3,6 +3,7 @@
 import { useFormState, useFormStatus } from "react-dom";
 import { parentLoginAction } from "./actions";
 import { ShieldCheck, Phone, Hash, Loader2 } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 function SubmitBtn() {
   const { pending } = useFormStatus();
@@ -22,6 +23,10 @@ export function ParentLoginForm() {
   const [state, formAction] = useFormState(parentLoginAction, null);
 
   return (
+    <div className="relative w-full max-w-md">
+      <div className="absolute -top-12 right-0">
+        <ThemeToggle />
+      </div>
     <form
       action={formAction}
       className="w-full max-w-md bg-card/80 border border-border rounded-2xl p-6 sm:p-8 space-y-5 shadow-2xl"
@@ -78,5 +83,6 @@ export function ParentLoginForm() {
 
       <SubmitBtn />
     </form>
+    </div>
   );
 }

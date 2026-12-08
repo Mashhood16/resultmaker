@@ -52,6 +52,9 @@ export function Navbar({
   const brandName = schoolBranding?.name || 'CendroClass'
   const brandLogo = schoolBranding?.logoUrl || null
 
+  // Parent portal has its own branded header
+  if (pathname?.startsWith('/parent')) return null
+
   function openGuidedTour() {
     window.dispatchEvent(new CustomEvent('open-guided-tour'))
   }
