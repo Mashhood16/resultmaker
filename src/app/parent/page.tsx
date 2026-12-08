@@ -114,7 +114,7 @@ export default async function ParentPortalPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
-      <header className="border-b border-border bg-card/70 backdrop-blur-xl">
+      <header className="border-b border-border bg-white/95 backdrop-blur-xl">
         <div className="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div
@@ -176,9 +176,9 @@ export default async function ParentPortalPage() {
 
       <main className="max-w-5xl mx-auto px-4 py-8 space-y-8">
         {/* Student Summary Card */}
-        <section className="bg-card/70 border border-border rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section className="bg-white border border-border rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="text-xs uppercase tracking-wider text-indigo-400 font-semibold">
+            <div className="text-xs uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-semibold">
               Student Overview
             </div>
             <h1 className="text-2xl font-bold text-foreground mt-1">{student.name}</h1>
@@ -203,9 +203,9 @@ export default async function ParentPortalPage() {
 
         {/* KPI Cards */}
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-4 rounded-2xl bg-card/70 border border-border">
+          <div className="p-4 rounded-2xl bg-white border border-border">
             <div className="text-xs text-muted-foreground flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5 text-indigo-400" />
+              <Award className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
               Average Score
             </div>
             <div className="text-2xl font-bold text-foreground mt-1">
@@ -213,24 +213,24 @@ export default async function ParentPortalPage() {
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
-            <div className="text-xs text-emerald-300 flex items-center gap-1.5">
+          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20">
+            <div className="text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5" />
               Present (30d)
             </div>
             <div className="text-2xl font-bold text-foreground mt-1">{presentDays}</div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20">
-            <div className="text-xs text-amber-300 flex items-center gap-1.5">
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/20">
+            <div className="text-xs text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5" />
               Late (30d)
             </div>
             <div className="text-2xl font-bold text-foreground mt-1">{lateDays}</div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20">
-            <div className="text-xs text-rose-300 flex items-center gap-1.5">
+          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/20">
+            <div className="text-xs text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
               <XCircle className="w-3.5 h-3.5" />
               Absent (30d)
             </div>
@@ -239,9 +239,9 @@ export default async function ParentPortalPage() {
         </section>
 
         {/* Test Results */}
-        <section className="bg-card/70 border border-border rounded-2xl overflow-hidden">
+        <section className="bg-white border border-border rounded-2xl overflow-hidden">
           <div className="px-6 py-4 border-b border-border flex items-center gap-2">
-            <Award className="w-4 h-4 text-indigo-400" />
+            <Award className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
             <h2 className="font-semibold text-foreground text-sm">Recent Test Results</h2>
           </div>
           {student.scores.length === 0 ? (
@@ -250,7 +250,7 @@ export default async function ParentPortalPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm border-collapse">
                 <thead>
-                  <tr className="border-b border-border bg-background/60 text-xs uppercase text-muted-foreground">
+                  <tr className="border-b border-border bg-secondary/60 text-xs uppercase text-muted-foreground">
                     <th className="py-3 px-4">Subject</th>
                     <th className="py-3 px-4">Test</th>
                     <th className="py-3 px-4">Marks</th>
@@ -264,12 +264,12 @@ export default async function ParentPortalPage() {
                       <td className="py-3 px-4 text-foreground">{s.testName}</td>
                       <td className="py-3 px-4 text-foreground">
                         {s.isAbsent ? (
-                          <span className="text-rose-400 font-semibold">ABSENT</span>
+                          <span className="text-rose-600 dark:text-rose-400 font-semibold">ABSENT</span>
                         ) : (
                           `${s.marksObtained} / ${s.totalMarks}`
                         )}
                       </td>
-                      <td className="py-3 px-4 font-semibold text-indigo-300">
+                      <td className="py-3 px-4 font-semibold text-indigo-600 dark:text-indigo-300">
                         {s.isAbsent ? "—" : `${s.percentage}%`}
                       </td>
                     </tr>
@@ -282,7 +282,7 @@ export default async function ParentPortalPage() {
 
         {/* Attendance + Recent Alerts */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <section className="bg-card/70 border border-border rounded-2xl overflow-hidden">
+          <section className="bg-white border border-border rounded-2xl overflow-hidden">
             <div className="px-6 py-4 border-b border-border flex items-center gap-2">
               <CalendarCheck className="w-4 h-4 text-emerald-400" />
               <h2 className="font-semibold text-foreground text-sm">Daily Attendance Log</h2>
@@ -301,10 +301,10 @@ export default async function ParentPortalPage() {
                     <span
                       className={`px-2.5 py-0.5 rounded-full font-semibold ${
                         a.status === "PRESENT"
-                          ? "bg-emerald-500/15 text-emerald-300"
+                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
                           : a.status === "LATE"
-                          ? "bg-amber-500/15 text-amber-300"
-                          : "bg-rose-500/15 text-rose-300"
+                          ? "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
+                          : "bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"
                       }`}
                     >
                       {a.status}
@@ -315,7 +315,7 @@ export default async function ParentPortalPage() {
             )}
           </section>
 
-          <section className="bg-card/70 border border-border rounded-2xl overflow-hidden">
+          <section className="bg-white border border-border rounded-2xl overflow-hidden">
             <div className="px-6 py-4 border-b border-border flex items-center gap-2">
               <MessageSquare className="w-4 h-4 text-green-400" />
               <h2 className="font-semibold text-foreground text-sm">Recent School Messages</h2>
