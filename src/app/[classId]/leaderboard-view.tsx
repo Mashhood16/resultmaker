@@ -14,6 +14,7 @@ import { toast } from 'sonner'
 import { fetchComprehensiveScores, fetchOverallMonthlyTop3, fetchSchoolBranding, sendReportSummariesToParents } from '@/app/actions/result-card-actions'
 import type { SchoolReportBranding } from '@/components/consolidated-report'
 import { MonthlyCertificate } from '@/components/monthly-certificate'
+import { BatchTop3Export } from '@/components/batch-top3-export'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { LeaderboardPodium } from '@/components/leaderboard/leaderboard-podium'
 import { StudentDetailsModal } from '@/components/leaderboard/student-details-modal'
@@ -647,10 +648,10 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                 </Select>
               )}
 
-              {/* Monthly Export Buttons */}
-              {selectedMonthFilter !== 'all' && (
-                <div className="flex gap-2 shrink-0 ml-auto">
-                  {!isOverallView && top3Students.length > 0 && (
+              {/* Monthly / Yearly Export Buttons */}
+              {availableMonths.length > 0 && (
+                <div className="flex flex-wrap gap-2 shrink-0 ml-auto">
+                  {selectedMonthFilter !== 'all' && !isOverallView && top3Students.length > 0 && (
                     <MonthlyCertificate 
                       monthName={selectedMonthFilter} 
                       className={classId}
@@ -664,7 +665,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                       }
                     />
                   )}
-                  {isOverallView && overallMonthlyTop3.length > 0 && (
+                  {selectedMonthFilter !== 'all' && isOverallView && overallMonthlyTop3.length > 0 && (
                     <MonthlyCertificate 
                       monthName={selectedMonthFilter} 
                       className={classId} 
@@ -678,6 +679,13 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                       }
                     />
                   )}
+                  <BatchTop3Export
+                    monthNames={availableMonths}
+                    className={classId}
+                    subjectName={isOverallView ? "Overall Class Performance" : (selectedSubjectName || "Subject")}
+                    initialData={initialData}
+                    isOverallView={isOverallView}
+                  />
                 </div>
               )}
             </div>
