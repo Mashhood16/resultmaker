@@ -10,6 +10,8 @@ declare const globalThis: {
 
 const prisma = globalThis.prismaGlobal ?? prismaClientSingleton()
 
-export default prisma
+// Reuse the client across warm serverless invocations too (not just dev) to avoid
+// creating a new PrismaClient (and its connection pool) on every request.
+if (!globalThis.prismaGlobal) globalThis.prismaGlobal = prisma
 
-if (process.env.NODE_ENV !== 'production') globalThis.prismaGlobal = prisma
+export default prisma

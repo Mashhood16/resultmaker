@@ -1,10 +1,17 @@
 import prisma from '@/lib/prisma'
 import { redirect } from 'next/navigation'
+import { unstable_cache } from 'next/cache'
 import Link from 'next/link'
 import { Trophy, AlertCircle, Home } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export const dynamic = 'force-dynamic'
+
+const getCachedPublicClass3 = unstable_cache(
+  async (classId: string) => prisma.class.findUnique({ where: { id: classId }, include: { school: { select: { id: true, name: true } } } }),
+  ['public-class-3'],
+  { revalidate: 300 }
+)
 
 export default async function PublicClassLeaderboardRedirectPage({
   params,
@@ -13,14 +20,7 @@ export default async function PublicClassLeaderboardRedirectPage({
   params: { classId: string }
   searchParams?: { view?: string }
 }) {
-  const classData = await prisma.class.findUnique({
-    where: { id: params.classId },
-    include: {
-      school: {
-        select: { id: true, name: true }
-      }
-    }
-  })
+  const classData = await getCachedPublicClass3(params.classId)
 
   if (!classData) {
     return (

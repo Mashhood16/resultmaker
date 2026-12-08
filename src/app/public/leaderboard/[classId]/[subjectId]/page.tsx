@@ -1,5 +1,6 @@
 import prisma from '@/lib/prisma'
 import { redirect } from 'next/navigation'
+import { unstable_cache } from 'next/cache'
 import Link from 'next/link'
 import { Trophy, AlertCircle, Home, LogIn, GraduationCap, Globe, Lock, Book, BookOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -12,6 +13,31 @@ import { Suspense } from 'react'
 
 export const dynamic = 'force-dynamic'
 
+const getCachedPublicClass = unstable_cache(
+  async (classId: string) =>
+    prisma.class.findUnique({
+      where: { id: classId },
+      include: { school: { select: { id: true, name: true } } }
+    }),
+  ['public-class'],
+  { revalidate: 300 }
+)
+
+const getCachedPublicSubjects = unstable_cache(
+  async (classId: string) =>
+    prisma.subject.findMany({
+      where: {
+        OR: [
+          { scores: { some: { student: { classId } } } },
+          { NotebookCheck: { some: { student: { classId } } } }
+        ]
+      },
+      orderBy: { name: 'asc' }
+    }),
+  ['public-subjects'],
+  { revalidate: 300 }
+)
+
 export default async function PublicSubjectLeaderboardPage({
   params,
   searchParams
@@ -19,14 +45,7 @@ export default async function PublicSubjectLeaderboardPage({
   params: { classId: string, subjectId: string }
   searchParams?: { view?: string }
 }) {
-  const classData = await prisma.class.findUnique({
-    where: { id: params.classId },
-    include: {
-      school: {
-        select: { id: true, name: true }
-      }
-    }
-  })
+  const classData = await getCachedPublicClass(params.classId)
 
   if (!classData) {
     return (
@@ -96,23 +115,7 @@ export default async function PublicSubjectLeaderboardPage({
 
   // Find all subjects that have scores or notebooks for this class
   // To keep it simple, we just fetch all subjects that have EITHER scores OR notebooks for this class
-  const subjects = await prisma.subject.findMany({
-    where: {
-      OR: [
-        {
-          scores: {
-            some: { student: { classId: classData.id } }
-          }
-        },
-        {
-          NotebookCheck: {
-            some: { student: { classId: classData.id } }
-          }
-        }
-      ]
-    },
-    orderBy: { name: 'asc' }
-  })
+  const subjects = await getCachedPublicSubjects(classData.id)
 
   // Ensure the current subject is included in the list of tabs (if it's not overall)
   if (subjectData.id !== 'overall' && !subjects.find(s => s.id === subjectData.id)) {

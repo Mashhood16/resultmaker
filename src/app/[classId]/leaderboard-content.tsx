@@ -253,16 +253,9 @@ export async function LeaderboardContent({ classId, subjectId, availableSubjects
     }
   })
 
-  // Find all distinct tests for this class across all subjects in chronological order
-  const allClassScores = await prisma.score.findMany({
-    where: {
-      student: { classId, showInLeaderboard: true }
-    },
-    select: { testName: true, createdAt: true },
-    orderBy: { createdAt: 'asc' }
-  })
+  // Distinct tests in chronological order (derived from already-fetched scores)
   const allClassTests: string[] = []
-  allClassScores.forEach(s => {
+  scores.forEach(s => {
     if (!allClassTests.includes(s.testName)) {
       allClassTests.push(s.testName)
     }

@@ -5,6 +5,7 @@ import { auth } from '@/auth'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
 import { resolveMessageSenderName, getSchoolMessageTemplates, formatMessageTemplate } from '@/lib/message-templates'
 import { logAudit } from '@/lib/audit'
+import { unstable_cache } from 'next/cache'
 
 export type ComprehensiveSubjectScore = {
   subjectId: string
@@ -336,30 +337,37 @@ export async function fetchOverallMonthlyTop3(classId: string, monthStr: string)
 }
 
 export async function fetchSchoolBranding(classId: string) {
-  const cls = await prisma.class.findUnique({
-    where: { id: classId },
-    select: {
-      name: true,
-      school: {
+  const getCached = unstable_cache(
+    async () => {
+      const cls = await prisma.class.findUnique({
+        where: { id: classId },
         select: {
           name: true,
-          logoUrl: true,
-          primaryColor: true,
-          tagline: true,
+          school: {
+            select: {
+              name: true,
+              logoUrl: true,
+              primaryColor: true,
+              tagline: true,
+            },
+          },
         },
-      },
+      })
+      if (!cls) return null
+      return {
+        className: cls.name,
+        school: {
+          name: cls.school.name,
+          logoUrl: cls.school.logoUrl,
+          primaryColor: cls.school.primaryColor,
+          tagline: cls.school.tagline,
+        },
+      }
     },
-  })
-  if (!cls) return null
-  return {
-    className: cls.name,
-    school: {
-      name: cls.school.name,
-      logoUrl: cls.school.logoUrl,
-      primaryColor: cls.school.primaryColor,
-      tagline: cls.school.tagline,
-    },
-  }
+    [`school-branding:${classId}`],
+    { revalidate: 300, tags: [`class:${classId}`] }
+  )
+  return getCached()
 }
 
 export async function sendReportSummariesToParents(params: {

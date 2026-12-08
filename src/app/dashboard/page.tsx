@@ -2,12 +2,80 @@ import { ClassesView } from './classes-view'
 import prisma from '@/lib/prisma'
 import { auth } from '@/auth'
 import { redirect } from 'next/navigation'
+import { unstable_cache } from 'next/cache'
 import { Home, AlertTriangle, CheckCircle2, MessageSquare, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 
 import { AnalyticsSection } from './analytics-section'
 import { DashboardSetupChecklist } from '@/components/dashboard-setup-checklist'
+
+const getDashboardOverviewData = unstable_cache(
+  async (userId: string, role: string, schoolId: string | null, classIds: string[]) => {
+    let rawClasses: any[] = []
+    if (role === 'school' && schoolId) {
+      rawClasses = await prisma.class.findMany({
+        where: { schoolId },
+        select: { id: true, name: true, _count: { select: { students: true } } },
+        orderBy: { name: 'asc' }
+      })
+    } else if (role === 'teacher' && schoolId) {
+      rawClasses = await prisma.class.findMany({
+        where: { schoolId, id: { in: classIds } },
+        select: { id: true, name: true, _count: { select: { students: true } } },
+        orderBy: { name: 'asc' }
+      })
+    }
+    const classes = JSON.parse(JSON.stringify(rawClasses))
+    const ids = rawClasses.map((c: any) => c.id)
+    const totalStudents = rawClasses.reduce((sum: number, c: any) => sum + (c._count?.students || 0), 0)
+    const accountId = userId
+    const queueScope =
+      role === 'teacher'
+        ? {
+            OR: [
+              { accountId: `teacher_${userId}` },
+              ...(ids.length > 0 ? [{ student: { classId: { in: ids } }, accountId: null }] : []),
+            ],
+          }
+        : {
+            OR: [
+              ...(accountId ? [{ accountId }] : []),
+              ...(ids.length > 0 ? [{ student: { classId: { in: ids } } }] : []),
+            ],
+          }
+
+    const [pendingMsgCount, failedMsgCount, sentMsgCount, scoreCount, schoolInfo, waAuthCount] =
+      await Promise.all([
+        prisma.whatsAppQueue.count({ where: { status: 'PENDING', ...queueScope } }),
+        prisma.whatsAppQueue.count({ where: { status: 'FAILED', ...queueScope } }),
+        prisma.whatsAppQueue.count({ where: { status: 'SENT', ...queueScope } }),
+        ids.length > 0
+          ? prisma.score.count({ where: { student: { classId: { in: ids } } } })
+          : Promise.resolve(0),
+        schoolId
+          ? prisma.school.findUnique({ where: { id: schoolId }, select: { senderName: true, logoUrl: true } })
+          : Promise.resolve(null),
+        accountId
+          ? prisma.whatsAppAuth.count({ where: { id: { contains: accountId } } })
+          : Promise.resolve(0),
+      ])
+
+    return {
+      rawClasses: classes,
+      classIds: ids,
+      totalStudents,
+      pendingMsgCount,
+      failedMsgCount,
+      sentMsgCount,
+      scoreCount,
+      schoolInfo,
+      waAuthCount,
+    }
+  },
+  ['dashboard-overview'],
+  { revalidate: 120, tags: ['dashboard'] }
+)
 
 export default async function DashboardOverview() {
   const session = await auth()
@@ -37,80 +105,24 @@ export default async function DashboardOverview() {
 
   // Teacher or School logic
   const schoolId = role === 'school' ? session.user.id : session.user.schoolId
-  
-  let rawClasses: any[] = []
-  if (role === 'school' && schoolId) {
-    rawClasses = await prisma.class.findMany({
-      where: { schoolId },
-      select: {
-        id: true,
-        name: true,
-        _count: { select: { students: true } }
-      },
-      orderBy: { name: 'asc' }
-    })
-  } else if (role === 'teacher' && schoolId) {
-    rawClasses = await prisma.class.findMany({
-      where: { 
-        schoolId,
-        id: { in: session.user.classIds || [] } 
-      },
-      select: {
-        id: true,
-        name: true,
-        _count: { select: { students: true } }
-      },
-      orderBy: { name: 'asc' }
-    })
-  } else if (role === 'admin') {
-    rawClasses = []
-  }
 
-  const classes = JSON.parse(JSON.stringify(rawClasses))
-  const classIds = rawClasses.map(c => c.id)
+  const cached = await getDashboardOverviewData(
+    session.user.id,
+    role as string,
+    schoolId ?? null,
+    session.user.classIds || []
+  )
 
-  const totalStudents = rawClasses.reduce((sum, c) => sum + (c._count?.students || 0), 0)
-  const accountId = session.user.id
-
-  const queueScope =
-    role === 'teacher'
-      ? {
-          OR: [
-            { accountId: `teacher_${session.user.id}` },
-            ...(classIds.length > 0 ? [{ student: { classId: { in: classIds } }, accountId: null }] : []),
-          ],
-        }
-      : {
-          OR: [
-            ...(accountId ? [{ accountId }] : []),
-            ...(classIds.length > 0 ? [{ student: { classId: { in: classIds } } }] : []),
-          ],
-        }
-
-  const [pendingMsgCount, failedMsgCount, sentMsgCount, scoreCount, schoolInfo, waAuthCount] =
-    await Promise.all([
-      prisma.whatsAppQueue.count({
-        where: { status: 'PENDING', ...queueScope },
-      }),
-      prisma.whatsAppQueue.count({
-        where: { status: 'FAILED', ...queueScope },
-      }),
-      prisma.whatsAppQueue.count({
-        where: { status: 'SENT', ...queueScope },
-      }),
-      classIds.length > 0
-        ? prisma.score.count({ where: { student: { classId: { in: classIds } } } })
-        : Promise.resolve(0),
-      schoolId
-        ? prisma.school.findUnique({
-            where: { id: schoolId },
-            select: { senderName: true, logoUrl: true },
-          })
-        : Promise.resolve(null),
-      accountId
-        ? prisma.whatsAppAuth.count({ where: { id: { contains: accountId } } })
-        : Promise.resolve(0),
-    ])
+  const rawClasses = cached.rawClasses
+  const classes = rawClasses
+  const classIds = cached.classIds
+  const totalStudents = cached.totalStudents
+  const pendingMsgCount = cached.pendingMsgCount
+  const failedMsgCount = cached.failedMsgCount
+  const sentMsgCount = cached.sentMsgCount
+  const scoreCount = cached.scoreCount
+  const schoolInfo = cached.schoolInfo
+  const waAuthCount = cached.waAuthCount
 
   const unsentTotal = pendingMsgCount + failedMsgCount
 

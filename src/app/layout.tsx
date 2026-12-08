@@ -7,6 +7,7 @@ import { Navbar, SchoolNavbarBranding } from "@/components/navbar";
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { hexToOklch } from "@/lib/color-utils";
+import { unstable_cache } from "next/cache";
 import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -46,19 +47,36 @@ export default async function RootLayout({
       ? session?.user?.schoolId
       : undefined;
 
+  const getCachedUserAvatar = unstable_cache(
+    async (userId: string) => {
+      const u = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { avatarUrl: true },
+      }).catch(() => null);
+      return u?.avatarUrl || null;
+    },
+    ['user-avatar'],
+    { revalidate: 300 }
+  );
+
+  const getCachedSchoolBranding = unstable_cache(
+    async (sid: string) => {
+      const s = await prisma.school.findUnique({
+        where: { id: sid },
+        select: { name: true, logoUrl: true, primaryColor: true, secondaryColor: true },
+      }).catch(() => null);
+      return s;
+    },
+    ['school-branding-layout'],
+    { revalidate: 300 }
+  );
+
   if (role === "teacher" && session?.user?.id) {
-    const u = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { avatarUrl: true },
-    }).catch(() => null);
-    avatarUrl = u?.avatarUrl || null;
+    avatarUrl = await getCachedUserAvatar(session.user.id);
   }
 
   if (schoolId) {
-    const s = await prisma.school.findUnique({
-      where: { id: schoolId },
-      select: { name: true, logoUrl: true, primaryColor: true, secondaryColor: true },
-    }).catch(() => null);
+    const s = await getCachedSchoolBranding(schoolId);
     if (s) {
       schoolBranding = {
         name: s.name,

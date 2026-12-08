@@ -1,5 +1,6 @@
 import prisma from '@/lib/prisma'
 import { redirect } from 'next/navigation'
+import { unstable_cache } from 'next/cache'
 import Link from 'next/link'
 import { AlertCircle, Home, GraduationCap, Globe, Lock, LogIn, FileText, DownloadCloud, Video, HardDrive, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -8,6 +9,34 @@ import { ShareLeaderboardModal } from '@/components/share-leaderboard-modal'
 import { Card, CardContent } from '@/components/ui/card'
 
 export const dynamic = 'force-dynamic'
+
+const getCachedPublicClass2 = unstable_cache(
+  async (classId: string) => prisma.class.findUnique({ where: { id: classId }, include: { school: { select: { id: true, name: true } } } }),
+  ['public-class-2'],
+  { revalidate: 300 }
+)
+const getCachedPublicSubjects2 = unstable_cache(
+  async (classId: string) => prisma.subject.findMany({ where: { scores: { some: { student: { classId } } } }, orderBy: { name: 'asc' } }),
+  ['public-subjects-2'],
+  { revalidate: 300 }
+)
+const getCachedMaterials = unstable_cache(
+  async (classId: string, subjectFilter: string) =>
+    prisma.classMaterial.findMany({
+      where: {
+        classId,
+        ...(subjectFilter !== 'all' ? { subjectId: subjectFilter === 'general' ? null : subjectFilter } : {})
+      },
+      include: { subject: true },
+      orderBy: [
+        { chapter: 'asc' },
+        { topic: 'asc' },
+        { createdAt: 'desc' }
+      ]
+    }),
+  ['public-materials'],
+  { revalidate: 300 }
+)
 
 function getYouTubeId(url: string) {
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
@@ -31,14 +60,7 @@ export default async function PublicMaterialsPage({
 }) {
   const subjectFilter = searchParams.subject || 'all'
 
-  const classData = await prisma.class.findUnique({
-    where: { id: params.classId },
-    include: {
-      school: {
-        select: { id: true, name: true }
-      }
-    }
-  })
+  const classData = await getCachedPublicClass2(params.classId)
 
   if (!classData) {
     return (
@@ -61,33 +83,9 @@ export default async function PublicMaterialsPage({
     )
   }
 
-  // Find all subjects for the tabs
-  const subjects = await prisma.subject.findMany({
-    where: {
-      scores: {
-        some: {
-          student: {
-            classId: classData.id
-          }
-        }
-      }
-    },
-    orderBy: { name: 'asc' }
-  })
+  const subjects = await getCachedPublicSubjects2(classData.id)
 
-  // Fetch materials for this class
-  const materials = await prisma.classMaterial.findMany({
-    where: { 
-      classId: classData.id,
-      ...(subjectFilter !== 'all' ? { subjectId: subjectFilter === 'general' ? null : subjectFilter } : {})
-    },
-    include: { subject: true },
-    orderBy: [
-      { chapter: 'asc' },
-      { topic: 'asc' },
-      { createdAt: 'desc' }
-    ]
-  })
+  const materials = await getCachedMaterials(classData.id, subjectFilter)
 
   // Group materials
   const groupedMaterials: Record<string, Record<string, typeof materials>> = {}
