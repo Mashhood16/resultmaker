@@ -77,7 +77,7 @@ export function Navbar({
             // eslint-disable-next-line @next/next/no-img-element
             <img src="/logo.png" alt="CendroClass Logo" className="h-10 sm:h-12 w-auto object-contain" />
           )}
-          <span className="font-bold text-lg md:text-xl tracking-tight text-foreground group-hover:text-primary transition-colors">
+          <span className="font-bold text-base sm:text-lg md:text-xl tracking-tight text-foreground group-hover:text-primary transition-colors truncate max-w-[100px] sm:max-w-[200px] md:max-w-none">
             {brandName}
           </span>
         </Link>

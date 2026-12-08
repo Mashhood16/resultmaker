@@ -84,7 +84,7 @@ export default async function UploadsPage({
       
       <main className="w-full flex justify-center flex-col items-center">
         <Tabs defaultValue={defaultTab} className="w-full flex-col">
-          <TabsList className="flex w-full flex-wrap sm:flex-nowrap justify-start overflow-x-auto bg-card/50 border-b border-border rounded-none p-0 mb-8 h-auto sm:h-14 items-end scrollbar-hide">
+          <TabsList className="flex w-full flex-nowrap justify-start overflow-x-auto bg-card/50 border-b border-border rounded-none p-0 mb-8 h-12 sm:h-14 items-end scrollbar-hide">
             <TabsTrigger value="upload" className="rounded-none border-b-2 border-transparent data-active:border-primary data-active:!bg-transparent data-active:!text-primary hover:text-muted-foreground transition-all font-semibold h-12 px-6 flex items-center justify-center text-sm bg-transparent shadow-none whitespace-nowrap">
               <UploadCloud className="w-4 h-4 mr-2" />
               Upload Data
