@@ -10,6 +10,7 @@ import { LeaderboardContent } from '@/app/[classId]/leaderboard-content'
 import { OverallLeaderboardContent } from '@/app/[classId]/overall-leaderboard-content'
 import { NotebookLeaderboardContent } from '@/app/[classId]/notebook-leaderboard-content'
 import { Suspense } from 'react'
+import { hexToOklch } from '@/lib/color-utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,7 +18,7 @@ const getCachedPublicClass = unstable_cache(
   async (classId: string) =>
     prisma.class.findUnique({
       where: { id: classId },
-      include: { school: { select: { id: true, name: true } } }
+      include: { school: { select: { id: true, name: true, primaryColor: true, secondaryColor: true } } }
     }),
   ['public-class'],
   { revalidate: 300 }
@@ -113,6 +114,30 @@ export default async function PublicSubjectLeaderboardPage({
 
   const viewMode = searchParams?.view === 'copies' || searchParams?.view === 'notebooks' ? 'copies' : 'tests'
 
+  // Apply school branding colors as CSS variables
+  const primaryOklch = classData.school?.primaryColor ? hexToOklch(classData.school.primaryColor) : null
+  const secondaryOklch = classData.school?.secondaryColor ? hexToOklch(classData.school.secondaryColor) : null
+  const themeCssParts: string[] = []
+  if (primaryOklch || secondaryOklch) {
+    themeCssParts.push(':root {')
+    if (primaryOklch) {
+      themeCssParts.push(`--primary: ${primaryOklch.css}; --ring: ${primaryOklch.css}; --primary-foreground: ${primaryOklch.foregroundCss};`)
+    }
+    if (secondaryOklch) {
+      themeCssParts.push(`--secondary: ${secondaryOklch.css}; --secondary-foreground: ${secondaryOklch.foregroundCss};`)
+    }
+    themeCssParts.push('}')
+    themeCssParts.push('.dark {')
+    if (primaryOklch) {
+      themeCssParts.push(`--primary: ${primaryOklch.darkModeCss}; --ring: ${primaryOklch.darkModeCss}; --primary-foreground: ${primaryOklch.darkForegroundCss};`)
+    }
+    if (secondaryOklch) {
+      themeCssParts.push(`--secondary: ${secondaryOklch.darkModeCss}; --secondary-foreground: ${secondaryOklch.darkForegroundCss};`)
+    }
+    themeCssParts.push('}')
+  }
+  const themeOverrideCss = themeCssParts.join('\n')
+
   // Find all subjects that have scores or notebooks for this class
   // To keep it simple, we just fetch all subjects that have EITHER scores OR notebooks for this class
   const subjects = await getCachedPublicSubjects(classData.id)
@@ -124,6 +149,10 @@ export default async function PublicSubjectLeaderboardPage({
   }
 
   return (
+    <>
+      {themeOverrideCss && (
+        <style id="school-whitelabel-theme" dangerouslySetInnerHTML={{ __html: themeOverrideCss }} />
+      )}
     <div className="min-h-screen bg-background text-foreground p-4 md:p-8 selection:bg-primary/30">
       <div className="max-w-7xl mx-auto space-y-8">
         
@@ -145,10 +174,10 @@ export default async function PublicSubjectLeaderboardPage({
               </Badge>
             </div>
 
-            <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
+            <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-primary">
               {classData.name} Leaderboard
             </h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-secondary font-medium">
               Official academic performance rankings & test score breakdowns
             </p>
           </div>
@@ -276,5 +305,6 @@ export default async function PublicSubjectLeaderboardPage({
         </footer>
       </div>
     </div>
+    </>
   )
 }
