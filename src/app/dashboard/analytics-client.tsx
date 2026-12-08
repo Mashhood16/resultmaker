@@ -4,7 +4,6 @@ import React, { useState, useMemo } from "react"
 import { ClassAnalyticsCharts } from "@/components/analytics/class-analytics-charts"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { BarChart3, TrendingUp } from "lucide-react"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 interface ScoreData {
@@ -102,18 +101,21 @@ export function AnalyticsClient({ scores, classes }: { scores: ScoreData[], clas
   return (
     <div className="flex flex-col gap-4 mb-10">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <Tabs value={selectedClass} onValueChange={(v) => setSelectedClass(v ?? '')} className="w-full sm:w-auto">
-          <TabsList className="flex flex-wrap h-auto justify-start">
-            <TabsTrigger value="all">All Classes</TabsTrigger>
+        <Select value={selectedClass} onValueChange={(v) => setSelectedClass(v ?? '')}>
+          <SelectTrigger className="w-full sm:w-[180px]">
+            <SelectValue placeholder="All Classes" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Classes</SelectItem>
             {classes.map(c => (
-              <TabsTrigger key={c.id} value={c.id}>{c.name}</TabsTrigger>
+              <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
             ))}
-          </TabsList>
-        </Tabs>
+          </SelectContent>
+        </Select>
 
         {availableSubjects.length > 0 && (
           <Select value={selectedSubject} onValueChange={(v) => setSelectedSubject(v ?? '')}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue placeholder="Filter by subject" />
             </SelectTrigger>
             <SelectContent>
