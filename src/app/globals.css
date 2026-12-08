@@ -107,14 +107,13 @@
     box-shadow: 0 2px 4px 0 rgb(0 0 0 / 0.08), 0 4px 12px -2px oklch(var(--primary) / 0.25);
   }
 
-  /* Light mode: hover lifts cards */
+  /* Light mode: hover deepens shadow (no transform to avoid glitching) */
   :root:not(.dark) [class*="bg-card"]:hover {
     box-shadow:
       0 2px 4px 0 rgb(0 0 0 / 0.05),
       0 8px 16px -2px rgb(0 0 0 / 0.08),
       0 20px 40px -8px rgb(0 0 0 / 0.06);
-    transform: translateY(-1px);
-    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    transition: box-shadow 0.2s ease;
   }
 
   /* Light mode: subtle noise texture on background */
