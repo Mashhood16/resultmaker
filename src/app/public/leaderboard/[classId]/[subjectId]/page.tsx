@@ -52,7 +52,7 @@ export default async function PublicSubjectLeaderboardPage({
     return (
       <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-card border border-border rounded-2xl p-8 text-center space-y-4 shadow-xl">
-          <div className="w-12 h-12 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center mx-auto border border-red-500/20">
+          <div className="w-12 h-12 rounded-full bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-500 flex items-center justify-center mx-auto border border-red-200 dark:border-red-500/20">
             <AlertCircle className="w-6 h-6" />
           </div>
           <h2 className="text-xl font-bold text-foreground">Leaderboard Not Found</h2>
@@ -93,7 +93,7 @@ export default async function PublicSubjectLeaderboardPage({
     return (
       <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-card border border-border rounded-2xl p-8 text-center space-y-4 shadow-xl">
-          <div className="w-12 h-12 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center mx-auto border border-red-500/20">
+          <div className="w-12 h-12 rounded-full bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-500 flex items-center justify-center mx-auto border border-red-200 dark:border-red-500/20">
             <AlertCircle className="w-6 h-6" />
           </div>
           <h2 className="text-xl font-bold text-foreground">Subject Not Found</h2>
@@ -157,18 +157,18 @@ export default async function PublicSubjectLeaderboardPage({
       <div className="max-w-7xl mx-auto space-y-8">
         
         {/* Public Header */}
-        <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-card/60 border border-border/80 backdrop-blur-xl p-6 rounded-3xl shadow-xl">
+        <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white/90 border border-border/80 backdrop-blur-xl p-6 rounded-3xl shadow-xl">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
                 <GraduationCap className="w-3.5 h-3.5" />
                 {classData.school?.name || 'School'}
               </span>
-              <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-xs py-0.5 px-2 flex items-center gap-1">
+              <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20 text-xs py-0.5 px-2 flex items-center gap-1">
                 <Globe className="w-3 h-3" />
                 Public Access
               </Badge>
-              <Badge variant="outline" className="bg-zinc-500/10 text-muted-foreground border-border text-xs py-0.5 px-2 flex items-center gap-1">
+              <Badge variant="outline" className="bg-zinc-100 text-muted-foreground border-border dark:bg-zinc-500/10 text-xs py-0.5 px-2 flex items-center gap-1">
                 <Lock className="w-3 h-3" />
                 Read-Only
               </Badge>
@@ -204,7 +204,7 @@ export default async function PublicSubjectLeaderboardPage({
 
         <div className="space-y-6">
           {/* Top Level View Toggle (Tests vs Copies) */}
-          <div className="flex p-1 bg-card/60 backdrop-blur-md border border-border rounded-xl w-full max-w-sm mx-auto shadow-sm">
+          <div className="flex p-1 bg-white/90 backdrop-blur-md border border-border rounded-xl w-full max-w-sm mx-auto shadow-sm">
             <Link 
               href={`/public/leaderboard/${classData.id}/${subjectData.id === 'overall' ? 'overall' : encodeURIComponent(subjectData.id)}?view=tests`}
               className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${viewMode === 'tests' ? 'bg-primary text-primary-foreground shadow-md' : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'}`}

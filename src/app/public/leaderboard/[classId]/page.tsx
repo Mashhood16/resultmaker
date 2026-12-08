@@ -26,7 +26,7 @@ export default async function PublicClassLeaderboardRedirectPage({
     return (
       <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-card border border-border rounded-2xl p-8 text-center space-y-4 shadow-xl">
-          <div className="w-12 h-12 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center mx-auto border border-red-500/20">
+          <div className="w-12 h-12 rounded-full bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-500 flex items-center justify-center mx-auto border border-red-200 dark:border-red-500/20">
             <AlertCircle className="w-6 h-6" />
           </div>
           <h2 className="text-xl font-bold text-foreground">Leaderboard Not Found</h2>

@@ -601,7 +601,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
       {/* Leaderboard Table */}
       <Card className="bg-card border-border max-w-6xl mx-auto overflow-hidden shadow-2xl backdrop-blur-2xl rounded-3xl">
         <CardContent className="p-0">
-          <div className="p-6 border-b border-border bg-background/20 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+          <div className="p-6 border-b border-border bg-secondary/50 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
 
             <div className="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <div className="flex-1 max-w-md relative group">
@@ -612,14 +612,14 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                   placeholder="Search by student name or section..." 
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="bg-transparent border-border text-foreground pl-12 h-11 rounded-xl focus-visible:ring-1 focus-visible:ring-primary/50 transition-all placeholder:text-zinc-600 shadow-inner"
+                  className="bg-transparent border-border text-foreground pl-12 h-11 rounded-xl focus-visible:ring-1 focus-visible:ring-primary/50 transition-all placeholder:text-muted-foreground shadow-inner"
                 />
               </div>
 
               {/* Month Filter */}
               {availableMonths.length > 0 && (
                 <Select value={selectedMonthFilter} onValueChange={(v) => setSelectedMonthFilter(v ?? '')}>
-                  <SelectTrigger className="w-full sm:w-[180px] h-11 bg-card/80 border-border rounded-xl">
+                  <SelectTrigger className="w-full sm:w-[180px] h-11 bg-white border-border rounded-xl">
                     <SelectValue placeholder="All Time" />
                   </SelectTrigger>
                   <SelectContent>
@@ -635,7 +635,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
               {/* Test / Date Dropdown Filter */}
               {(allClassTests && allClassTests.length > 0 ? allClassTests : uniqueTests).length > 0 && (
                 <Select value={selectedTestFilter} onValueChange={(v) => setSelectedTestFilter(v ?? '')}>
-                  <SelectTrigger className="w-full sm:w-[180px] h-11 bg-card/80 border-border rounded-xl">
+                  <SelectTrigger className="w-full sm:w-[180px] h-11 bg-white border-border rounded-xl">
                     <SelectValue placeholder={isCopies ? "All Dates" : "All Tests"} />
                   </SelectTrigger>
                   <SelectContent>
@@ -696,7 +696,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
               <TableHeader>
                 <TableRow className="border-border hover:bg-transparent">
                   <TableHead className="w-12 pl-6">
-                    <input type="checkbox" checked={filteredData.length > 0 && selectedStudents.size === filteredData.length} onChange={toggleAll} className="w-4 h-4 rounded border-zinc-500 bg-accent accent-primary cursor-pointer" />
+                    <input type="checkbox" checked={filteredData.length > 0 && selectedStudents.size === filteredData.length} onChange={toggleAll} className="w-4 h-4 rounded border-border bg-accent accent-primary cursor-pointer" />
                   </TableHead>
                   <TableHead className="w-28 font-bold text-muted-foreground uppercase tracking-widest text-[10px]">
                     {selectedTestFilter === 'all' ? 'Rank & Movement' : (isCopies ? 'Rank' : 'Test Rank')}
@@ -728,14 +728,14 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                         onClick={() => { setSelectedStudentForModal(student); setExpandedTestDetail(null); }}
                       >
                         <TableCell className="pl-6" onClick={(e) => toggleStudent(student.id, e)}>
-                          <input type="checkbox" checked={selectedStudents.has(student.id)} readOnly className="w-4 h-4 rounded border-zinc-500 bg-accent accent-primary cursor-pointer pointer-events-none" />
+                          <input type="checkbox" checked={selectedStudents.has(student.id)} readOnly className="w-4 h-4 rounded border-border bg-accent accent-primary cursor-pointer pointer-events-none" />
                         </TableCell>
                         <TableCell className="font-medium py-5">
                           <div className="flex items-center gap-3">
                             {student.rank === 1 && <div className="w-8 h-8 rounded-full bg-yellow-500/20 text-yellow-500 flex items-center justify-center font-bold border border-yellow-500/30 shadow-[0_0_15px_rgba(250,204,21,0.3)] shrink-0">1</div>}
                             {student.rank === 2 && <div className="w-8 h-8 rounded-full bg-zinc-300/20 text-muted-foreground flex items-center justify-center font-bold border border-zinc-300/30 shrink-0">2</div>}
                             {student.rank === 3 && <div className="w-8 h-8 rounded-full bg-amber-600/20 text-amber-500 flex items-center justify-center font-bold border border-amber-600/30 shrink-0">3</div>}
-                            {student.rank > 3 && <div className="w-8 h-8 rounded-full bg-background/40 text-muted-foreground flex items-center justify-center font-semibold shrink-0">{student.rank}</div>}
+                            {student.rank > 3 && <div className="w-8 h-8 rounded-full bg-secondary text-muted-foreground flex items-center justify-center font-semibold shrink-0">{student.rank}</div>}
 
                             {/* Rank Change Indicator: Showing position before adding the last test and after */}
                             {student.previousRank !== null && student.previousRank !== undefined ? (
@@ -760,7 +760,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                                   </div>
                                 )}
                                 {student.rankChange === 0 && (
-                                  <div className="flex items-center gap-0.5 text-zinc-500 font-bold text-xs">
+                                  <div className="flex items-center gap-0.5 text-muted-foreground font-bold text-xs">
                                     <Minus className="w-3.5 h-3.5" />
                                     <span>0</span>
                                   </div>
@@ -801,11 +801,11 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                         </TableCell>
                         <TableCell className="py-5">
                           {student.rollNumber ? (
-                            <Badge variant="outline" className="text-muted-foreground border-border bg-background/40 font-mono tracking-widest px-3 py-1">
+                            <Badge variant="outline" className="text-muted-foreground border-border bg-secondary font-mono tracking-widest px-3 py-1">
                               {student.rollNumber}
                             </Badge>
                           ) : (
-                            <span className="text-zinc-700">-</span>
+                            <span className="text-muted-foreground">-</span>
                           )}
                         </TableCell>
                         <TableCell className="text-muted-foreground font-medium py-5">{student.section || '-'}</TableCell>
@@ -840,7 +840,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                             student.isAbsent ? (
                               <span className="text-red-500 font-bold text-xs uppercase bg-red-500/10 px-2 py-1 rounded">Absent</span>
                             ) : (
-                              <><span className="text-foreground">{student.obtained}</span> <span className="text-zinc-700">/</span> {student.total}</>
+                              <><span className="text-foreground">{student.obtained}</span> <span className="text-muted-foreground">/</span> {student.total}</>
                             )
                           )}
                         </TableCell>
