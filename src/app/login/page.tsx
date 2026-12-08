@@ -3,15 +3,13 @@
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { authenticate } from "./actions"
 import { useState } from "react"
-import { useRouter } from "next/navigation"
 
 export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -33,68 +31,57 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] w-full bg-background text-foreground relative overflow-hidden">
-      {/* Dynamic Background */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-primary/20 via-background to-background z-0" />
-      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-primary/10 blur-[120px] rounded-full z-0 pointer-events-none" />
+    <div className="min-h-[calc(100vh-4rem)] bg-white flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md">
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground mb-2">Welcome back</h1>
+          <p className="text-muted-foreground">Sign in to manage your school&apos;s results.</p>
+        </div>
 
-      <div className="w-full flex items-center justify-center z-10 px-4">
-        <Card className="w-full max-w-md border-border bg-card shadow-xl overflow-hidden rounded-3xl">
-          <div className="h-2 w-full bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400" />
-          <CardHeader className="space-y-3 pb-8 pt-8 px-8">
-            <CardTitle className="text-3xl font-black tracking-tight text-center text-foreground">
-              Welcome Back
-            </CardTitle>
-            <CardDescription className="text-muted-foreground text-center text-base">
-              Sign in to manage your school&apos;s results.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="px-8 pb-10">
-            <form onSubmit={handleSubmit} className="space-y-6">
+        <Card className="border border-border bg-white shadow-sm">
+          <CardContent className="p-8">
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="username" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Username</Label>
-                <Input 
-                  id="username" 
-                  name="username" 
-                  type="text" 
-                  required 
-                  className="bg-transparent border-border text-foreground h-12 focus-visible:ring-primary/50 focus-visible:border-primary transition-all rounded-xl" 
+                <Label htmlFor="username" className="text-sm font-medium text-foreground">Username</Label>
+                <Input
+                  id="username"
+                  name="username"
+                  type="text"
+                  required
+                  className="h-11 bg-white border-border text-foreground rounded-xl focus-visible:ring-primary/30 focus-visible:border-primary"
                   placeholder="Enter your username"
                 />
               </div>
+
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Password</Label>
-                </div>
-                <Input 
-                  id="password" 
-                  name="password" 
-                  type="password" 
-                  required 
-                  className="bg-transparent border-border text-foreground h-12 focus-visible:ring-primary/50 focus-visible:border-primary transition-all rounded-xl" 
+                <Label htmlFor="password" className="text-sm font-medium text-foreground">Password</Label>
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  required
+                  className="h-11 bg-white border-border text-foreground rounded-xl focus-visible:ring-primary/30 focus-visible:border-primary"
                   placeholder="••••••••"
                 />
               </div>
-              
+
               {error && (
-                <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl text-sm text-destructive text-center animate-in fade-in zoom-in duration-300">
+                <div className="p-3 bg-destructive/5 border border-destructive/20 rounded-xl text-sm text-destructive text-center">
                   {error}
                 </div>
               )}
-              
-              <Button 
-                type="submit" 
+
+              <Button
+                type="submit"
                 disabled={isLoading}
-                className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl transition-all shadow-lg hover:shadow-primary/25 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-11 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl transition-colors disabled:opacity-50"
               >
                 {isLoading ? 'Signing In...' : 'Sign In'}
               </Button>
             </form>
-            <div className="mt-5 pt-4 border-t border-border text-center">
-              <a
-                href="/parent"
-                className="text-xs font-medium text-primary hover:text-primary/80 transition-colors"
-              >
+
+            <div className="mt-6 pt-5 border-t border-border text-center">
+              <a href="/parent" className="text-sm text-primary hover:text-primary/80 transition-colors font-medium">
                 Are you a parent? Open Parent Portal →
               </a>
             </div>
