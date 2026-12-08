@@ -115,13 +115,13 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
   return (
     <div className="space-y-6">
       {/* Create School Card */}
-      <Card className="bg-zinc-900/60 border-zinc-800 backdrop-blur-xl">
+      <Card className="bg-card/60 border-border backdrop-blur-xl">
         <CardHeader>
           <CardTitle className="text-xl flex items-center gap-2 text-indigo-400">
             <Building2 className="w-5 h-5" />
             Create New School Account
           </CardTitle>
-          <CardDescription className="text-zinc-400">
+          <CardDescription className="text-muted-foreground">
             Provision a new school tenant with login credentials, sender name, and subscription tier.
           </CardDescription>
         </CardHeader>
@@ -129,27 +129,27 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
           <form onSubmit={handleCreate} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
             <div className="space-y-1.5">
               <Label htmlFor="name">School Name</Label>
-              <Input id="name" name="name" required placeholder="e.g. Al-Noor Public School" className="bg-zinc-950 border-zinc-800" />
+              <Input id="name" name="name" required placeholder="e.g. Al-Noor Public School" className="bg-background border-border" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="username">Login Username</Label>
-              <Input id="username" name="username" required placeholder="alnoor_admin" className="bg-zinc-950 border-zinc-800" />
+              <Input id="username" name="username" required placeholder="alnoor_admin" className="bg-background border-border" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="password">Initial Password</Label>
-              <Input id="password" name="password" type="password" required minLength={6} placeholder="Min 6 characters" className="bg-zinc-950 border-zinc-800" />
+              <Input id="password" name="password" type="password" required minLength={6} placeholder="Min 6 characters" className="bg-background border-border" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="senderName">WhatsApp Sender Name (Optional)</Label>
-              <Input id="senderName" name="senderName" placeholder="Defaults to School Name" className="bg-zinc-950 border-zinc-800" />
+              <Input id="senderName" name="senderName" placeholder="Defaults to School Name" className="bg-background border-border" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="primaryColor">Primary Color</Label>
-              <Input id="primaryColor" name="primaryColor" type="color" defaultValue="#4f46e5" className="h-10 p-1 bg-zinc-950 border-zinc-800 cursor-pointer" />
+              <Input id="primaryColor" name="primaryColor" type="color" defaultValue="#4f46e5" className="h-10 p-1 bg-background border-border cursor-pointer" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="secondaryColor">Secondary Color</Label>
-              <Input id="secondaryColor" name="secondaryColor" type="color" defaultValue="#0ea5e9" className="h-10 p-1 bg-zinc-950 border-zinc-800 cursor-pointer" />
+              <Input id="secondaryColor" name="secondaryColor" type="color" defaultValue="#0ea5e9" className="h-10 p-1 bg-background border-border cursor-pointer" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="planTier">Plan Tier</Label>
@@ -157,7 +157,7 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
                 id="planTier"
                 name="planTier"
                 defaultValue="starter"
-                className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-sm text-white"
+                className="w-full h-10 px-3 rounded-md bg-background border border-border text-sm text-foreground"
               >
                 <option value="free">Free</option>
                 <option value="starter">Starter (PKR 4,900/mo)</option>
@@ -171,7 +171,7 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
                   id="subscriptionStatus"
                   name="subscriptionStatus"
                   defaultValue="active"
-                  className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-sm text-white"
+                  className="w-full h-10 px-3 rounded-md bg-background border border-border text-sm text-foreground"
                 >
                   <option value="active">Active</option>
                   <option value="trialing">Trialing</option>
@@ -188,7 +188,7 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
 
       {/* Edit School Modal/Inline Panel */}
       {editingSchool && (
-        <Card className="bg-zinc-900 border-indigo-500/40">
+        <Card className="bg-card border-indigo-500/40">
           <CardHeader>
             <CardTitle className="text-base text-indigo-300">
               Edit School: {editingSchool.name}
@@ -199,27 +199,27 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
               <input type="hidden" name="schoolId" value={editingSchool.id} />
               <div className="space-y-1.5">
                 <Label>School Name</Label>
-                <Input name="name" defaultValue={editingSchool.name} required className="bg-zinc-950 border-zinc-800" />
+                <Input name="name" defaultValue={editingSchool.name} required className="bg-background border-border" />
               </div>
               <div className="space-y-1.5">
                 <Label>Username</Label>
-                <Input name="username" defaultValue={editingSchool.username} required className="bg-zinc-950 border-zinc-800" />
+                <Input name="username" defaultValue={editingSchool.username} required className="bg-background border-border" />
               </div>
               <div className="space-y-1.5">
                 <Label>WhatsApp Sender Name</Label>
-                <Input name="senderName" defaultValue={editingSchool.senderName || ''} className="bg-zinc-950 border-zinc-800" />
+                <Input name="senderName" defaultValue={editingSchool.senderName || ''} className="bg-background border-border" />
               </div>
               <div className="space-y-1.5">
                 <Label>Primary Color</Label>
-                <Input name="primaryColor" type="color" defaultValue={editingSchool.primaryColor || '#4f46e5'} className="h-10 p-1 bg-zinc-950 border-zinc-800 cursor-pointer" />
+                <Input name="primaryColor" type="color" defaultValue={editingSchool.primaryColor || '#4f46e5'} className="h-10 p-1 bg-background border-border cursor-pointer" />
               </div>
               <div className="space-y-1.5">
                 <Label>Secondary Color</Label>
-                <Input name="secondaryColor" type="color" defaultValue={editingSchool.secondaryColor || '#0ea5e9'} className="h-10 p-1 bg-zinc-950 border-zinc-800 cursor-pointer" />
+                <Input name="secondaryColor" type="color" defaultValue={editingSchool.secondaryColor || '#0ea5e9'} className="h-10 p-1 bg-background border-border cursor-pointer" />
               </div>
               <div className="space-y-1.5">
                 <Label>Plan Tier</Label>
-                <select name="planTier" defaultValue={editingSchool.planTier} className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-sm text-white">
+                <select name="planTier" defaultValue={editingSchool.planTier} className="w-full h-10 px-3 rounded-md bg-background border border-border text-sm text-foreground">
                   <option value="free">Free</option>
                   <option value="starter">Starter</option>
                   <option value="pro">Pro</option>
@@ -227,7 +227,7 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
               </div>
               <div className="space-y-1.5">
                 <Label>Subscription Status</Label>
-                <select name="subscriptionStatus" defaultValue={editingSchool.subscriptionStatus} className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-sm text-white">
+                <select name="subscriptionStatus" defaultValue={editingSchool.subscriptionStatus} className="w-full h-10 px-3 rounded-md bg-background border border-border text-sm text-foreground">
                   <option value="active">Active</option>
                   <option value="trialing">Trialing</option>
                   <option value="suspended">Suspended</option>
@@ -236,7 +236,7 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
               </div>
               <div className="space-y-1.5">
                 <Label>Extend Validity</Label>
-                <select name="extendDays" defaultValue="0" className="w-full h-10 px-3 rounded-md bg-zinc-950 border border-zinc-800 text-sm text-white">
+                <select name="extendDays" defaultValue="0" className="w-full h-10 px-3 rounded-md bg-background border border-border text-sm text-foreground">
                   <option value="0">No change</option>
                   <option value="30">+30 Days</option>
                   <option value="90">+90 Days</option>
@@ -244,7 +244,7 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
                 </select>
               </div>
               <div className="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
-                <Button type="button" variant="outline" onClick={() => setEditingSchool(null)} className="border-zinc-700">
+                <Button type="button" variant="outline" onClick={() => setEditingSchool(null)} className="border-border">
                   Cancel
                 </Button>
                 <Button type="submit" disabled={busyId === editingSchool.id} className="bg-indigo-600 hover:bg-indigo-500 text-white">
@@ -258,7 +258,7 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
 
       {/* Reset Password Inline Panel */}
       {resettingSchool && (
-        <Card className="bg-zinc-900 border-amber-500/40">
+        <Card className="bg-card border-amber-500/40">
           <CardHeader>
             <CardTitle className="text-base text-amber-300">
               Reset Password for {resettingSchool.name} (@{resettingSchool.username})
@@ -269,9 +269,9 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
               <input type="hidden" name="schoolId" value={resettingSchool.id} />
               <div className="space-y-1.5 flex-1 min-w-[220px]">
                 <Label>New Password (min 6 chars)</Label>
-                <Input name="newPassword" type="password" required minLength={6} className="bg-zinc-950 border-zinc-800" />
+                <Input name="newPassword" type="password" required minLength={6} className="bg-background border-border" />
               </div>
-              <Button type="button" variant="outline" onClick={() => setResettingSchool(null)} className="border-zinc-700">
+              <Button type="button" variant="outline" onClick={() => setResettingSchool(null)} className="border-border">
                 Cancel
               </Button>
               <Button type="submit" disabled={busyId === resettingSchool.id} className="bg-amber-600 hover:bg-amber-500 text-white">
@@ -283,21 +283,21 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
       )}
 
       {/* Registered Schools Table */}
-      <Card className="bg-zinc-900/60 border-zinc-800 backdrop-blur-xl">
+      <Card className="bg-card/60 border-border backdrop-blur-xl">
         <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <CardTitle className="text-xl">Registered Schools ({filteredSchools.length})</CardTitle>
-            <CardDescription className="text-zinc-400">
+            <CardDescription className="text-muted-foreground">
               Full control: open any school&apos;s dashboard, edit plans, reset passwords, or delete.
             </CardDescription>
           </div>
           <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-2.5" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search school or username..."
-              className="pl-9 bg-zinc-950 border-zinc-800 h-9 text-sm"
+              className="pl-9 bg-background border-border h-9 text-sm"
             />
           </div>
         </CardHeader>
@@ -305,26 +305,26 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="border-zinc-800 hover:bg-zinc-800/50">
-                  <TableHead className="text-zinc-400">School</TableHead>
-                  <TableHead className="text-zinc-400">Usage</TableHead>
-                  <TableHead className="text-zinc-400">Plan & Status</TableHead>
-                  <TableHead className="text-zinc-400 text-right">Super Admin Actions</TableHead>
+                <TableRow className="border-border hover:bg-accent/50">
+                  <TableHead className="text-muted-foreground">School</TableHead>
+                  <TableHead className="text-muted-foreground">Usage</TableHead>
+                  <TableHead className="text-muted-foreground">Plan & Status</TableHead>
+                  <TableHead className="text-muted-foreground text-right">Super Admin Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredSchools.map((school) => (
-                  <TableRow key={school.id} className="border-zinc-800 hover:bg-zinc-800/40">
+                  <TableRow key={school.id} className="border-border hover:bg-accent/40">
                     <TableCell>
-                      <div className="font-semibold text-zinc-100">{school.name}</div>
-                      <div className="text-xs text-zinc-400 font-mono">@{school.username}</div>
-                      <div className="text-[11px] text-zinc-500">
-                        Joined {new Date(school.createdAt).toLocaleDateString()}
+                      <div className="font-semibold text-foreground">{school.name}</div>
+                      <div className="text-xs text-muted-foreground font-mono">@{school.username}</div>
+                      <div className="text-[11px] text-muted-foreground">
+                        Joined {new Date(school.createdAt).toLocaleDateString('en-GB')}
                       </div>
                     </TableCell>
-                    <TableCell className="text-xs text-zinc-300">
+                    <TableCell className="text-xs text-muted-foreground">
                       <div>{school.studentCount} students • {school.classCount} classes</div>
-                      <div className="text-zinc-500">{school.userCount} staff/users</div>
+                      <div className="text-muted-foreground">{school.userCount} staff/users</div>
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1.5 flex-wrap">
@@ -342,8 +342,8 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
                         </span>
                       </div>
                       {school.currentPeriodEnd && (
-                        <div className="text-[11px] text-zinc-500 mt-1">
-                          Until {new Date(school.currentPeriodEnd).toLocaleDateString()}
+                        <div className="text-[11px] text-muted-foreground mt-1">
+                          Until {new Date(school.currentPeriodEnd).toLocaleDateString('en-GB')}
                         </div>
                       )}
                     </TableCell>
@@ -361,7 +361,7 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
                           size="sm"
                           variant="outline"
                           onClick={() => setEditingSchool(school)}
-                          className="border-zinc-700 text-zinc-200 hover:bg-zinc-800 h-8 text-xs"
+                          className="border-border text-foreground hover:bg-accent h-8 text-xs"
                           title="Edit School & Plan"
                         >
                           <Pencil className="w-3.5 h-3.5" />
@@ -371,7 +371,7 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
                           size="sm"
                           variant="outline"
                           onClick={() => setResettingSchool(school)}
-                          className="border-zinc-700 text-amber-300 hover:bg-zinc-800 h-8 text-xs"
+                          className="border-border text-amber-300 hover:bg-accent h-8 text-xs"
                           title="Reset School Password"
                         >
                           <KeyRound className="w-3.5 h-3.5" />
@@ -382,7 +382,7 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
                           variant="outline"
                           disabled={busyId === school.id}
                           onClick={() => handleDelete(school)}
-                          className="border-zinc-700 text-rose-400 hover:bg-rose-500/10 h-8 text-xs"
+                          className="border-border text-rose-400 hover:bg-rose-500/10 h-8 text-xs"
                           title="Delete School"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -393,7 +393,7 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
                 ))}
                 {filteredSchools.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center text-zinc-500 py-8">
+                    <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
                       No matching schools found.
                     </TableCell>
                   </TableRow>

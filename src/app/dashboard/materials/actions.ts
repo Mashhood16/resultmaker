@@ -73,6 +73,18 @@ export async function createMaterial(data: {
         throw new Error('Unauthorized access to this subject for this class')
       }
     }
+  } else {
+    // school role: verify the class belongs to this school
+    const cls = await prisma.class.findUnique({ where: { id: data.classId }, select: { schoolId: true } })
+    if (!cls || cls.schoolId !== session.user.id) {
+      throw new Error('Unauthorized access to this class')
+    }
+    if (data.subjectId) {
+      const subj = await prisma.subject.findUnique({ where: { id: data.subjectId }, select: { schoolId: true } })
+      if (!subj || subj.schoolId !== session.user.id) {
+        throw new Error('Unauthorized access to this subject')
+      }
+    }
   }
 
   await prisma.classMaterial.create({

@@ -25,7 +25,7 @@ export default async function LandingPage() {
       {/* Split Hero Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16 lg:pt-32 flex flex-col lg:flex-row items-center gap-12">
         <div className="lg:w-1/2 animate-in fade-in slide-in-from-bottom-8 duration-1000 text-left">
-          <div className="inline-flex items-center px-4 py-1.5 mb-6 rounded-full bg-card border border-border text-indigo-400 text-sm font-semibold tracking-wide uppercase shadow-sm">
+          <div className="inline-flex items-center max-w-full px-3 sm:px-4 py-1.5 mb-6 rounded-full bg-card border border-border text-indigo-400 text-sm font-semibold tracking-wide uppercase shadow-sm">
             <span className="flex h-2 w-2 rounded-full bg-indigo-500 mr-2 animate-pulse"></span>
             The Future of School Administration
           </div>

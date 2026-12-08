@@ -33,8 +33,8 @@ export default async function AttendancePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white">Daily Attendance (QR Check-in)</h1>
-        <p className="text-slate-400 text-sm mt-1">
+        <h1 className="text-2xl font-bold text-foreground">Daily Attendance (QR Check-in)</h1>
+        <p className="text-muted-foreground text-sm mt-1">
           Scan student QR badges with a phone camera or barcode scanner, or mark daily roll call manually.
         </p>
       </div>

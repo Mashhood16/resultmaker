@@ -619,7 +619,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
               {/* Month Filter */}
               {availableMonths.length > 0 && (
                 <Select value={selectedMonthFilter} onValueChange={(v) => setSelectedMonthFilter(v ?? '')}>
-                  <SelectTrigger className="w-[180px] h-11 bg-card/80 border-border rounded-xl">
+                  <SelectTrigger className="w-full sm:w-[180px] h-11 bg-card/80 border-border rounded-xl">
                     <SelectValue placeholder="All Time" />
                   </SelectTrigger>
                   <SelectContent>
@@ -635,7 +635,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
               {/* Test / Date Dropdown Filter */}
               {(allClassTests && allClassTests.length > 0 ? allClassTests : uniqueTests).length > 0 && (
                 <Select value={selectedTestFilter} onValueChange={(v) => setSelectedTestFilter(v ?? '')}>
-                  <SelectTrigger className="w-[180px] h-11 bg-card/80 border-border rounded-xl">
+                  <SelectTrigger className="w-full sm:w-[180px] h-11 bg-card/80 border-border rounded-xl">
                     <SelectValue placeholder={isCopies ? "All Dates" : "All Tests"} />
                   </SelectTrigger>
                   <SelectContent>

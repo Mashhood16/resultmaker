@@ -1,6 +1,8 @@
 'use server'
 
 import prisma from "@/lib/prisma";
+import { headers } from "next/headers";
+import { loginRateLimiter } from "@/lib/rate-limit";
 import {
   clearParentSessionCookie,
   getParentSession,
@@ -14,6 +16,15 @@ export async function parentLoginAction(
   _prevState: { error?: string } | null,
   formData: FormData
 ): Promise<{ error?: string }> {
+  const hdrs = headers();
+  const forwarded = hdrs.get("x-forwarded-for");
+  const ip = (forwarded ? forwarded.split(",")[0].trim() : null) || hdrs.get("x-real-ip") || "unknown";
+  const throttleKey = `parent_${ip}`;
+  const rl = await loginRateLimiter.check(throttleKey);
+  if (!rl.allowed) {
+    return { error: `Too many attempts. Please wait ${rl.remainingMinutes || 15} minute(s).` };
+  }
+
   const rawPhone = String(formData.get("phone") || "").trim();
   const rawCode = String(formData.get("rollOrCnic") || "").trim();
 
@@ -45,12 +56,14 @@ export async function parentLoginAction(
   );
 
   if (!matched) {
+    await loginRateLimiter.recordFailure(throttleKey);
     return {
       error:
         "No matching student record found. Check your registered phone number and Roll Number / CNIC.",
     };
   }
 
+  await loginRateLimiter.clear(throttleKey);
   setParentSessionCookie(phoneTail, matched.id);
   revalidatePath("/parent");
   redirect("/parent");

@@ -337,7 +337,7 @@ export function ConsolidatedReport({
               </div>
               <div className={`text-right text-xs ${isLight ? 'text-slate-500' : 'text-muted-foreground'}`}>
                 {classNameLabel && <div className={`font-bold text-sm ${isLight ? 'text-slate-800' : 'text-foreground'}`}>{classNameLabel}</div>}
-                <div>{new Date().toLocaleDateString()}</div>
+                <div>{new Date().toLocaleDateString('en-GB')}</div>
               </div>
             </div>
           )}
@@ -772,7 +772,7 @@ export function ConsolidatedReport({
       {/* Footer */}
       <div className={`mt-16 pt-6 border-t relative z-10 flex items-end justify-between text-xs ${isLight ? 'border-slate-300 text-slate-500' : 'border-border text-zinc-500'}`}>
         <div>
-          <div className="font-bold uppercase tracking-wider">Generated on {new Date().toLocaleDateString()}</div>
+          <div className="font-bold uppercase tracking-wider">Generated on {new Date().toLocaleDateString('en-GB')}</div>
           {schoolBranding?.name && <div className="mt-0.5">{schoolBranding.name}</div>}
         </div>
         <div className="text-right">

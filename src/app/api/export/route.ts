@@ -6,22 +6,55 @@ import { toCsv, csvResponse } from '@/lib/csv'
 
 export const dynamic = 'force-dynamic'
 
+const exportRateLimitMap = new Map<string, { count: number; resetAt: number }>()
+function checkExportRateLimit(userId: string): boolean {
+  const now = Date.now()
+  const record = exportRateLimitMap.get(userId)
+  if (!record || record.resetAt <= now) {
+    exportRateLimitMap.set(userId, { count: 1, resetAt: now + 60 * 1000 })
+    return true
+  }
+  if (record.count >= 20) return false
+  record.count += 1
+  return true
+}
+
 export async function GET(req: NextRequest) {
   const session = await auth()
   if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!checkExportRateLimit(session.user.id)) {
+    return NextResponse.json({ error: 'Rate limit exceeded. Please try again later.' }, { status: 429 })
+  }
 
-  const access = await requireSchoolOrTeacherAccess()
+  let access: Awaited<ReturnType<typeof requireSchoolOrTeacherAccess>>
+  try {
+    access = await requireSchoolOrTeacherAccess()
+  } catch {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
   if (!access) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const type = req.nextUrl.searchParams.get('type') || 'roster'
-  const schoolId = access.schoolId as string
+  const schoolId = access.schoolId as string | null
   const isAdmin = access.isAdmin
+  const isTeacher = access.isTeacher
+  const teacherClassIds = access.classIds || []
 
-  const schoolFilter = isAdmin ? {} : { schoolId }
+  if (isAdmin || !schoolId) {
+    return NextResponse.json({ error: 'Forbidden: export requires a school context.' }, { status: 403 })
+  }
+
+  // Teachers may only export data for their assigned classes.
+  const classScope = isTeacher ? { in: teacherClassIds } : undefined
 
   if (type === 'roster') {
     const students = await prisma.student.findMany({
-      where: { class: { schoolId } },
+      where: {
+        class: {
+          ...(schoolId ? { schoolId } : {}),
+          ...(classScope ? { id: classScope } : {}),
+        },
+      },
       include: { class: true },
       orderBy: [{ class: { name: 'asc' } }, { rollNumber: 'asc' }],
     })
@@ -41,7 +74,14 @@ export async function GET(req: NextRequest) {
 
   if (type === 'scores') {
     const scores = await prisma.score.findMany({
-      where: { student: { class: { schoolId } } },
+      where: {
+        student: {
+          class: {
+            ...(schoolId ? { schoolId } : {}),
+            ...(classScope ? { id: classScope } : {}),
+          },
+        },
+      },
       include: { student: { include: { class: true } }, subject: true },
       orderBy: { createdAt: 'desc' },
     })
@@ -62,7 +102,10 @@ export async function GET(req: NextRequest) {
 
   if (type === 'attendance') {
     const records = await prisma.attendanceRecord.findMany({
-      where: { schoolId },
+      where: {
+        ...(schoolId ? { schoolId } : {}),
+        ...(classScope ? { classId: classScope } : {}),
+      },
       include: { student: true, class: true },
       orderBy: { date: 'desc' },
     })
@@ -80,7 +123,14 @@ export async function GET(req: NextRequest) {
 
   if (type === 'messages') {
     const msgs = await prisma.whatsAppQueue.findMany({
-      where: { student: { class: { schoolId } } },
+      where: {
+        student: {
+          class: {
+            ...(schoolId ? { schoolId } : {}),
+            ...(classScope ? { id: classScope } : {}),
+          },
+        },
+      },
       include: { student: { include: { class: true } } },
       orderBy: { createdAt: 'desc' },
     })

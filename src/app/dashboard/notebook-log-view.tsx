@@ -189,7 +189,7 @@ export function NotebookLogView({ checks, classes, subjects }: { checks: Enriche
                 filteredChecks.map((check) => (
                   <TableRow key={check.id} className="hover:bg-accent/30 transition-colors">
                     <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                      {new Date(check.checkDate).toLocaleDateString()}
+                      {new Date(check.checkDate).toLocaleDateString('en-GB')}
                     </TableCell>
                     <TableCell className="font-medium">{check.student.name}</TableCell>
                     <TableCell className="text-muted-foreground">{check.student.rollNumber || '-'}</TableCell>

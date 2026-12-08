@@ -21,9 +21,9 @@ export default async function ParentPortalPage() {
 
   if (!session) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-4 gap-6">
+      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4 gap-6">
         <ParentLoginForm />
-        <Link href="/login" className="text-xs text-slate-400 hover:text-white transition-colors">
+        <Link href="/login" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
           School or Teacher Sign In →
         </Link>
       </div>
@@ -74,7 +74,7 @@ export default async function ParentPortalPage() {
     normalizePhoneTail(student.fatherPhone) !== session.phoneTail
   ) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-4 gap-4">
+      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4 gap-4">
         <ParentLoginForm />
       </div>
     );
@@ -111,13 +111,13 @@ export default async function ParentPortalPage() {
   const accent = school.primaryColor || "#4f46e5";
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
-      <header className="border-b border-slate-800 bg-slate-900/70 backdrop-blur-xl">
+      <header className="border-b border-border bg-card/70 backdrop-blur-xl">
         <div className="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white overflow-hidden"
+              className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-foreground overflow-hidden"
               style={{ backgroundColor: accent }}
             >
               {school.logoUrl ? (
@@ -128,8 +128,8 @@ export default async function ParentPortalPage() {
               )}
             </div>
             <div>
-              <div className="font-bold text-white text-sm sm:text-base">{school.name}</div>
-              <div className="text-xs text-slate-400">
+              <div className="font-bold text-foreground text-sm sm:text-base">{school.name}</div>
+              <div className="text-xs text-muted-foreground">
                 {school.tagline || "Parent Portal"}
               </div>
             </div>
@@ -141,7 +141,7 @@ export default async function ParentPortalPage() {
                 <select
                   name="studentId"
                   defaultValue={student.id}
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white"
+                  className="px-2.5 py-1.5 rounded-lg bg-background border border-border text-xs text-foreground"
                 >
                   {siblings.map((sib) => (
                     <option key={sib.id} value={sib.id}>
@@ -151,7 +151,7 @@ export default async function ParentPortalPage() {
                 </select>
                 <button
                   type="submit"
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium"
+                  className="px-2.5 py-1.5 rounded-lg bg-accent hover:bg-accent/80 text-foreground text-xs font-medium"
                 >
                   Switch
                 </button>
@@ -161,7 +161,7 @@ export default async function ParentPortalPage() {
             <form action={parentLogoutAction}>
               <button
                 type="submit"
-                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg bg-accent hover:bg-accent/80 text-foreground text-xs font-semibold flex items-center gap-1.5"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Sign Out
@@ -173,13 +173,13 @@ export default async function ParentPortalPage() {
 
       <main className="max-w-5xl mx-auto px-4 py-8 space-y-8">
         {/* Student Summary Card */}
-        <section className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section className="bg-card/70 border border-border rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="text-xs uppercase tracking-wider text-indigo-400 font-semibold">
               Student Overview
             </div>
-            <h1 className="text-2xl font-bold text-white mt-1">{student.name}</h1>
-            <p className="text-sm text-slate-400 mt-0.5">
+            <h1 className="text-2xl font-bold text-foreground mt-1">{student.name}</h1>
+            <p className="text-sm text-muted-foreground mt-0.5">
               {student.class.name}
               {student.section ? ` • Section ${student.section}` : ""}
               {student.rollNumber ? ` • Roll #${student.rollNumber}` : ""}
@@ -200,12 +200,12 @@ export default async function ParentPortalPage() {
 
         {/* KPI Cards */}
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800">
-            <div className="text-xs text-slate-400 flex items-center gap-1.5">
+          <div className="p-4 rounded-2xl bg-card/70 border border-border">
+            <div className="text-xs text-muted-foreground flex items-center gap-1.5">
               <Award className="w-3.5 h-3.5 text-indigo-400" />
               Average Score
             </div>
-            <div className="text-2xl font-bold text-white mt-1">
+            <div className="text-2xl font-bold text-foreground mt-1">
               {avgPercentage === "—" ? "—" : `${avgPercentage}%`}
             </div>
           </div>
@@ -215,7 +215,7 @@ export default async function ParentPortalPage() {
               <CheckCircle2 className="w-3.5 h-3.5" />
               Present (30d)
             </div>
-            <div className="text-2xl font-bold text-white mt-1">{presentDays}</div>
+            <div className="text-2xl font-bold text-foreground mt-1">{presentDays}</div>
           </div>
 
           <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20">
@@ -223,7 +223,7 @@ export default async function ParentPortalPage() {
               <Clock className="w-3.5 h-3.5" />
               Late (30d)
             </div>
-            <div className="text-2xl font-bold text-white mt-1">{lateDays}</div>
+            <div className="text-2xl font-bold text-foreground mt-1">{lateDays}</div>
           </div>
 
           <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20">
@@ -231,35 +231,35 @@ export default async function ParentPortalPage() {
               <XCircle className="w-3.5 h-3.5" />
               Absent (30d)
             </div>
-            <div className="text-2xl font-bold text-white mt-1">{absentDays}</div>
+            <div className="text-2xl font-bold text-foreground mt-1">{absentDays}</div>
           </div>
         </section>
 
         {/* Test Results */}
-        <section className="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-800 flex items-center gap-2">
+        <section className="bg-card/70 border border-border rounded-2xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-border flex items-center gap-2">
             <Award className="w-4 h-4 text-indigo-400" />
-            <h2 className="font-semibold text-white text-sm">Recent Test Results</h2>
+            <h2 className="font-semibold text-foreground text-sm">Recent Test Results</h2>
           </div>
           {student.scores.length === 0 ? (
-            <div className="p-8 text-center text-slate-400 text-sm">No test scores recorded yet.</div>
+            <div className="p-8 text-center text-muted-foreground text-sm">No test scores recorded yet.</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-800 bg-slate-950/60 text-xs uppercase text-slate-400">
+                  <tr className="border-b border-border bg-background/60 text-xs uppercase text-muted-foreground">
                     <th className="py-3 px-4">Subject</th>
                     <th className="py-3 px-4">Test</th>
                     <th className="py-3 px-4">Marks</th>
                     <th className="py-3 px-4">Percentage</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-border">
                   {student.scores.map((s) => (
                     <tr key={s.id}>
-                      <td className="py-3 px-4 font-medium text-white">{s.subject.name}</td>
-                      <td className="py-3 px-4 text-slate-300">{s.testName}</td>
-                      <td className="py-3 px-4 text-slate-300">
+                      <td className="py-3 px-4 font-medium text-foreground">{s.subject.name}</td>
+                      <td className="py-3 px-4 text-foreground">{s.testName}</td>
+                      <td className="py-3 px-4 text-foreground">
                         {s.isAbsent ? (
                           <span className="text-rose-400 font-semibold">ABSENT</span>
                         ) : (
@@ -279,21 +279,21 @@ export default async function ParentPortalPage() {
 
         {/* Attendance + Recent Alerts */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <section className="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-800 flex items-center gap-2">
+          <section className="bg-card/70 border border-border rounded-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-border flex items-center gap-2">
               <CalendarCheck className="w-4 h-4 text-emerald-400" />
-              <h2 className="font-semibold text-white text-sm">Daily Attendance Log</h2>
+              <h2 className="font-semibold text-foreground text-sm">Daily Attendance Log</h2>
             </div>
             {student.attendanceRecords.length === 0 ? (
-              <div className="p-8 text-center text-slate-400 text-sm">
+              <div className="p-8 text-center text-muted-foreground text-sm">
                 No attendance records yet.
               </div>
             ) : (
-              <div className="divide-y divide-slate-800/70 max-h-80 overflow-y-auto">
+              <div className="divide-y divide-border max-h-80 overflow-y-auto">
                 {student.attendanceRecords.map((a) => (
                   <div key={a.id} className="px-5 py-3 flex items-center justify-between text-xs">
-                    <span className="text-slate-300">
-                      {new Date(a.date).toLocaleDateString()}
+                    <span className="text-foreground">
+                      {new Date(a.date).toLocaleDateString('en-GB')}
                     </span>
                     <span
                       className={`px-2.5 py-0.5 rounded-full font-semibold ${
@@ -312,26 +312,26 @@ export default async function ParentPortalPage() {
             )}
           </section>
 
-          <section className="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-800 flex items-center gap-2">
+          <section className="bg-card/70 border border-border rounded-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-border flex items-center gap-2">
               <MessageSquare className="w-4 h-4 text-green-400" />
-              <h2 className="font-semibold text-white text-sm">Recent School Messages</h2>
+              <h2 className="font-semibold text-foreground text-sm">Recent School Messages</h2>
             </div>
             {student.whatsappMessages.length === 0 ? (
-              <div className="p-8 text-center text-slate-400 text-sm">
+              <div className="p-8 text-center text-muted-foreground text-sm">
                 No messages logged yet.
               </div>
             ) : (
-              <div className="divide-y divide-slate-800/70 max-h-80 overflow-y-auto">
+              <div className="divide-y divide-border max-h-80 overflow-y-auto">
                 {student.whatsappMessages.map((m) => (
                   <div key={m.id} className="p-4 space-y-1 text-xs">
-                    <div className="flex items-center justify-between text-slate-400">
-                      <span>{new Date(m.createdAt).toLocaleString()}</span>
-                      <span className="uppercase font-semibold text-slate-300">
+                    <div className="flex items-center justify-between text-muted-foreground">
+                      <span>{new Date(m.createdAt).toLocaleString('en-GB')}</span>
+                      <span className="uppercase font-semibold text-foreground">
                         {m.fallbackStatus === "SENT" ? m.fallbackChannel : m.status}
                       </span>
                     </div>
-                    <p className="text-slate-200 whitespace-pre-wrap leading-relaxed">
+                    <p className="text-foreground whitespace-pre-wrap leading-relaxed">
                       {m.message}
                     </p>
                   </div>

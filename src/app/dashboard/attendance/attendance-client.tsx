@@ -154,7 +154,7 @@ export function AttendanceClient({
 
   if (classes.length === 0) {
     return (
-      <div className="p-8 rounded-2xl bg-slate-900/70 border border-slate-800 text-slate-400 text-sm">
+      <div className="p-8 rounded-2xl bg-card/70 border border-border text-muted-foreground text-sm">
         No classes found. Create a class and add students in the Student Roster first.
       </div>
     );
@@ -163,14 +163,14 @@ export function AttendanceClient({
   return (
     <div className="space-y-6">
       {/* Controls */}
-      <div className="flex flex-wrap items-end justify-between gap-4 bg-slate-900/70 border border-slate-800 p-4 rounded-2xl">
+      <div className="flex flex-wrap items-end justify-between gap-4 bg-card/70 border border-border p-4 rounded-2xl">
         <div className="flex flex-wrap items-end gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">Class</label>
+            <label className="block text-xs font-medium text-muted-foreground mb-1">Class</label>
             <select
               value={selectedClassId}
               onChange={(e) => setSelectedClassId(e.target.value)}
-              className="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm"
+              className="px-3.5 py-2 rounded-xl bg-background border border-border text-foreground text-sm"
             >
               {classes.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -181,12 +181,12 @@ export function AttendanceClient({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">Date</label>
+            <label className="block text-xs font-medium text-muted-foreground mb-1">Date</label>
             <input
               type="date"
               value={dateStr}
               onChange={(e) => setDateStr(e.target.value)}
-              className="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm"
+              className="px-3.5 py-2 rounded-xl bg-background border border-border text-foreground text-sm"
             />
           </div>
         </div>
@@ -195,7 +195,7 @@ export function AttendanceClient({
           <button
             type="button"
             onClick={() => setShowQrCards((v) => !v)}
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent/80 text-foreground text-xs font-semibold flex items-center gap-1.5"
           >
             <QrCode className="w-4 h-4" />
             {showQrCards ? "Hide QR Cards" : "Print Student QR Cards"}
@@ -226,26 +226,26 @@ export function AttendanceClient({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
           <div className="text-xs text-emerald-300">Present</div>
-          <div className="text-2xl font-bold text-white mt-0.5">{presentCount}</div>
+          <div className="text-2xl font-bold text-foreground mt-0.5">{presentCount}</div>
         </div>
         <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20">
           <div className="text-xs text-amber-300">Late</div>
-          <div className="text-2xl font-bold text-white mt-0.5">{lateCount}</div>
+          <div className="text-2xl font-bold text-foreground mt-0.5">{lateCount}</div>
         </div>
         <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20">
           <div className="text-xs text-rose-300">Absent</div>
-          <div className="text-2xl font-bold text-white mt-0.5">{absentCount}</div>
+          <div className="text-2xl font-bold text-foreground mt-0.5">{absentCount}</div>
         </div>
-        <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700">
-          <div className="text-xs text-slate-400">Not Marked</div>
-          <div className="text-2xl font-bold text-white mt-0.5">{unmarkedCount}</div>
+        <div className="p-4 rounded-xl bg-accent/60 border border-border">
+          <div className="text-xs text-muted-foreground">Not Marked</div>
+          <div className="text-2xl font-bold text-foreground mt-0.5">{unmarkedCount}</div>
         </div>
       </div>
 
       {/* QR Scanner Panel */}
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div className="bg-card/70 border border-border rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
+          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
             <ScanLine className="w-4 h-4 text-indigo-400" />
             QR Check-in Scanner
           </div>
@@ -253,7 +253,7 @@ export function AttendanceClient({
             <select
               value={scanStatus}
               onChange={(e) => setScanStatus(e.target.value as "PRESENT" | "LATE")}
-              className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white"
+              className="px-2.5 py-1.5 rounded-lg bg-background border border-border text-xs text-foreground"
             >
               <option value="PRESENT">Mark as PRESENT</option>
               <option value="LATE">Mark as LATE</option>
@@ -300,7 +300,7 @@ export function AttendanceClient({
             value={scanInput}
             onChange={(e) => setScanInput(e.target.value)}
             placeholder="Scan QR code or type Roll Number (e.g. 101) and press Enter..."
-            className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-indigo-500"
+            className="flex-1 px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm focus:outline-none focus:border-indigo-500"
           />
           <button
             type="submit"
@@ -313,9 +313,9 @@ export function AttendanceClient({
 
       {/* Printable QR Cards */}
       {showQrCards && (
-        <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="bg-card/70 border border-border rounded-2xl p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-white">Student QR ID Badges</h3>
+            <h3 className="text-sm font-semibold text-foreground">Student QR ID Badges</h3>
             <button
               type="button"
               onClick={() => window.print()}
@@ -334,7 +334,7 @@ export function AttendanceClient({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={r.qrDataUrl} alt={`QR for ${r.name}`} className="w-28 h-28" />
                 <div className="font-bold text-xs mt-1">{r.name}</div>
-                <div className="text-[11px] text-slate-600">
+                <div className="text-[11px] text-muted-foreground">
                   Roll #{r.rollNumber || "—"} {r.section ? `• Sec ${r.section}` : ""}
                 </div>
               </div>
@@ -344,16 +344,16 @@ export function AttendanceClient({
       )}
 
       {/* Daily Roll Call Table */}
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden">
+      <div className="bg-card/70 border border-border rounded-2xl overflow-hidden">
         {loading ? (
-          <div className="p-10 flex justify-center text-slate-400">
+          <div className="p-10 flex justify-center text-muted-foreground">
             <Loader2 className="w-5 h-5 animate-spin" />
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm border-collapse">
               <thead>
-                <tr className="border-b border-slate-800 bg-slate-950/60 text-xs uppercase text-slate-400">
+                <tr className="border-b border-border bg-background/60 text-xs uppercase text-muted-foreground">
                   <th className="py-3 px-4">Roll #</th>
                   <th className="py-3 px-4">Student</th>
                   <th className="py-3 px-4">Status</th>
@@ -361,13 +361,13 @@ export function AttendanceClient({
                   <th className="py-3 px-4 text-right">Mark</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-border">
                 {rows.map((r) => (
-                  <tr key={r.studentId} className="hover:bg-slate-800/30">
-                    <td className="py-3 px-4 font-mono text-slate-400">{r.rollNumber || "—"}</td>
-                    <td className="py-3 px-4 font-medium text-white">
+                  <tr key={r.studentId} className="hover:bg-accent/30">
+                    <td className="py-3 px-4 font-mono text-muted-foreground">{r.rollNumber || "—"}</td>
+                    <td className="py-3 px-4 font-medium text-foreground">
                       {r.name}
-                      {r.section && <span className="text-xs text-slate-500 ml-2">Sec {r.section}</span>}
+                      {r.section && <span className="text-xs text-muted-foreground ml-2">Sec {r.section}</span>}
                     </td>
                     <td className="py-3 px-4">
                       {r.status === "PRESENT" && (
@@ -385,9 +385,9 @@ export function AttendanceClient({
                           <XCircle className="w-3 h-3" /> Absent
                         </span>
                       )}
-                      {!r.status && <span className="text-xs text-slate-500">Not marked</span>}
+                      {!r.status && <span className="text-xs text-muted-foreground">Not marked</span>}
                     </td>
-                    <td className="py-3 px-4 text-xs text-slate-400">
+                    <td className="py-3 px-4 text-xs text-muted-foreground">
                       {r.checkedInAt
                         ? `${new Date(r.checkedInAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} (${r.method})`
                         : "—"}
@@ -410,7 +410,7 @@ export function AttendanceClient({
                                   : st === "LATE"
                                   ? "bg-amber-600 text-white"
                                   : "bg-rose-600 text-white"
-                                : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                                : "bg-accent text-muted-foreground hover:bg-accent/80"
                             }`}
                           >
                             {st[0] + st.slice(1).toLowerCase()}

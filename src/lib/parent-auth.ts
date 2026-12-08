@@ -4,11 +4,11 @@ import { cookies } from "next/headers";
 const COOKIE_NAME = "parent_portal_session";
 
 function getSecret(): string {
-  return (
-    process.env.AUTH_SECRET ||
-    process.env.NEXTAUTH_SECRET ||
-    "resultmaker-parent-portal-dev-secret"
-  );
+  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET
+  if (!secret) {
+    throw new Error('AUTH_SECRET (or NEXTAUTH_SECRET) must be configured. Refusing to use an insecure fallback secret.')
+  }
+  return secret
 }
 
 export function normalizePhoneTail(raw: string): string {

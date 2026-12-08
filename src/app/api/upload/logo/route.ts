@@ -28,6 +28,19 @@ function findVercelBlobToken(): string | undefined {
   return undefined;
 }
 
+const logoRateLimitMap = new Map<string, { count: number; resetAt: number }>()
+function checkLogoRateLimit(userId: string): boolean {
+  const now = Date.now()
+  const record = logoRateLimitMap.get(userId)
+  if (!record || record.resetAt <= now) {
+    logoRateLimitMap.set(userId, { count: 1, resetAt: now + 60 * 1000 })
+    return true
+  }
+  if (record.count >= 10) return false
+  record.count += 1
+  return true
+}
+
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user || session.user.role !== "school") {
@@ -35,6 +48,10 @@ export async function POST(req: NextRequest) {
       { error: "Only school admins can upload a school logo." },
       { status: 403 }
     );
+  }
+
+  if (!checkLogoRateLimit(session.user.id)) {
+    return NextResponse.json({ error: 'Rate limit exceeded. Please try again later.' }, { status: 429 })
   }
 
   const blobToken = findVercelBlobToken();

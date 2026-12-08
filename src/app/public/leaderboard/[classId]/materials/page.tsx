@@ -118,7 +118,7 @@ export default async function PublicMaterialsPage({
                 <Globe className="w-3 h-3" />
                 Public Access
               </Badge>
-              <Badge variant="outline" className="bg-zinc-500/10 text-muted-foreground border-border text-xs py-0.5 px-2 flex items-center gap-1">
+              <Badge variant="outline" className="bg-muted/10 text-muted-foreground border-border text-xs py-0.5 px-2 flex items-center gap-1">
                 <Lock className="w-3 h-3" />
                 Read-Only
               </Badge>

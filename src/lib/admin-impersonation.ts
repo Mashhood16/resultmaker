@@ -4,11 +4,11 @@ import { cookies } from "next/headers";
 const COOKIE_NAME = "admin_school_context";
 
 function getSecret(): string {
-  return (
-    process.env.AUTH_SECRET ||
-    process.env.NEXTAUTH_SECRET ||
-    "resultmaker-admin-impersonate-dev-secret"
-  );
+  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET
+  if (!secret) {
+    throw new Error('AUTH_SECRET (or NEXTAUTH_SECRET) must be configured. Refusing to use an insecure fallback secret.')
+  }
+  return secret
 }
 
 function signSchoolId(schoolId: string): string {

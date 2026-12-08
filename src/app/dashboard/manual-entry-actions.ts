@@ -13,6 +13,16 @@ export async function getStudentsByClassId(classId: string) {
   const session = await auth()
   if (!session?.user) return { success: false, error: 'Unauthorized' }
 
+  const schoolId = (session.user.role === 'school' ? session.user.id : session.user.schoolId) as string
+  if (!schoolId) return { success: false, error: 'Unauthorized' }
+
+  // Verify the class belongs to this school and (for teachers) is assigned.
+  const cls = await prisma.class.findUnique({ where: { id: classId }, select: { schoolId: true } })
+  if (!cls || cls.schoolId !== schoolId) return { success: false, error: 'Forbidden' }
+  if (session.user.role === 'teacher' && !(session.user.classIds || []).includes(classId)) {
+    return { success: false, error: 'Forbidden' }
+  }
+
   try {
     const students = await prisma.student.findMany({
       where: { classId },
@@ -62,10 +72,16 @@ export async function uploadManualMarksAction(data: {
     })
 
     const classRecord = await prisma.class.findUnique({ where: { id: data.classId } })
-    if (!classRecord) throw new Error('Class not found')
+    if (!classRecord || classRecord.schoolId !== schoolId) throw new Error('Class not found')
+    if (session.user.role === 'teacher' && !(session.user.classIds || []).includes(data.classId)) {
+      throw new Error('Forbidden: You are not assigned to this class')
+    }
 
     for (const studentData of data.students) {
-      const student = await prisma.student.findUnique({ where: { id: studentData.id } })
+      const student = await prisma.student.findUnique({ where: { id: studentData.id }, include: { class: true } })
+      if (!student || student.classId !== data.classId || student.class.schoolId !== schoolId) {
+        throw new Error('Student does not belong to this class')
+      }
       const studentTotalMarks =
         data.useGroupTotals && student?.studyGroup === 'A' && data.groupATotalMarks && data.groupATotalMarks > 0
           ? data.groupATotalMarks

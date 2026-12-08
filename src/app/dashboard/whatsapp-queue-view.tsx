@@ -113,7 +113,7 @@ export async function WhatsAppQueueView({
                       <TableCell className="text-muted-foreground font-mono text-xs">{msg.phone}</TableCell>
                       <TableCell className="text-muted-foreground text-xs whitespace-pre-wrap">{msg.message}</TableCell>
                       <TableCell className="text-right text-muted-foreground text-xs">
-                        {new Date(msg.createdAt).toLocaleString()}
+                        {new Date(msg.createdAt).toLocaleString('en-GB')}
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end items-center">

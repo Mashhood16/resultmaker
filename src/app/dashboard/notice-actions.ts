@@ -41,10 +41,11 @@ export async function sendParentNoticeAction(data: {
   }
 
   try {
+    const schoolIdFromSession = (session.user.role === 'school' ? session.user.id : session.user.schoolId) as string
     const classRecord = await prisma.class.findUnique({
       where: { id: data.classId }
     })
-    if (!classRecord) {
+    if (!classRecord || (schoolIdFromSession && classRecord.schoolId !== schoolIdFromSession)) {
       return { success: false, error: 'Class not found.' }
     }
 
@@ -62,7 +63,8 @@ export async function sendParentNoticeAction(data: {
     const students = await prisma.student.findMany({
       where: {
         id: { in: data.studentIds },
-        classId: data.classId
+        classId: data.classId,
+        class: { schoolId }
       }
     })
 

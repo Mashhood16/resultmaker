@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { hash } from 'bcryptjs'
 import { rawAuth } from '@/auth'
 import { setAdminImpersonatedSchoolId } from '@/lib/admin-impersonation'
+import { logAudit } from '@/lib/audit'
 
 async function requireSuperAdmin() {
   const session = await rawAuth()
@@ -72,7 +73,7 @@ export async function addSchool(formData: FormData) {
         ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
         : null
 
-    await prisma.school.create({
+    const created = await prisma.school.create({
       data: {
         name: cleanName,
         username: cleanUsername,
@@ -84,6 +85,17 @@ export async function addSchool(formData: FormData) {
         subscriptionStatus,
         currentPeriodEnd,
       }
+    })
+
+    await logAudit({
+      schoolId: created.id,
+      actorId: (await rawAuth())?.user?.id,
+      actorName: (await rawAuth())?.user?.name || 'Super Admin',
+      actorRole: 'admin',
+      action: 'SCHOOL_CREATE',
+      entityType: 'School',
+      entityId: created.id,
+      summary: `Created school "${cleanName}" (${cleanUsername})`,
     })
 
     revalidatePath('/admin')
@@ -273,6 +285,18 @@ export async function resetSchoolPasswordAction(formData: FormData) {
     data: { passwordHash },
   })
 
+  const session = await rawAuth()
+  await logAudit({
+    schoolId,
+    actorId: session?.user?.id,
+    actorName: session?.user?.name || 'Super Admin',
+    actorRole: 'admin',
+    action: 'SCHOOL_PASSWORD_RESET',
+    entityType: 'School',
+    entityId: schoolId,
+    summary: `Reset password for school ${schoolId}`,
+  })
+
   revalidatePath('/admin')
   return { success: true }
 }
@@ -286,6 +310,20 @@ export async function deleteSchoolAction(formData: FormData) {
 
   const schoolId = String(formData.get('schoolId') || '')
   if (!schoolId) return { error: 'Missing schoolId' }
+
+  const school = await prisma.school.findUnique({ where: { id: schoolId }, select: { name: true } })
+  if (!school) return { error: 'School not found.' }
+
+  await logAudit({
+    schoolId,
+    actorId: (await rawAuth())?.user?.id,
+    actorName: (await rawAuth())?.user?.name || 'Super Admin',
+    actorRole: 'admin',
+    action: 'SCHOOL_DELETE',
+    entityType: 'School',
+    entityId: schoolId,
+    summary: `Deleted school "${school.name}"`,
+  })
 
   // Delete students/scores attached to classes before deleting school (Student->Class has no cascade)
   const classes = await prisma.class.findMany({
@@ -303,12 +341,22 @@ export async function deleteSchoolAction(formData: FormData) {
 }
 
 export async function impersonateSchoolAction(formData: FormData) {
-  await requireSuperAdmin()
+  const session = await requireSuperAdmin()
   const schoolId = String(formData.get('schoolId') || '')
-  const school = await prisma.school.findUnique({ where: { id: schoolId }, select: { id: true } })
+  const school = await prisma.school.findUnique({ where: { id: schoolId }, select: { id: true, name: true } })
   if (!school) {
     throw new Error('School not found')
   }
+  await logAudit({
+    schoolId: school.id,
+    actorId: session.user.id,
+    actorName: session.user.name || 'Super Admin',
+    actorRole: 'admin',
+    action: 'ADMIN_IMPERSONATE',
+    entityType: 'School',
+    entityId: school.id,
+    summary: `Super admin impersonated school "${school.name}"`,
+  })
   setAdminImpersonatedSchoolId(school.id)
   redirect('/dashboard')
 }
@@ -366,6 +414,18 @@ export async function reviewBillingPaymentAction(formData: FormData) {
       data: { status: 'REJECTED' }
     })
   }
+
+  const session = await rawAuth()
+  await logAudit({
+    schoolId: payment.schoolId,
+    actorId: session?.user?.id,
+    actorName: session?.user?.name || 'Super Admin',
+    actorRole: 'admin',
+    action: 'BILLING_REVIEW',
+    entityType: 'BillingPayment',
+    entityId: payment.id,
+    summary: `Billing payment ${payment.id} ${decision}`,
+  })
 
   revalidatePath('/admin')
   revalidatePath('/dashboard/settings')

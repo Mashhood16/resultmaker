@@ -324,12 +324,18 @@ export async function uploadCopyCheckingAction(formData: FormData) {
 export async function getStudentsByClass(classId: string) {
   const session = await auth()
   if (!session?.user) throw new Error('Unauthorized')
-  
+
+  const schoolId = (session.user.role === 'school' ? session.user.id : session.user.schoolId) as string
+  if (!schoolId) throw new Error('Unauthorized')
+
   const classRecord = await prisma.class.findUnique({ where: { id: classId } })
-  if (!classRecord) throw new Error('Class not found')
-  
+  if (!classRecord || classRecord.schoolId !== schoolId) throw new Error('Class not found')
+  if (session.user.role === 'teacher' && !(session.user.classIds || []).includes(classId)) {
+    throw new Error('Forbidden')
+  }
+
   await requireSchoolOrTeacherAccess(classRecord.name, classId)
-  
+
   const students = await prisma.student.findMany({
     where: { classId },
     orderBy: { rollNumber: 'asc' }
@@ -347,9 +353,10 @@ export async function getStudentsForCopyCheckAction(
     const session = await auth()
     if (!session?.user) throw new Error('Unauthorized')
     
+    const schoolIdCheck = (session?.user?.role === 'school' ? session.user.id : session?.user?.schoolId) as string
     const classRecord = await prisma.class.findUnique({ where: { id: classId } })
-    if (!classRecord) throw new Error('Class not found')
-    
+    if (!classRecord || (schoolIdCheck && classRecord.schoolId !== schoolIdCheck)) throw new Error('Class not found')
+
     const authRes = await requireSchoolOrTeacherAccess(classRecord.name, classId, subjectName)
     const schoolId = authRes.schoolId as string as string
 
@@ -468,6 +475,8 @@ export async function saveInteractiveCopyChecksAction(data: {
       where: { id: data.classId }
     })
     if (!classRecord) throw new Error('Class not found')
+    const schoolIdFromSession = (session.user.role === 'school' ? session.user.id : session.user.schoolId) as string
+    if (classRecord.schoolId !== schoolIdFromSession) throw new Error('Forbidden')
 
     const authRes = await requireSchoolOrTeacherAccess(classRecord.name, data.classId, data.subjectName)
     const schoolId = authRes.schoolId as string as string
@@ -494,8 +503,8 @@ export async function saveInteractiveCopyChecksAction(data: {
       const { startOfDay, endOfDay, targetDate } = normalizeDateRange(data.checkDate)
 
       for (const check of data.studentChecks) {
-        const student = await tx.student.findUnique({ where: { id: check.studentId } })
-        if (!student) continue
+        const student = await tx.student.findUnique({ where: { id: check.studentId }, include: { class: true } })
+        if (!student || student.classId !== data.classId || student.class.schoolId !== schoolId) continue
 
         // If status is 'U' (Unchecked) or empty, remove any existing check for this date and skip alert
         if (!check.status || check.status === 'U') {
@@ -617,11 +626,17 @@ export async function deleteNotebookLogsAction(data: { classId: string, subjectI
   try {
     const session = await auth()
     if (!session?.user) throw new Error('Unauthorized')
-    
-    // We must parse the date as start and end of day in UTC or local to match the records, 
-    // but the DB stores them as DateTime. 
-    // Since Prisma stores ISO dates, we can just delete where checkDate is exactly that date if it was saved as midnight, 
-    // or within the date range. Let's use gte and lte.
+    const schoolId = (session.user.role === 'school' ? session.user.id : session.user.schoolId) as string
+    if (!schoolId) throw new Error('Unauthorized')
+
+    const classRecord = await prisma.class.findUnique({ where: { id: data.classId } })
+    if (!classRecord || classRecord.schoolId !== schoolId) throw new Error('Forbidden')
+    if (session.user.role === 'teacher' && !(session.user.classIds || []).includes(data.classId)) {
+      throw new Error('Forbidden')
+    }
+    const subject = await prisma.subject.findUnique({ where: { id: data.subjectId } })
+    if (!subject || subject.schoolId !== schoolId) throw new Error('Forbidden')
+
     const startOfDay = new Date(data.date)
     const endOfDay = new Date(data.date)
     endOfDay.setHours(23, 59, 59, 999)
@@ -629,7 +644,8 @@ export async function deleteNotebookLogsAction(data: { classId: string, subjectI
     const result = await prisma.notebookCheck.deleteMany({
       where: {
         student: {
-          classId: data.classId
+          classId: data.classId,
+          class: { schoolId }
         },
         subjectId: data.subjectId,
         checkDate: {

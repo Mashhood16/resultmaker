@@ -2,7 +2,7 @@
 
 import { signIn, rawAuth } from "@/auth"
 import { AuthError } from "next-auth"
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
 import crypto from "crypto"
 import { loginRateLimiter } from "@/lib/rate-limit"
 
@@ -26,7 +26,11 @@ export async function authenticate(formData: FormData) {
     })
   }
 
-  const throttleKey = `${deviceToken}_${username}`
+  // Throttle by client IP + username so attackers cannot bypass by dropping/rotating the device cookie.
+  const hdrs = headers()
+  const forwarded = hdrs.get('x-forwarded-for')
+  const ip = (forwarded ? forwarded.split(',')[0].trim() : null) || hdrs.get('x-real-ip') || 'unknown'
+  const throttleKey = `${ip}_${username}`
   const rateLimitStatus = await loginRateLimiter.check(throttleKey)
   if (!rateLimitStatus.allowed) {
     return `Too many failed login attempts. Please wait ${rateLimitStatus.remainingMinutes || 15} minute(s) before trying again.`

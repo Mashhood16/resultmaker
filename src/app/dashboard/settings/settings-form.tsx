@@ -206,13 +206,13 @@ export function SchoolSettingsForm({
   return (
     <div className="space-y-8">
       {/* Branding & WhatsApp Sender Settings */}
-      <form onSubmit={handleSave} className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-6">
-        <div className="flex items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <form onSubmit={handleSave} className="bg-card/70 border border-border rounded-2xl p-6 space-y-6">
+        <div className="flex items-center justify-between gap-4 border-b border-border pb-4">
           <div className="flex items-center gap-2.5">
             <Building2 className="w-5 h-5 text-indigo-400" />
             <div>
-              <h2 className="text-lg font-semibold text-white">School Branding & WhatsApp Identity</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-lg font-semibold text-foreground">School Branding & WhatsApp Identity</h2>
+              <p className="text-xs text-muted-foreground">
                 Customize your school name, WhatsApp sign-off sender name, and visual identity.
               </p>
             </div>
@@ -221,19 +221,19 @@ export function SchoolSettingsForm({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">School Name</label>
+            <label className="block text-sm font-medium text-foreground mb-1.5">School Name</label>
             <input
               type="text"
               name="name"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-indigo-500"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm focus:outline-none focus:border-indigo-500"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-foreground mb-1.5">
               WhatsApp Sender Name
             </label>
             <input
@@ -242,27 +242,27 @@ export function SchoolSettingsForm({
               value={senderName}
               onChange={(e) => setSenderName(e.target.value)}
               placeholder={name || "Defaults to School Name"}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-indigo-500"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm focus:outline-none focus:border-indigo-500"
             />
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               Used in WhatsApp message footers when sending as the school.
             </p>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">School Tagline</label>
+            <label className="block text-sm font-medium text-foreground mb-1.5">School Tagline</label>
             <input
               type="text"
               name="tagline"
               value={tagline}
               onChange={(e) => setTagline(e.target.value)}
               placeholder="e.g. Excellence in Every Classroom"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-indigo-500"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm focus:outline-none focus:border-indigo-500"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-foreground mb-1.5">
               Primary Brand Color
             </label>
             <div className="flex items-center gap-3">
@@ -270,7 +270,7 @@ export function SchoolSettingsForm({
                 type="color"
                 value={primaryColor}
                 onChange={(e) => setPrimaryColor(e.target.value)}
-                className="w-11 h-10 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer"
+                className="w-11 h-10 rounded-lg bg-background border border-border cursor-pointer"
               />
               <input
                 type="text"
@@ -278,13 +278,13 @@ export function SchoolSettingsForm({
                 value={primaryColor}
                 onChange={(e) => setPrimaryColor(e.target.value)}
                 placeholder="#4f46e5"
-                className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm font-mono focus:outline-none focus:border-indigo-500"
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm font-mono focus:outline-none focus:border-indigo-500"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-foreground mb-1.5">
               Secondary Brand Color
             </label>
             <div className="flex items-center gap-3">
@@ -292,7 +292,7 @@ export function SchoolSettingsForm({
                 type="color"
                 value={secondaryColor}
                 onChange={(e) => setSecondaryColor(e.target.value)}
-                className="w-11 h-10 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer"
+                className="w-11 h-10 rounded-lg bg-background border border-border cursor-pointer"
               />
               <input
                 type="text"
@@ -300,18 +300,18 @@ export function SchoolSettingsForm({
                 value={secondaryColor}
                 onChange={(e) => setSecondaryColor(e.target.value)}
                 placeholder="#0ea5e9"
-                className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm font-mono focus:outline-none focus:border-indigo-500"
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm font-mono focus:outline-none focus:border-indigo-500"
               />
             </div>
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-foreground mb-1.5">
               School Logo (Stored on Vercel Storage)
             </label>
             <input type="hidden" name="logoUrl" value={logoUrl} />
             <div className="flex flex-wrap items-center gap-3">
-              <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-sm font-semibold text-white transition-colors">
+              <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-background hover:bg-accent border border-border text-sm font-semibold text-foreground transition-colors">
                 {isUploadingLogo ? (
                   <Loader2 className="w-4 h-4 animate-spin text-indigo-400" />
                 ) : (
@@ -338,7 +338,7 @@ export function SchoolSettingsForm({
                 </button>
               )}
 
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-muted-foreground">
                 PNG, JPG, WebP, GIF, or SVG (max 2MB)
               </span>
             </div>
@@ -346,9 +346,9 @@ export function SchoolSettingsForm({
         </div>
 
         {/* Live preview */}
-        <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center gap-4">
+        <div className="p-4 rounded-xl bg-background/70 border border-border flex items-center gap-4">
           <div
-            className="w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold text-lg shrink-0 overflow-hidden"
+            className="w-11 h-11 rounded-xl flex items-center justify-center text-foreground font-bold text-lg shrink-0 overflow-hidden"
             style={{ backgroundColor: primaryColor || "#4f46e5" }}
           >
             {logoUrl ? (
@@ -359,11 +359,11 @@ export function SchoolSettingsForm({
             )}
           </div>
           <div>
-            <div className="text-sm font-semibold text-white flex items-center gap-2">
+            <div className="text-sm font-semibold text-foreground flex items-center gap-2">
               {name || "Your School"}
-              <Palette className="w-3.5 h-3.5 text-slate-500" />
+              <Palette className="w-3.5 h-3.5 text-muted-foreground" />
             </div>
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-muted-foreground">
               {tagline || "Tagline preview"} • WhatsApp footer: {senderName || name || "School"}
             </div>
           </div>
@@ -390,7 +390,7 @@ export function SchoolSettingsForm({
           <button
             type="submit"
             disabled={isPending}
-            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-semibold transition-colors flex items-center gap-2"
+            className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 disabled:opacity-50 text-white text-sm font-semibold transition-colors flex items-center gap-2"
           >
             {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
             Save School Settings
@@ -402,43 +402,43 @@ export function SchoolSettingsForm({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Link
           href="/dashboard/templates"
-          className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-indigo-500/40 transition-colors flex items-center justify-between"
+          className="p-5 rounded-2xl bg-card/70 border border-border hover:border-indigo-500/40 transition-colors flex items-center justify-between"
         >
           <div className="flex items-center gap-3">
             <MessageSquareCode className="w-5 h-5 text-indigo-400" />
             <div>
-              <div className="text-sm font-semibold text-white">WhatsApp Message Templates</div>
-              <div className="text-xs text-slate-400">Customize Urdu & English result/copy templates</div>
+              <div className="text-sm font-semibold text-foreground">WhatsApp Message Templates</div>
+              <div className="text-xs text-muted-foreground">Customize Urdu & English result/copy templates</div>
             </div>
           </div>
-          <ExternalLink className="w-4 h-4 text-slate-500" />
+          <ExternalLink className="w-4 h-4 text-muted-foreground" />
         </Link>
 
         <Link
           href="/dashboard/audit-logs"
-          className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-indigo-500/40 transition-colors flex items-center justify-between"
+          className="p-5 rounded-2xl bg-card/70 border border-border hover:border-indigo-500/40 transition-colors flex items-center justify-between"
         >
           <div className="flex items-center gap-3">
             <ShieldCheck className="w-5 h-5 text-emerald-400" />
             <div>
-              <div className="text-sm font-semibold text-white">Audit Log</div>
-              <div className="text-xs text-slate-400">Review grade edits, deletions, and WhatsApp sends</div>
+              <div className="text-sm font-semibold text-foreground">Audit Log</div>
+              <div className="text-xs text-muted-foreground">Review grade edits, deletions, and WhatsApp sends</div>
             </div>
           </div>
-          <ExternalLink className="w-4 h-4 text-slate-500" />
+          <ExternalLink className="w-4 h-4 text-muted-foreground" />
         </Link>
       </div>
 
       {/* Pakistan Billing & Subscription (PKR) */}
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="bg-card/70 border border-border rounded-2xl p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
           <div className="flex items-center gap-2.5">
             <CreditCard className="w-5 h-5 text-emerald-400" />
             <div>
-              <h2 className="text-lg font-semibold text-white">Subscription & Billing (PKR)</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-lg font-semibold text-foreground">Subscription & Billing (PKR)</h2>
+              <p className="text-xs text-muted-foreground">
                 Current plan:{" "}
-                <span className="text-slate-200 font-semibold uppercase">
+                <span className="text-foreground font-semibold uppercase">
                   {school.planTier || "free"}
                 </span>{" "}
                 • Status:{" "}
@@ -447,7 +447,7 @@ export function SchoolSettingsForm({
                 </span>
                 {school.billingProvider && <> • via {school.billingProvider.toUpperCase()}</>}
                 {school.currentPeriodEnd && (
-                  <> • Valid until {new Date(school.currentPeriodEnd).toLocaleDateString()}</>
+                  <> • Valid until {new Date(school.currentPeriodEnd).toLocaleDateString('en-GB')}</>
                 )}
               </p>
             </div>
@@ -466,16 +466,16 @@ export function SchoolSettingsForm({
                     ? "bg-emerald-500/10 border-emerald-500/40"
                     : isSelected
                     ? "bg-indigo-500/10 border-indigo-500/40"
-                    : "bg-slate-950/60 border-slate-800"
+                    : "bg-background/60 border-border"
                 } flex flex-col justify-between gap-4`}
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <h3 className="text-base font-semibold text-white">{plan.name}</h3>
+                    <h3 className="text-base font-semibold text-foreground">{plan.name}</h3>
                     <span className="text-sm font-bold text-emerald-300">{plan.priceLabel}</span>
                   </div>
-                  <p className="text-xs text-slate-400 mt-1">{plan.description}</p>
-                  <ul className="mt-3 space-y-1.5 text-xs text-slate-300">
+                  <p className="text-xs text-muted-foreground mt-1">{plan.description}</p>
+                  <ul className="mt-3 space-y-1.5 text-xs text-foreground">
                     {plan.features.map((f) => (
                       <li key={f} className="flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
@@ -492,7 +492,7 @@ export function SchoolSettingsForm({
                     className={`w-full py-2 rounded-xl text-xs font-semibold border transition-colors ${
                       isSelected
                         ? "bg-indigo-600/20 border-indigo-500 text-indigo-300"
-                        : "bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600"
+                        : "bg-card border-border text-foreground hover:border-border"
                     }`}
                   >
                     {isCurrent ? "Current Plan (Renew)" : isSelected ? "Selected for Payment" : "Select Plan"}
@@ -504,18 +504,18 @@ export function SchoolSettingsForm({
         </div>
 
         {/* Raast / JazzCash / Easypaisa / Bank Transfer Submission */}
-        <form onSubmit={handleManualPayment} className="p-5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
+        <form onSubmit={handleManualPayment} className="p-5 rounded-xl bg-background/70 border border-border space-y-4">
+          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
             <Landmark className="w-4 h-4 text-emerald-400" />
             Pay via Raast, Bank Transfer, JazzCash, or Easypaisa
           </div>
 
           {(raastInfo.iban || raastInfo.jazzcash || raastInfo.easypaisa) && (
-            <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 space-y-1">
-              {raastInfo.accountTitle && <div><span className="text-slate-400">Account Title:</span> {raastInfo.accountTitle}</div>}
-              {raastInfo.iban && <div><span className="text-slate-400">Raast / IBAN:</span> <span className="font-mono">{raastInfo.iban}</span></div>}
-              {raastInfo.jazzcash && <div><span className="text-slate-400">JazzCash:</span> <span className="font-mono">{raastInfo.jazzcash}</span></div>}
-              {raastInfo.easypaisa && <div><span className="text-slate-400">Easypaisa:</span> <span className="font-mono">{raastInfo.easypaisa}</span></div>}
+            <div className="p-3.5 rounded-xl bg-card border border-border text-xs text-foreground space-y-1">
+              {raastInfo.accountTitle && <div><span className="text-muted-foreground">Account Title:</span> {raastInfo.accountTitle}</div>}
+              {raastInfo.iban && <div><span className="text-muted-foreground">Raast / IBAN:</span> <span className="font-mono">{raastInfo.iban}</span></div>}
+              {raastInfo.jazzcash && <div><span className="text-muted-foreground">JazzCash:</span> <span className="font-mono">{raastInfo.jazzcash}</span></div>}
+              {raastInfo.easypaisa && <div><span className="text-muted-foreground">Easypaisa:</span> <span className="font-mono">{raastInfo.easypaisa}</span></div>}
             </div>
           )}
 
@@ -523,11 +523,11 @@ export function SchoolSettingsForm({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Payment Method</label>
+              <label className="block text-xs font-medium text-foreground mb-1">Payment Method</label>
               <select
                 name="method"
                 defaultValue="raast"
-                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-sm focus:outline-none focus:border-indigo-500"
+                className="w-full px-3 py-2 rounded-xl bg-card border border-border text-foreground text-sm focus:outline-none focus:border-indigo-500"
               >
                 {PK_PAYMENT_METHODS.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -538,7 +538,7 @@ export function SchoolSettingsForm({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-foreground mb-1">
                 TID / Reference Number
               </label>
               <input
@@ -546,19 +546,19 @@ export function SchoolSettingsForm({
                 name="reference"
                 required
                 placeholder="e.g. RAAST-928371"
-                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-sm focus:outline-none focus:border-indigo-500"
+                className="w-full px-3 py-2 rounded-xl bg-card border border-border text-foreground text-sm focus:outline-none focus:border-indigo-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-foreground mb-1">
                 Sender Account / Note (Optional)
               </label>
               <input
                 type="text"
                 name="proofNote"
                 placeholder="e.g. Sent from HBL 0300..."
-                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-sm focus:outline-none focus:border-indigo-500"
+                className="w-full px-3 py-2 rounded-xl bg-card border border-border text-foreground text-sm focus:outline-none focus:border-indigo-500"
               />
             </div>
           </div>
@@ -581,13 +581,13 @@ export function SchoolSettingsForm({
           )}
 
           <div className="flex items-center justify-between gap-4">
-            <span className="text-xs text-slate-400">
-              Submitting for <strong className="text-slate-200">{BILLING_PLANS.find((p) => p.id === selectedPlan)?.name}</strong> ({BILLING_PLANS.find((p) => p.id === selectedPlan)?.priceLabel})
+            <span className="text-xs text-muted-foreground">
+              Submitting for <strong className="text-foreground">{BILLING_PLANS.find((p) => p.id === selectedPlan)?.name}</strong> ({BILLING_PLANS.find((p) => p.id === selectedPlan)?.priceLabel})
             </span>
             <button
               type="submit"
               disabled={isPaymentPending}
-              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold transition-colors flex items-center gap-2"
+              className="px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 disabled:opacity-50 text-white text-xs font-semibold transition-colors flex items-center gap-2"
             >
               {isPaymentPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               Submit Payment Reference
@@ -597,18 +597,18 @@ export function SchoolSettingsForm({
 
         {recentPayments.length > 0 && (
           <div className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Recent Payment Requests
             </h3>
-            <div className="divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-950/50">
+            <div className="divide-y divide-border rounded-xl border border-border bg-background/50">
               {recentPayments.map((p) => (
                 <div key={p.id} className="px-4 py-2.5 flex items-center justify-between text-xs">
                   <div>
-                    <span className="font-semibold text-white uppercase">{p.planTier}</span>{" "}
-                    <span className="text-slate-400">
+                    <span className="font-semibold text-foreground uppercase">{p.planTier}</span>{" "}
+                    <span className="text-muted-foreground">
                       • PKR {p.amountPkr.toLocaleString()} via {p.method.toUpperCase()}
                     </span>{" "}
-                    {p.reference && <span className="font-mono text-slate-500">({p.reference})</span>}
+                    {p.reference && <span className="font-mono text-muted-foreground">({p.reference})</span>}
                   </div>
                   <span
                     className={`px-2 py-0.5 rounded-full font-semibold ${

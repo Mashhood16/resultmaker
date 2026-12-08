@@ -44,8 +44,8 @@ export default async function SchoolSettingsPage() {
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 className="text-2xl font-bold text-white">School Settings</h1>
-        <p className="text-slate-400 text-sm mt-1">
+        <h1 className="text-2xl font-bold text-foreground">School Settings</h1>
+        <p className="text-muted-foreground text-sm mt-1">
           Manage school branding, WhatsApp sender identity, message templates, and PKR subscription billing.
         </p>
       </div>

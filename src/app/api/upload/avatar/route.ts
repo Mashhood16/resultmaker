@@ -27,6 +27,19 @@ function findVercelBlobToken(): string | undefined {
   return undefined;
 }
 
+const avatarRateLimitMap = new Map<string, { count: number; resetAt: number }>()
+function checkAvatarRateLimit(userId: string): boolean {
+  const now = Date.now()
+  const record = avatarRateLimitMap.get(userId)
+  if (!record || record.resetAt <= now) {
+    avatarRateLimitMap.set(userId, { count: 1, resetAt: now + 60 * 1000 })
+    return true
+  }
+  if (record.count >= 10) return false
+  record.count += 1
+  return true
+}
+
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user || (session.user.role !== "teacher" && session.user.role !== "school")) {
@@ -34,6 +47,10 @@ export async function POST(req: NextRequest) {
       { error: "Only teachers and school admins can upload a profile picture." },
       { status: 403 }
     );
+  }
+
+  if (!checkAvatarRateLimit(session.user.id)) {
+    return NextResponse.json({ error: 'Rate limit exceeded. Please try again later.' }, { status: 429 })
   }
 
   const blobToken = findVercelBlobToken();
