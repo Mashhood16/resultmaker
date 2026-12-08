@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { put } from "@vercel/blob";
+import { get, put } from "@vercel/blob";
 import { v2 as cloudinary } from "cloudinary";
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
@@ -40,6 +40,39 @@ function checkAvatarRateLimit(userId: string): boolean {
   return true
 }
 
+export async function GET(req: NextRequest) {
+  const pathname = req.nextUrl.searchParams.get("pathname");
+  if (!pathname || !pathname.startsWith("avatars/") || pathname.includes("..")) {
+    return NextResponse.json({ error: "Invalid avatar pathname." }, { status: 400 });
+  }
+
+  const storeId = process.env.BLOB_READ_WRITE_TOKEN_STORE_ID;
+  const blobToken = findVercelBlobToken();
+
+  try {
+    const result = await get(pathname, {
+      access: "private",
+      ...(storeId ? { storeId } : {}),
+      ...(blobToken ? { token: blobToken } : {}),
+    });
+
+    if (!result || result.statusCode !== 200 || !result.stream) {
+      return NextResponse.json({ error: "Avatar not found." }, { status: 404 });
+    }
+
+    return new NextResponse(result.stream, {
+      status: 200,
+      headers: {
+        "Content-Type": result.blob.contentType || "image/png",
+        "Cache-Control": "public, max-age=86400",
+      },
+    });
+  } catch (error) {
+    console.error("Avatar fetch error:", error);
+    return NextResponse.json({ error: "Failed to load avatar." }, { status: 500 });
+  }
+}
+
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user || (session.user.role !== "teacher" && session.user.role !== "school")) {
@@ -53,6 +86,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Rate limit exceeded. Please try again later.' }, { status: 429 })
   }
 
+  const storeId = process.env.BLOB_READ_WRITE_TOKEN_STORE_ID;
   const blobToken = findVercelBlobToken();
   const hasCloudinary = Boolean(
     process.env.CLOUDINARY_CLOUD_NAME &&
@@ -60,9 +94,9 @@ export async function POST(req: NextRequest) {
       process.env.CLOUDINARY_API_SECRET
   );
 
-  if (!blobToken && !hasCloudinary) {
+  if (!storeId && !blobToken && !hasCloudinary) {
     return NextResponse.json(
-      { error: "Image storage is not configured (missing Vercel Blob or Cloudinary credentials)." },
+      { error: "Vercel Blob Storage is not configured (missing BLOB_READ_WRITE_TOKEN_STORE_ID)." },
       { status: 503 }
     );
   }
@@ -90,14 +124,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    let uploadedUrl: string;
-    if (blobToken) {
+    let avatarUrl: string;
+    if (storeId) {
+      const blob = await put(
+        `avatars/${session.user.role}-${session.user.id}-${Date.now()}.${ext}`,
+        file,
+        {
+          access: "private",
+          storeId,
+          ...(blobToken ? { token: blobToken } : {}),
+        }
+      );
+      avatarUrl = `/api/upload/avatar?pathname=${encodeURIComponent(blob.pathname)}`;
+    } else if (blobToken) {
       const blob = await put(
         `avatars/${session.user.role}-${session.user.id}-${Date.now()}.${ext}`,
         file,
         { access: "public", token: blobToken }
       );
-      uploadedUrl = blob.url;
+      avatarUrl = blob.url;
     } else {
       cloudinary.config({
         cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -110,22 +155,22 @@ export async function POST(req: NextRequest) {
       const uploadRes = await cloudinary.uploader.upload(dataUri, {
         folder: "cendroclass_avatars",
       });
-      uploadedUrl = uploadRes.secure_url;
+      avatarUrl = uploadRes.secure_url;
     }
 
     if (session.user.role === "teacher") {
       await prisma.user.update({
         where: { id: session.user.id },
-        data: { avatarUrl: uploadedUrl },
+        data: { avatarUrl },
       });
     } else {
       await prisma.school.update({
         where: { id: session.user.id },
-        data: { logoUrl: uploadedUrl },
+        data: { logoUrl: avatarUrl },
       });
     }
 
-    return NextResponse.json({ url: uploadedUrl });
+    return NextResponse.json({ url: avatarUrl });
   } catch (error) {
     console.error("Avatar upload error:", error);
     return NextResponse.json({ error: "Failed to upload profile picture." }, { status: 500 });
