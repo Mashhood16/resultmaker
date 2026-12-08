@@ -39,7 +39,7 @@ export default function LoginPage() {
       <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-primary/10 blur-[120px] rounded-full z-0 pointer-events-none" />
 
       <div className="w-full flex items-center justify-center z-10 px-4">
-        <Card className="w-full max-w-md border-border bg-card/60 backdrop-blur-3xl shadow-2xl overflow-hidden rounded-3xl">
+        <Card className="w-full max-w-md border-border bg-card shadow-xl overflow-hidden rounded-3xl">
           <div className="h-2 w-full bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400" />
           <CardHeader className="space-y-3 pb-8 pt-8 px-8">
             <CardTitle className="text-3xl font-black tracking-tight text-center text-foreground">
@@ -93,7 +93,7 @@ export default function LoginPage() {
             <div className="mt-5 pt-4 border-t border-border text-center">
               <a
                 href="/parent"
-                className="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors"
+                className="text-xs font-medium text-primary hover:text-primary/80 transition-colors"
               >
                 Are you a parent? Open Parent Portal →
               </a>
