@@ -50,4 +50,6 @@ export interface LeaderboardViewProps {
   allClassTests?: string[]
   isReadOnly?: boolean
   isCopies?: boolean
+  selectedSubjectName?: string
+  isOverallView?: boolean
 }

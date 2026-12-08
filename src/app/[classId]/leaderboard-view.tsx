@@ -20,7 +20,7 @@ import { StudentDetailsModal } from '@/components/leaderboard/student-details-mo
 import { ExportReportModal } from '@/components/leaderboard/export-report-modal'
 import type { StudentScore, LeaderboardViewProps } from '@/components/leaderboard/types'
 
-export function LeaderboardView({ initialData, classId, availableSubjects, lastTestName, allClassTests, isReadOnly = false, isCopies = false }: LeaderboardViewProps) {
+export function LeaderboardView({ initialData, classId, availableSubjects, lastTestName, allClassTests, isReadOnly = false, isCopies = false, selectedSubjectName, isOverallView = false }: LeaderboardViewProps) {
   const [search, setSearch] = useState('')
   const [selectedTestFilter, setSelectedTestFilter] = useState<string>('all')
   const [selectedMonthFilter, setSelectedMonthFilter] = useState<string>('all')
@@ -650,21 +650,21 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
               {/* Monthly Export Buttons */}
               {selectedMonthFilter !== 'all' && (
                 <div className="flex gap-2 shrink-0 ml-auto">
-                  {top3Students.length > 0 && (
+                  {!isOverallView && top3Students.length > 0 && (
                     <MonthlyCertificate 
                       monthName={selectedMonthFilter} 
-                      className={initialData[0]?.breakdown[0]?.testName ? classId : classId}
-                      subjectName={availableSubjects?.find(s => s.id === initialData[0]?.breakdown[0]?.testName)?.name || "Subject Score"}
+                      className={classId}
+                      subjectName={selectedSubjectName || "Subject"}
                       topStudents={top3Students.map(s => ({ name: s.name, percentage: s.percentage, rank: s.rank }))}
                       buttonLabel={
                         <>
                           <Award className="w-4 h-4 mr-2" />
-                          Subject Top 3
+                          {selectedSubjectName ? `${selectedSubjectName} Top 3` : 'Subject Top 3'}
                         </>
                       }
                     />
                   )}
-                  {overallMonthlyTop3.length > 0 && (
+                  {isOverallView && overallMonthlyTop3.length > 0 && (
                     <MonthlyCertificate 
                       monthName={selectedMonthFilter} 
                       className={classId} 

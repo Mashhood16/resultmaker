@@ -146,6 +146,8 @@ export async function NotebookLeaderboardContent({
 
   const allClassTests = Array.from(dateSet)
 
+  const selectedSubjectName = isOverall ? undefined : availableSubjects.find(s => s.id === subjectId)?.name
+
   return (
     <LeaderboardView 
       classId={classId} 
@@ -154,6 +156,8 @@ export async function NotebookLeaderboardContent({
       isReadOnly={isReadOnly}
       isCopies={true}
       allClassTests={allClassTests}
+      selectedSubjectName={selectedSubjectName}
+      isOverallView={isOverall}
     />
   )
 }

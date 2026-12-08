@@ -89,6 +89,7 @@ export async function OverallLeaderboardContent({ classId, availableSubjects, is
       availableSubjects={availableSubjects} 
       allClassTests={Array.from(allClassTestsSet)}
       isReadOnly={isReadOnly}
+      isOverallView={true}
     />
   )
 }

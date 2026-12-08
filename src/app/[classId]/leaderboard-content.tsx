@@ -261,6 +261,8 @@ export async function LeaderboardContent({ classId, subjectId, availableSubjects
     }
   })
 
+  const selectedSubjectName = availableSubjects.find(s => s.id === subjectId)?.name
+
   return (
     <LeaderboardView 
       initialData={rankedData} 
@@ -269,6 +271,7 @@ export async function LeaderboardContent({ classId, subjectId, availableSubjects
       lastTestName={lastTestName}
       allClassTests={allClassTests}
       isReadOnly={isReadOnly}
+      selectedSubjectName={selectedSubjectName}
     />
   )
 }
