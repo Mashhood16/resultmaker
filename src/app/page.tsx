@@ -22,6 +22,8 @@ export default async function LandingPage() {
       {/* Background gradients */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/20 via-primary/5 to-background -z-10" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-indigo-500/10 via-transparent to-transparent -z-10" />
+      {/* Light mode decorative accent */}
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-indigo-400 to-purple-400 dark:opacity-50" />
       
       {/* Split Hero Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16 lg:pt-32 flex flex-col lg:flex-row items-center gap-12">
@@ -133,7 +135,7 @@ export default async function LandingPage() {
                 <Zap className="w-7 h-7 text-blue-400" />
               </div>
               <h3 className="text-2xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Manual Grading & Feedback</h3>
-              <p className="text-muted-foreground leading-relaxed max-w-md">Grade tests, assign marks per question, and send personalized Roman Urdu feedback to parents via WhatsApp.</p>
+              <p className="text-muted-foreground leading-relaxed max-w-md">Grade tests, assign marks per question, and send personalized feedback to parents via WhatsApp.</p>
             </div>
           </div>
 

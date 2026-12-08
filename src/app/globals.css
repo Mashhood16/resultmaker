@@ -15,26 +15,26 @@
     --font-sans: var(--font-sans);
   }
   :root {
-    /* Clean white canvas — crisp, not tinted */
-    --background: 1 0 0;
-    --foreground: 0.15 0.01 260;
-    --card: 1 0 0;
-    --card-foreground: 0.15 0.01 260;
-    --popover: 1 0 0;
-    --popover-foreground: 0.15 0.01 260;
-    /* Strong, saturated indigo — the hero color */
-    --primary: 0.42 0.26 264;
+    /* Soft cool gray — not white, gives cards something to pop against */
+    --background: 0.965 0.012 260;
+    --foreground: 0.16 0.015 260;
+    --card: 1 0.005 260;
+    --card-foreground: 0.16 0.015 260;
+    --popover: 1 0.005 260;
+    --popover-foreground: 0.16 0.015 260;
+    /* Vivid indigo — the brand color, used boldly */
+    --primary: 0.44 0.26 264;
     --primary-foreground: 0.985 0 0;
-    --secondary: 0.95 0.01 260;
-    --secondary-foreground: 0.20 0.01 260;
-    --muted: 0.95 0.01 260;
-    --muted-foreground: 0.45 0.015 260;
-    --accent: 0.95 0.01 260;
-    --accent-foreground: 0.20 0.01 260;
+    --secondary: 0.92 0.02 260;
+    --secondary-foreground: 0.20 0.015 260;
+    --muted: 0.92 0.02 260;
+    --muted-foreground: 0.48 0.02 260;
+    --accent: 0.92 0.02 260;
+    --accent-foreground: 0.20 0.015 260;
     --destructive: 0.577 0.245 27.325;
-    --border: 0.90 0.01 260;
-    --input: 0.90 0.01 260;
-    --ring: 0.42 0.26 264;
+    --border: 0.87 0.015 260;
+    --input: 0.87 0.015 260;
+    --ring: 0.44 0.26 264;
     --chart-1: 0.87 0 0;
     --chart-2: 0.556 0 0;
     --chart-3: 0.439 0 0;
@@ -73,13 +73,13 @@
   * {
     border-color: oklch(var(--border));
   }
-  /* Light mode: cards have clear elevation via shadow */
+  /* Light mode: cards float with layered shadows */
   :root:not(.dark) [class*="bg-card"] {
-    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 4px 12px -2px rgb(0 0 0 / 0.10);
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.06), 0 4px 16px -4px rgb(0 0 0 / 0.10), 0 8px 32px -8px rgb(0 0 0 / 0.06);
     border: 1px solid oklch(var(--border));
   }
   :root:not(.dark) [class*="bg-card/"] {
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 2px 8px -2px rgb(0 0 0 / 0.06);
   }
 
   :focus-visible {
@@ -88,7 +88,9 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* Clean white — no gradients, no tints. Let content breathe. */
+    /* Light mode: soft gradient wash from top — gives the page depth */
+    background-image:
+      linear-gradient(180deg, oklch(var(--primary) / 0.07) 0%, oklch(var(--background)) 35%, oklch(var(--background)) 100%);
   }
   html.dark body {
     background-image:
