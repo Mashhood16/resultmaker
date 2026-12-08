@@ -108,7 +108,7 @@ export default async function ClassLeaderboardPage({
       <div className="max-w-7xl mx-auto space-y-8">
         <header className="flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="space-y-1 text-center md:text-left">
-            <h1 className="text-3xl md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">
+            <h1 className="text-3xl md:text-4xl font-bold text-primary">
               {classData.name} Leaderboard
             </h1>
             <p className="text-secondary font-medium">Real-time academic performance rankings</p>

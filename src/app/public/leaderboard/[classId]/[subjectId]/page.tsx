@@ -174,7 +174,7 @@ export default async function PublicSubjectLeaderboardPage({
               </Badge>
             </div>
 
-            <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-primary via-secondary to-primary">
+            <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-primary">
               {classData.name} Leaderboard
             </h1>
             <p className="text-sm text-secondary font-medium">
