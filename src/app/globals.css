@@ -15,9 +15,9 @@
     --font-sans: var(--font-sans);
   }
   :root {
-    --background: 0.99 0.01 260; /* Very light, cool white */
+    --background: 1 0 0; /* Pure white canvas */
     --foreground: 0.15 0.02 260;
-    --card: 1 0 0; /* Pure white for contrast */
+    --card: 1 0 0; /* Pure white cards */
     --card-foreground: 0.15 0.02 260;
     --popover: 1 0 0;
     --popover-foreground: 0.15 0.02 260;
@@ -30,8 +30,8 @@
     --accent: 0.96 0.01 260;
     --accent-foreground: 0.205 0 0;
     --destructive: 0.577 0.245 27.325;
-    --border: 0.92 0.01 260;
-    --input: 0.92 0.01 260;
+    --border: 0.9 0.01 260; /* Slightly more visible borders */
+    --input: 0.9 0.01 260;
     --ring: 0.488 0.243 264.376;
     --chart-1: 0.87 0 0;
     --chart-2: 0.556 0 0;
@@ -76,7 +76,58 @@
     outline-offset: 2px;
   }
   body {
-    @apply bg-background text-foreground bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-background via-background to-primary/5;
+    @apply bg-background text-foreground;
+    /* Pure white — no gradient. Let elements create the depth. */
+  }
+
+  /* Light mode: cards float with layered shadows */
+  :root:not(.dark) [class*="bg-card"] {
+    border: 1px solid oklch(var(--border));
+    box-shadow:
+      0 1px 2px 0 rgb(0 0 0 / 0.04),
+      0 4px 8px -2px rgb(0 0 0 / 0.06),
+      0 12px 24px -4px rgb(0 0 0 / 0.04);
+  }
+  :root:not(.dark) [class*="bg-card/"] {
+    border: 1px solid oklch(var(--border));
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
+  }
+
+  /* Light mode: inputs have inner depth */
+  :root:not(.dark) input,
+  :root:not(.dark) textarea,
+  :root:not(.dark) select {
+    box-shadow: inset 0 1px 2px 0 rgb(0 0 0 / 0.04);
+  }
+
+  /* Light mode: primary buttons have colored glow */
+  :root:not(.dark) button[class*="bg-primary"],
+  :root:not(.dark) a[class*="bg-primary"],
+  :root:not(.dark) [class*="bg-primary"][class*="rounded"] {
+    box-shadow: 0 2px 4px 0 rgb(0 0 0 / 0.08), 0 4px 12px -2px oklch(var(--primary) / 0.25);
+  }
+
+  /* Light mode: hover lifts cards */
+  :root:not(.dark) [class*="bg-card"]:hover {
+    box-shadow:
+      0 2px 4px 0 rgb(0 0 0 / 0.05),
+      0 8px 16px -2px rgb(0 0 0 / 0.08),
+      0 20px 40px -8px rgb(0 0 0 / 0.06);
+    transform: translateY(-1px);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  /* Light mode: subtle noise texture on background */
+  :root:not(.dark) body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.015;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
   }
   html {
     @apply font-sans;
