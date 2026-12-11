@@ -275,6 +275,16 @@ enum AttendanceStatus {
   ABSENT
 }
 
+model Feedback {
+  id         String   @id @default(cuid())
+  schoolId   String
+  studentId  String?
+  rating     Int
+  comment    String?  @db.Text
+  authorName String?
+  createdAt  DateTime @default(now())
+}
+
 model AttendanceRecord {
   id          String           @id @default(cuid())
   studentId   String

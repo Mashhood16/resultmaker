@@ -2,6 +2,7 @@ import prisma from "@/lib/prisma";
 import { getParentSession, normalizePhoneTail } from "@/lib/parent-auth";
 import { parentLogoutAction, switchParentChildAction } from "./actions";
 import { ParentLoginForm } from "./parent-login-form";
+import { ParentFeedbackForm } from "./feedback-form";
 import { ThemeToggle } from "@/components/theme-toggle";
 import Link from "next/link";
 import {
@@ -343,6 +344,11 @@ export default async function ParentPortalPage() {
             )}
           </section>
         </div>
+
+        {/* Parent feedback */}
+        <section className="bg-card/70 border border-border rounded-2xl p-6">
+          <ParentFeedbackForm />
+        </section>
       </main>
     </div>
   );

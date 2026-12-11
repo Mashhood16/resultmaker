@@ -96,3 +96,37 @@ export async function parentLogoutAction() {
   revalidatePath("/parent");
   redirect("/parent");
 }
+
+export async function submitParentFeedbackAction(formData: FormData) {
+  const session = getParentSession();
+  if (!session) return { success: false, error: "Not authenticated." };
+
+  const student = await prisma.student.findUnique({
+    where: { id: session.studentId },
+    select: { id: true, name: true, class: { select: { schoolId: true, school: { select: { id: true } } } } },
+  });
+  if (!student) return { success: false, error: "Student not found." };
+
+  const schoolId = student.class.school.id;
+  const rating = Number(formData.get("rating") || 0);
+  const comment = String(formData.get("comment") || "").trim() || null;
+  const authorName = student.name + " (parent)";
+
+  if (!rating || rating < 1 || rating > 5) {
+    return { success: false, error: "Please select a rating from 1 to 5." };
+  }
+
+  await prisma.feedback.create({
+    data: {
+      schoolId,
+      studentId: student.id,
+      rating,
+      comment,
+      authorName,
+    },
+  });
+
+  revalidatePath("/parent");
+  revalidatePath("/dashboard/feedback");
+  return { success: true, message: "Thanks for your feedback!" };
+}

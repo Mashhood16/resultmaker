@@ -17,7 +17,8 @@ import {
   QrCode,
   Download,
   IdCard,
-  Award
+  Award,
+  Star
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 
@@ -30,6 +31,7 @@ const navItems = [
   { name: "Data Export", href: "/dashboard/export", icon: Download, roles: ["admin", "school"] },
   { name: "ID Cards", href: "/dashboard/id-cards", icon: IdCard, roles: ["admin", "school", "teacher"] },
   { name: "Grading Scale", href: "/dashboard/grading", icon: Award, roles: ["admin", "school"] },
+  { name: "Feedback", href: "/dashboard/feedback", icon: Star, roles: ["admin", "school", "teacher"] },
 ];
 
 export function Sidebar({ role }: { role: string }) {
