@@ -126,6 +126,15 @@ export default async function DashboardOverview() {
 
   const unsentTotal = pendingMsgCount + failedMsgCount
 
+  // Quick stats for new modules
+  const [staffCount, applicantCount, outstandingFees] = schoolId
+    ? await Promise.all([
+        prisma.staff.count({ where: { schoolId } }),
+        prisma.applicant.count({ where: { schoolId, status: "APPLIED" } }),
+        prisma.feeInvoice.aggregate({ where: { schoolId, status: "UNPAID" }, _sum: { amount: true } }),
+      ])
+    : [0, 0, { _sum: { amount: 0 } }]
+
   return (
     <div className="p-4 md:p-8 w-full max-w-6xl mx-auto">
       {/* Unsent WhatsApp Messages Banner — First thing any teacher sees */}
@@ -171,6 +180,30 @@ export default async function DashboardOverview() {
         hasScores={scoreCount > 0}
         isSchoolAdmin={role === 'school'}
       />
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+        <div className="bg-card/70 border border-border rounded-2xl p-4">
+          <div className="text-xs text-muted-foreground uppercase">Classes</div>
+          <div className="text-2xl font-bold text-foreground mt-1">{rawClasses.length}</div>
+        </div>
+        <div className="bg-card/70 border border-border rounded-2xl p-4">
+          <div className="text-xs text-muted-foreground uppercase">Students</div>
+          <div className="text-2xl font-bold text-foreground mt-1">{totalStudents}</div>
+        </div>
+        <div className="bg-card/70 border border-border rounded-2xl p-4">
+          <div className="text-xs text-muted-foreground uppercase">Staff</div>
+          <div className="text-2xl font-bold text-foreground mt-1">{staffCount}</div>
+        </div>
+        <div className="bg-card/70 border border-border rounded-2xl p-4">
+          <div className="text-xs text-muted-foreground uppercase">Pending Admissions</div>
+          <div className="text-2xl font-bold text-foreground mt-1">{applicantCount}</div>
+        </div>
+      </div>
+      {outstandingFees._sum.amount ? (
+        <div className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/5 px-4 py-2.5 text-xs text-amber-300">
+          Outstanding fees: <span className="font-semibold">{outstandingFees._sum.amount.toLocaleString()}</span>
+        </div>
+      ) : null}
 
       <header className="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
         <div>
