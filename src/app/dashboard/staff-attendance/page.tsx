@@ -2,6 +2,8 @@ import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { markStaffAttendanceAction } from "./actions";
+import { EmptyState } from "@/components/empty-state";
+import { Users } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -41,9 +43,7 @@ export default async function StaffAttendancePage({
       </div>
 
       {staff.length === 0 ? (
-        <div className="py-16 text-center text-muted-foreground bg-card/40 rounded-3xl border border-border border-dashed">
-          No staff records yet. Add staff first.
-        </div>
+        <EmptyState icon={Users} title="No staff records yet" description="Add staff first to mark attendance." />
       ) : (
         <div className="bg-card/70 border border-border rounded-2xl overflow-hidden">
           <table className="w-full text-left text-sm">

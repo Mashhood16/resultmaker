@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { addApplicantAction, updateApplicantStatusAction, deleteApplicantAction } from "./actions";
-import { Loader2, CheckCircle2, AlertCircle, Trash2 } from "lucide-react";
+import { Loader2, CheckCircle2, AlertCircle, Trash2, UserPlus } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 
 type Applicant = {
   id: string;
@@ -85,9 +86,7 @@ export function AdmissionsClient({ applicants }: { applicants: Applicant[] }) {
       </form>
 
       {applicants.length === 0 ? (
-        <div className="py-16 text-center text-muted-foreground bg-card/40 rounded-3xl border border-border border-dashed">
-          No applicants yet.
-        </div>
+        <EmptyState icon={UserPlus} title="No applicants yet" description="Add an applicant above to get started." />
       ) : (
         <div className="bg-card/70 border border-border rounded-2xl overflow-hidden">
           <table className="w-full text-left text-sm">

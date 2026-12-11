@@ -1,6 +1,8 @@
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
+import { EmptyState } from "@/components/empty-state";
+import { BarChart3 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -53,9 +55,7 @@ export default async function FinancePage() {
       </div>
 
       {rows.length === 0 ? (
-        <div className="py-16 text-center text-muted-foreground bg-card/40 rounded-3xl border border-border border-dashed">
-          No financial data yet. Generate fees and payroll first.
-        </div>
+        <EmptyState icon={BarChart3} title="No financial data yet" description="Generate fees and payroll first." />
       ) : (
         <div className="bg-card/70 border border-border rounded-2xl overflow-hidden">
           <table className="w-full text-left text-sm">

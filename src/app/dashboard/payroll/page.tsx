@@ -2,6 +2,8 @@ import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { generatePayrollAction } from "./actions";
+import { EmptyState } from "@/components/empty-state";
+import { Wallet } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -45,9 +47,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: { mo
       </form>
 
       {records.length === 0 ? (
-        <div className="py-16 text-center text-muted-foreground bg-card/40 rounded-3xl border border-border border-dashed">
-          No payroll records for {month}. Generate above.
-        </div>
+        <EmptyState icon={Wallet} title={`No payroll records for ${month}`} description="Generate payroll above to create draft records." />
       ) : (
         <>
           <div className="bg-card/70 border border-border rounded-2xl overflow-hidden">

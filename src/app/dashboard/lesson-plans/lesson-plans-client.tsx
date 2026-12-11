@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { addLessonPlanAction, deleteLessonPlanAction } from "./actions";
-import { Loader2, CheckCircle2, AlertCircle, Trash2 } from "lucide-react";
+import { Loader2, CheckCircle2, AlertCircle, Trash2, BookOpen } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 
 type Plan = {
   id: string;
@@ -87,9 +88,7 @@ export function LessonPlansClient({
       </form>
 
       {plans.length === 0 ? (
-        <div className="py-16 text-center text-muted-foreground bg-card/40 rounded-3xl border border-border border-dashed">
-          No lesson plans yet.
-        </div>
+        <EmptyState icon={BookOpen} title="No lesson plans yet" description="Add a lesson plan above to get started." />
       ) : (
         <div className="space-y-3">
           {plans.map((p) => (

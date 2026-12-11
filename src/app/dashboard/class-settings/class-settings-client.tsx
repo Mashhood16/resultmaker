@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { updateClassSettingsAction } from "./actions";
-import { Loader2, CheckCircle2 } from "lucide-react";
+import { Loader2, CheckCircle2, Settings2 } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 
 type ClassRow = { id: string; name: string; branchId: string | null; shift: string | null; session: string | null };
 type Branch = { id: string; name: string };
@@ -65,9 +66,7 @@ export function ClassSettingsClient({ classes, branches }: { classes: ClassRow[]
         </form>
       ))}
       {classes.length === 0 && (
-        <div className="py-16 text-center text-muted-foreground bg-card/40 rounded-3xl border border-border border-dashed">
-          No classes yet.
-        </div>
+        <EmptyState icon={Settings2} title="No classes yet" description="Create classes via roster upload first." />
       )}
     </div>
   );

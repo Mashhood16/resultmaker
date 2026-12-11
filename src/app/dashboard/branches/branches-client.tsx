@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { addBranchAction, deleteBranchAction } from "./actions";
-import { Loader2, CheckCircle2, AlertCircle, Trash2 } from "lucide-react";
+import { Loader2, CheckCircle2, AlertCircle, Trash2, Building2 } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 
 type Branch = { id: string; name: string; address: string | null };
 
@@ -59,9 +60,7 @@ export function BranchesClient({ branches }: { branches: Branch[] }) {
       </form>
 
       {branches.length === 0 ? (
-        <div className="py-16 text-center text-muted-foreground bg-card/40 rounded-3xl border border-border border-dashed">
-          No branches yet.
-        </div>
+        <EmptyState icon={Building2} title="No branches yet" description="Add a branch above to get started." />
       ) : (
         <div className="bg-card/70 border border-border rounded-2xl overflow-hidden">
           <table className="w-full text-left text-sm">

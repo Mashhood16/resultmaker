@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { generateFeesAction, toggleFeePaidAction } from "./actions";
-import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Loader2, CheckCircle2, AlertCircle, Receipt } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 
 type Invoice = { id: string; studentName: string; amount: number; status: string };
 
@@ -74,9 +75,7 @@ export function FeesClient({
       </div>
 
       {invoices.length === 0 ? (
-        <div className="py-16 text-center text-muted-foreground bg-card/40 rounded-3xl border border-border border-dashed">
-          No invoices for this class/month. Generate above.
-        </div>
+        <EmptyState icon={Receipt} title="No invoices for this class/month" description="Generate fees above to create invoices." />
       ) : (
         <div className="bg-card/70 border border-border rounded-2xl overflow-hidden">
           <table className="w-full text-left text-sm">

@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { addSyllabusAction, deleteSyllabusAction } from "./actions";
-import { Loader2, CheckCircle2, AlertCircle, Trash2 } from "lucide-react";
+import { Loader2, CheckCircle2, AlertCircle, Trash2, FileText } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 
 type Item = { id: string; title: string; content: string | null; className: string; subjectName: string };
 
@@ -79,9 +80,7 @@ export function SyllabusClient({
       </form>
 
       {items.length === 0 ? (
-        <div className="py-16 text-center text-muted-foreground bg-card/40 rounded-3xl border border-border border-dashed">
-          No syllabus entries yet.
-        </div>
+        <EmptyState icon={FileText} title="No syllabus entries yet" description="Add a syllabus above to get started." />
       ) : (
         <div className="space-y-3">
           {items.map((i) => (

@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { addHomeworkAction, deleteHomeworkAction } from "./actions";
-import { Loader2, CheckCircle2, AlertCircle, Trash2 } from "lucide-react";
+import { Loader2, CheckCircle2, AlertCircle, Trash2, ClipboardList } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 
 type Item = { id: string; title: string; description: string | null; className: string; subjectName: string; dueDate: string | null };
 
@@ -80,9 +81,7 @@ export function HomeworkClient({
       </form>
 
       {items.length === 0 ? (
-        <div className="py-16 text-center text-muted-foreground bg-card/40 rounded-3xl border border-border border-dashed">
-          No homework assigned yet.
-        </div>
+        <EmptyState icon={ClipboardList} title="No homework assigned yet" description="Add homework above to get started." />
       ) : (
         <div className="space-y-3">
           {items.map((i) => (
