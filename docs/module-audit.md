@@ -22,8 +22,8 @@ Cross-check of the 33 modules listed on the Student Care reference site against 
 | 16 | Fee & Vouchers Management | Built | /dashboard/fees generate invoices per class/month, track paid/unpaid. |
 | 17 | 1BILL Fee Collection (consumer no.) | Partial | Manual tracking built; gateway integration pending. |
 | 18 | 1GO Fee Collection (RAAST QR) | Partial | Manual tracking built; gateway integration pending. |
-| 19 | Accounts & Finance Statements | Partial | billing.ts; no full statements |
-| 20 | Profit & Loss Statements | Missing | — |
+| 19 | Accounts & Finance Statements | Built | /dashboard/finance monthly P&L from fees + payroll. |
+| 20 | Profit & Loss Statements | Built | /dashboard/finance revenue/expenses/profit by month. |
 | 21 | Payroll System | Built | /dashboard/payroll generates monthly draft payroll from Staff salaries. |
 | 22 | WhatsApp SMS System | Built | WhatsAppQueue + WhatsAppAuth + templates |
 | 23 | Parents Portal | Built | /parent page + parent auth |
