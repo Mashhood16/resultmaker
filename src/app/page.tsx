@@ -38,7 +38,7 @@ export default async function LandingPage() {
         <div className="lg:w-1/2 animate-in fade-in slide-in-from-bottom-8 duration-1000 text-left">
           <div className="inline-flex items-center max-w-full px-3 sm:px-4 py-1.5 mb-6 rounded-full bg-card border border-border text-primary text-sm font-semibold tracking-wide uppercase shadow-sm">
             <span className="flex h-2 w-2 rounded-full bg-primary mr-2 animate-pulse"></span>
-            The Future of School Administration
+            Built by a teacher. For teachers.
           </div>
           <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-8 text-foreground leading-[1.1]">
             Everything Your Institution Needs.<br />
@@ -127,6 +127,36 @@ export default async function LandingPage() {
         </div>
       </div>
 
+      {/* Founder story */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 border-t border-border bg-background/50 backdrop-blur-3xl">
+        <div className="max-w-3xl mx-auto text-center">
+          <h2 className="text-3xl md:text-4xl font-bold mb-6 text-foreground">Why I built this</h2>
+          <p className="text-lg text-muted-foreground leading-relaxed mb-8">
+            I&apos;m a teacher. I built the tool I wished I&apos;d had. Every evening I watched students wait for their marks, parents wonder how their child was doing, and teachers drown in registers. I started with one thing: a leaderboard so students could see their standing and compete with each other. Then parents asked to follow along — so I made the marks public. Then parents were at work during school hours — so I added WhatsApp. Each feature came from a real moment in a real classroom, not from a spec sheet.
+          </p>
+          <p className="text-lg text-muted-foreground leading-relaxed mb-10">
+            Today it runs admissions, attendance, exams, fees, accounts, staff and parents — but it still starts with that one idea: <span className="text-foreground font-semibold">when students can see their progress, and parents can see it too, everyone does better.</span>
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+            <div className="bg-card border border-border rounded-3xl p-6 border-t-4 border-t-amber-500">
+              <Trophy className="w-6 h-6 text-amber-400 mb-3" />
+              <h3 className="text-base font-bold mb-2 text-foreground">Students compete</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">Live podiums and tiers turn results into motivation, not just marks.</p>
+            </div>
+            <div className="bg-card border border-border rounded-3xl p-6 border-t-4 border-t-emerald-500">
+              <Users className="w-6 h-6 text-emerald-400 mb-3" />
+              <h3 className="text-base font-bold mb-2 text-foreground">Parents stay involved</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">Marks, attendance and fees reach parents on WhatsApp, even from work.</p>
+            </div>
+            <div className="bg-card border border-border rounded-3xl p-6 border-t-4 border-t-blue-500">
+              <Zap className="w-6 h-6 text-blue-400 mb-3" />
+              <h3 className="text-base font-bold mb-2 text-foreground">Teachers save time</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">One Excel upload replaces hours of manual entry and follow-ups.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Bento Grid Feature Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 border-t border-border bg-background/50 backdrop-blur-3xl">
         <div className="text-center mb-16 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-150">
@@ -193,14 +223,17 @@ export default async function LandingPage() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {[
-            { icon: UserPlus, title: 'Admission Management', desc: 'Enroll students and manage the full roster.' },
-            { icon: Fingerprint, title: 'Biometric Attendance', desc: 'Attendance tracking with QR check-in.' },
-            { icon: IdCard, title: 'Student Digital ID Cards', desc: 'Generate digital ID cards for students.' },
+            { icon: Trophy, title: 'Live Leaderboards', desc: 'Students see their standing and compete.' },
+            { icon: Users, title: 'Parents Portal', desc: 'Parents view their child\'s record.' },
+            { icon: MessageCircle, title: 'WhatsApp SMS', desc: 'Results and alerts reach parents on WhatsApp.' },
+            { icon: Award, title: 'Student Certificates', desc: 'Generate certificates and reports.' },
             { icon: ClipboardCheck, title: 'Examination Management', desc: 'Tests, marks and grading workflows.' },
             { icon: FileSpreadsheet, title: 'Datasheet & Slips', desc: 'Datasheets and result slips.' },
             { icon: Hash, title: 'Roll No. Slips', desc: 'Roll number slips for exams.' },
-            { icon: Award, title: 'Student Certificates', desc: 'Generate certificates and reports.' },
             { icon: Settings2, title: 'Custom Grading Policy', desc: 'Configure grading policies.' },
+            { icon: UserPlus, title: 'Admission Management', desc: 'Enroll students and manage the full roster.' },
+            { icon: Fingerprint, title: 'Biometric Attendance', desc: 'Attendance tracking with QR check-in.' },
+            { icon: IdCard, title: 'Student Digital ID Cards', desc: 'Generate digital ID cards for students.' },
             { icon: BookOpen, title: 'Homework Management', desc: 'Assign and track homework.' },
             { icon: PenLine, title: 'Assignments Management', desc: 'Manage assignments and submissions.' },
             { icon: PlayCircle, title: 'Guided Video Tutorials', desc: 'Developer-provided help videos.' },
@@ -214,8 +247,6 @@ export default async function LandingPage() {
             { icon: Landmark, title: 'Accounts & Finance', desc: 'Accounts and finance statements.' },
             { icon: TrendingUp, title: 'Profit & Loss', desc: 'Profit and loss statements.' },
             { icon: Wallet, title: 'Payroll System', desc: 'Staff payroll management.' },
-            { icon: MessageCircle, title: 'WhatsApp SMS', desc: 'WhatsApp and SMS messaging.' },
-            { icon: Users, title: 'Parents Portal', desc: 'Parents view their child\'s record.' },
             { icon: MessageSquare, title: 'Parents Feedback', desc: 'Collect parent feedback.' },
             { icon: Star, title: 'Ratings & Reviews', desc: 'Ratings and reviews system.' },
             { icon: UserCog, title: 'Staff Management', desc: 'Staff records and profiles.' },
