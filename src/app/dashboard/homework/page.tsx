@@ -27,6 +27,14 @@ export default async function HomeworkPage() {
 
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
   const subjectMap = new Map(subjects.map((s) => [s.id, s.name]));
+  const displayItems = items.map((i) => ({
+    id: i.id,
+    title: i.title,
+    description: i.description,
+    className: i.classId ? classMap.get(i.classId) || "—" : "—",
+    subjectName: i.subjectId ? subjectMap.get(i.subjectId) || "—" : "—",
+    dueDate: i.dueDate ? i.dueDate.toISOString().slice(0, 10) : null,
+  }));
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -35,19 +43,12 @@ export default async function HomeworkPage() {
           <h1 className="text-2xl font-bold text-foreground">Homework Management</h1>
           <p className="text-muted-foreground text-sm mt-1">Assign and track homework by class and subject.</p>
         </div>
-        <ExportHomeworkButton rows={items.map((i) => ({ title: i.title, className: i.className, subjectName: i.subjectName, dueDate: i.dueDate, description: i.description }))} />
+        <ExportHomeworkButton rows={displayItems} />
       </div>
       <HomeworkClient
         classes={classes}
         subjects={subjects}
-        items={items.map((i) => ({
-          id: i.id,
-          title: i.title,
-          description: i.description,
-          className: i.classId ? classMap.get(i.classId) || "—" : "—",
-          subjectName: i.subjectId ? subjectMap.get(i.subjectId) || "—" : "—",
-          dueDate: i.dueDate ? i.dueDate.toISOString().slice(0, 10) : null,
-        }))}
+        items={displayItems}
       />
     </div>
   );
