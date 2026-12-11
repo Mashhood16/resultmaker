@@ -19,9 +19,9 @@ Cross-check of the 33 modules listed on the Student Care reference site against 
 | 13 | Syllabus Management | Built | /dashboard/syllabus CRUD by class & subject. |
 | 14 | Worksheets | Partial | Materials uploads |
 | 15 | Practice Materials | Partial | Materials uploads |
-| 16 | Fee & Vouchers Management | Partial | BillingPayment model; no voucher generation found |
-| 17 | 1BILL Fee Collection (consumer no.) | Missing | Only method strings in billing; no 1LINK integration |
-| 18 | 1GO Fee Collection (RAAST QR) | Missing | Same as above |
+| 16 | Fee & Vouchers Management | Built | /dashboard/fees generate invoices per class/month, track paid/unpaid. |
+| 17 | 1BILL Fee Collection (consumer no.) | Partial | Manual tracking built; gateway integration pending. |
+| 18 | 1GO Fee Collection (RAAST QR) | Partial | Manual tracking built; gateway integration pending. |
 | 19 | Accounts & Finance Statements | Partial | billing.ts; no full statements |
 | 20 | Profit & Loss Statements | Missing | — |
 | 21 | Payroll System | Built | /dashboard/payroll generates monthly draft payroll from Staff salaries. |

@@ -325,6 +325,20 @@ model Branch {
   updatedAt DateTime @updatedAt
 }
 
+model FeeInvoice {
+  id        String   @id @default(cuid())
+  schoolId  String
+  studentId String?
+  classId   String?
+  amount    Float    @default(0)
+  month     String?
+  dueDate   DateTime?
+  status    String   @default("UNPAID")
+  paidAt    DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model Syllabus {
   id        String   @id @default(cuid())
   schoolId  String
