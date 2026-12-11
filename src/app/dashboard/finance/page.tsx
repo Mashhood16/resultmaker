@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
+import { FinanceExportButton } from "./export-button";
 import { EmptyState } from "@/components/empty-state";
 import { BarChart3 } from "lucide-react";
 
@@ -34,9 +35,12 @@ export default async function FinancePage() {
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Accounts & Finance (Profit & Loss)</h1>
-        <p className="text-muted-foreground text-sm mt-1">Monthly revenue, expenses, and profit.</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Accounts & Finance (Profit & Loss)</h1>
+          <p className="text-muted-foreground text-sm mt-1">Monthly revenue, expenses, and profit.</p>
+        </div>
+        <FinanceExportButton rows={rows} />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

@@ -2,6 +2,9 @@ import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { AddStaffForm, DeleteStaffButton } from "./staff-client";
+import { ExportStaffButton } from "./export-button";
+import { EmptyState } from "@/components/empty-state";
+import { Users } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -21,17 +24,18 @@ export default async function StaffPage() {
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Staff Management</h1>
-        <p className="text-muted-foreground text-sm mt-1">Manage staff records and profiles.</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Staff Management</h1>
+          <p className="text-muted-foreground text-sm mt-1">Manage staff records and profiles.</p>
+        </div>
+        <ExportStaffButton rows={staff.map((s) => ({ name: s.name, designation: s.designation, phone: s.phone, email: s.email, salary: s.salary }))} />
       </div>
 
       <AddStaffForm />
 
       {staff.length === 0 ? (
-        <div className="py-16 text-center text-muted-foreground bg-card/40 rounded-3xl border border-border border-dashed">
-          No staff records yet.
-        </div>
+        <EmptyState icon={Users} title="No staff records yet" description="Add staff above to get started." />
       ) : (
         <div className="bg-card/70 border border-border rounded-2xl overflow-hidden">
           <table className="w-full text-left text-sm">
