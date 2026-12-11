@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { HomeworkClient } from "./homework-client";
+import { ExportHomeworkButton } from "./export-button";
 
 export const dynamic = "force-dynamic";
 
@@ -29,9 +30,12 @@ export default async function HomeworkPage() {
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Homework Management</h1>
-        <p className="text-muted-foreground text-sm mt-1">Assign and track homework by class and subject.</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Homework Management</h1>
+          <p className="text-muted-foreground text-sm mt-1">Assign and track homework by class and subject.</p>
+        </div>
+        <ExportHomeworkButton rows={items.map((i) => ({ title: i.title, className: i.className, subjectName: i.subjectName, dueDate: i.dueDate, description: i.description }))} />
       </div>
       <HomeworkClient
         classes={classes}
