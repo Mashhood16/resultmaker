@@ -221,53 +221,72 @@ export default async function LandingPage() {
           <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">All features</h2>
           <p className="text-muted-foreground max-w-2xl mx-auto text-lg">Everything you need to run a school, college or academy — in one platform.</p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className="space-y-12">
           {[
-            { icon: Trophy, title: 'Live Leaderboards', desc: 'Students see their standing and compete.' },
-            { icon: Users, title: 'Parents Portal', desc: 'Parents view their child\'s record.' },
-            { icon: MessageCircle, title: 'WhatsApp SMS', desc: 'Results and alerts reach parents on WhatsApp.' },
-            { icon: Award, title: 'Student Certificates', desc: 'Generate certificates and reports.' },
-            { icon: ClipboardCheck, title: 'Examination Management', desc: 'Tests, marks and grading workflows.' },
-            { icon: FileSpreadsheet, title: 'Datasheet & Slips', desc: 'Datasheets and result slips.' },
-            { icon: Hash, title: 'Roll No. Slips', desc: 'Roll number slips for exams.' },
-            { icon: Settings2, title: 'Custom Grading Policy', desc: 'Configure grading policies.' },
-            { icon: UserPlus, title: 'Admission Management', desc: 'Enroll students and manage the full roster.' },
-            { icon: Fingerprint, title: 'Biometric Attendance', desc: 'Attendance tracking with QR check-in.' },
-            { icon: IdCard, title: 'Student Digital ID Cards', desc: 'Generate digital ID cards for students.' },
-            { icon: BookOpen, title: 'Homework Management', desc: 'Assign and track homework.' },
-            { icon: PenLine, title: 'Assignments Management', desc: 'Manage assignments and submissions.' },
-            { icon: PlayCircle, title: 'Guided Video Tutorials', desc: 'Developer-provided help videos.' },
-            { icon: ListChecks, title: 'Lesson Plans', desc: 'Plan lessons by subject and class.' },
-            { icon: BookMarked, title: 'Syllabus Management', desc: 'Manage syllabus and chapters.' },
-            { icon: FileText, title: 'Worksheets', desc: 'Worksheets for practice.' },
-            { icon: Puzzle, title: 'Practice Materials', desc: 'Practice resources for students.' },
-            { icon: Receipt, title: 'Fee & Vouchers', desc: 'Fee vouchers and collection.' },
-            { icon: CreditCard, title: '1BILL Collection', desc: 'Fee collection by consumer number.' },
-            { icon: QrCode, title: '1GO (RAAST QR)', desc: 'Fee collection via QR code.' },
-            { icon: Landmark, title: 'Accounts & Finance', desc: 'Accounts and finance statements.' },
-            { icon: TrendingUp, title: 'Profit & Loss', desc: 'Profit and loss statements.' },
-            { icon: Wallet, title: 'Payroll System', desc: 'Staff payroll management.' },
-            { icon: MessageSquare, title: 'Parents Feedback', desc: 'Collect parent feedback.' },
-            { icon: Star, title: 'Ratings & Reviews', desc: 'Ratings and reviews system.' },
-            { icon: UserCog, title: 'Staff Management', desc: 'Staff records and profiles.' },
-            { icon: Clock, title: 'Staff Attendance', desc: 'Staff time tracking.' },
-            { icon: Shield, title: 'Users & Role Rights', desc: 'Software users and permissions.' },
-            { icon: Building2, title: 'Multi Branch', desc: 'Manage multiple branches.' },
-            { icon: Calendar, title: 'Multi Shift', desc: 'Manage multiple shifts.' },
-            { icon: Layers, title: 'Multi Session', desc: 'Manage multiple sessions.' },
-            { icon: Headphones, title: 'Customer Support', desc: 'Help and assistance.' },
-          ].map((f, i) => {
-            const palette = featurePalette[i % featurePalette.length];
-            return (
-            <div key={i} className="bg-card border border-border rounded-2xl p-5 hover:bg-accent/50 hover:shadow-lg transition-all duration-300">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 border ${palette.bg}`}>
-                <f.icon className={`w-5 h-5 ${palette.text}`} />
+            { name: 'Core & students', items: [
+              { icon: UserPlus, title: 'Admission Management', desc: 'Enroll students and manage the full roster.' },
+              { icon: Fingerprint, title: 'Biometric Attendance', desc: 'Attendance tracking with QR check-in.' },
+              { icon: IdCard, title: 'Student Digital ID Cards', desc: 'Generate digital ID cards for students.' },
+              { icon: ClipboardCheck, title: 'Examination Management', desc: 'Tests, marks and grading workflows.' },
+              { icon: FileSpreadsheet, title: 'Datasheet & Slips', desc: 'Datasheets and result slips.' },
+              { icon: Hash, title: 'Roll No. Slips', desc: 'Roll number slips for exams.' },
+              { icon: Settings2, title: 'Custom Grading Policy', desc: 'Configure grading policies.' },
+            ]},
+            { name: 'Parent & student engagement', items: [
+              { icon: Trophy, title: 'Live Leaderboards', desc: 'Students see their standing and compete.' },
+              { icon: Users, title: 'Parents Portal', desc: 'Parents view their child\'s record.' },
+              { icon: MessageCircle, title: 'WhatsApp SMS', desc: 'Results and alerts reach parents on WhatsApp.' },
+              { icon: Award, title: 'Student Certificates', desc: 'Generate certificates and reports.' },
+              { icon: MessageSquare, title: 'Parents Feedback', desc: 'Collect parent feedback.' },
+              { icon: Star, title: 'Ratings & Reviews', desc: 'Ratings and reviews system.' },
+            ]},
+            { name: 'Academics', items: [
+              { icon: BookOpen, title: 'Homework Management', desc: 'Assign and track homework.' },
+              { icon: PenLine, title: 'Assignments Management', desc: 'Manage assignments and submissions.' },
+              { icon: ListChecks, title: 'Lesson Plans', desc: 'Plan lessons by subject and class.' },
+              { icon: BookMarked, title: 'Syllabus Management', desc: 'Manage syllabus and chapters.' },
+              { icon: FileText, title: 'Worksheets', desc: 'Worksheets for practice.' },
+              { icon: Puzzle, title: 'Practice Materials', desc: 'Practice resources for students.' },
+              { icon: PlayCircle, title: 'Guided Video Tutorials', desc: 'Developer-provided help videos.' },
+            ]},
+            { name: 'Finance', items: [
+              { icon: Receipt, title: 'Fee & Vouchers', desc: 'Fee vouchers and collection.' },
+              { icon: CreditCard, title: '1BILL Collection', desc: 'Fee collection by consumer number.' },
+              { icon: QrCode, title: '1GO (RAAST QR)', desc: 'Fee collection via QR code.' },
+              { icon: Landmark, title: 'Accounts & Finance', desc: 'Accounts and finance statements.' },
+              { icon: TrendingUp, title: 'Profit & Loss', desc: 'Profit and loss statements.' },
+              { icon: Wallet, title: 'Payroll System', desc: 'Staff payroll management.' },
+            ]},
+            { name: 'Staff & administration', items: [
+              { icon: UserCog, title: 'Staff Management', desc: 'Staff records and profiles.' },
+              { icon: Clock, title: 'Staff Attendance', desc: 'Staff time tracking.' },
+              { icon: Shield, title: 'Users & Role Rights', desc: 'Software users and permissions.' },
+            ]},
+            { name: 'Operations', items: [
+              { icon: Building2, title: 'Multi Branch', desc: 'Manage multiple branches.' },
+              { icon: Calendar, title: 'Multi Shift', desc: 'Manage multiple shifts.' },
+              { icon: Layers, title: 'Multi Session', desc: 'Manage multiple sessions.' },
+              { icon: Headphones, title: 'Customer Support', desc: 'Help and assistance.' },
+            ]},
+          ].map((cat, ci) => (
+            <div key={ci}>
+              <h3 className="text-xl font-bold mb-4 text-foreground">{cat.name}</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {cat.items.map((f, i) => {
+                  const palette = featurePalette[(ci * 4 + i) % featurePalette.length];
+                  return (
+                  <div key={i} className="bg-card border border-border rounded-2xl p-5 hover:bg-accent/50 hover:shadow-lg transition-all duration-300">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 border ${palette.bg}`}>
+                      <f.icon className={`w-5 h-5 ${palette.text}`} />
+                    </div>
+                    <h4 className="text-base font-bold mb-1 text-foreground">{f.title}</h4>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
+                  </div>
+                );
+                })}
               </div>
-              <h3 className="text-base font-bold mb-1 text-foreground">{f.title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
             </div>
-          );
-        })}
+          ))}
         </div>
       </div>
 
