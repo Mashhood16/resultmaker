@@ -17,10 +17,21 @@ export default async function LandingPage() {
       redirect('/dashboard')
     }
   }
+  const featurePalette = [
+    { bg: 'bg-blue-500/10 border-blue-500/20', text: 'text-blue-400' },
+    { bg: 'bg-purple-500/10 border-purple-500/20', text: 'text-purple-400' },
+    { bg: 'bg-emerald-500/10 border-emerald-500/20', text: 'text-emerald-400' },
+    { bg: 'bg-amber-500/10 border-amber-500/20', text: 'text-amber-400' },
+    { bg: 'bg-pink-500/10 border-pink-500/20', text: 'text-pink-400' },
+    { bg: 'bg-cyan-500/10 border-cyan-500/20', text: 'text-cyan-400' },
+    { bg: 'bg-rose-500/10 border-rose-500/20', text: 'text-rose-400' },
+    { bg: 'bg-indigo-500/10 border-indigo-500/20', text: 'text-indigo-400' },
+  ]
+
   return (
     <main className="min-h-screen bg-background text-foreground selection:bg-primary/30 overflow-hidden">
       {/* Background gradients */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/25 via-background to-background -z-10" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-500/30 via-purple-500/15 to-background -z-10" />
       
       {/* Split Hero Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16 lg:pt-32 flex flex-col lg:flex-row items-center gap-12">
@@ -215,15 +226,18 @@ export default async function LandingPage() {
             { icon: Layers, title: 'Multi Session', desc: 'Manage multiple sessions.' },
             { icon: Headphones, title: 'Customer Support', desc: 'Help and assistance.' },
             { icon: Video, title: 'Video Trainings', desc: 'Guided tutorials and guides.' },
-          ].map((f, i) => (
-            <div key={i} className="bg-card border border-border rounded-2xl p-5 hover:bg-accent/50 transition-all duration-300">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3 border bg-primary/10 border-primary/20">
-                <f.icon className="w-5 h-5 text-primary" />
+          ].map((f, i) => {
+            const palette = featurePalette[i % featurePalette.length];
+            return (
+            <div key={i} className="bg-card border border-border rounded-2xl p-5 hover:bg-accent/50 hover:shadow-lg transition-all duration-300">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 border ${palette.bg}`}>
+                <f.icon className={`w-5 h-5 ${palette.text}`} />
               </div>
               <h3 className="text-base font-bold mb-1 text-foreground">{f.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
             </div>
-          ))}
+          );
+        })}
         </div>
       </div>
 
@@ -234,16 +248,16 @@ export default async function LandingPage() {
           <p className="text-muted-foreground max-w-2xl mx-auto text-lg">Three roles, one connected system.</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-card border border-border rounded-3xl p-8">
-            <h3 className="text-xl font-bold mb-3 text-foreground">Admin</h3>
+          <div className="bg-card border border-border border-t-4 border-t-blue-500 rounded-3xl p-8">
+            <h3 className="text-xl font-bold mb-3 text-blue-400">Admin</h3>
             <p className="text-muted-foreground leading-relaxed">Log in on the web portal and manage the complete branch — admissions, roster, fees, accounts, staff and reports.</p>
           </div>
-          <div className="bg-card border border-border rounded-3xl p-8">
-            <h3 className="text-xl font-bold mb-3 text-foreground">Teacher</h3>
+          <div className="bg-card border border-border border-t-4 border-t-purple-500 rounded-3xl p-8">
+            <h3 className="text-xl font-bold mb-3 text-purple-400">Teacher</h3>
             <p className="text-muted-foreground leading-relaxed">Mark attendance, upload homework and assignments, and enter results from one place.</p>
           </div>
-          <div className="bg-card border border-border rounded-3xl p-8">
-            <h3 className="text-xl font-bold mb-3 text-foreground">Parent</h3>
+          <div className="bg-card border border-border border-t-4 border-t-emerald-500 rounded-3xl p-8">
+            <h3 className="text-xl font-bold mb-3 text-emerald-400">Parent</h3>
             <p className="text-muted-foreground leading-relaxed">Log in on the web portal or the app and view only their own child&apos;s record, fees and results.</p>
           </div>
         </div>
