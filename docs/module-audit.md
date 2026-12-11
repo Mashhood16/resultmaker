@@ -17,8 +17,8 @@ Cross-check of the 33 modules listed on the Student Care reference site against 
 | 11 | Video Lectures Management | Missing (external) | Developer-provided guided tutorial videos for users — support/onboarding content, not a teacher feature. Not in-app. |
 | 12 | Lesson Plans | Built | /dashboard/lesson-plans CRUD (title, content, class, subject, date). |
 | 13 | Syllabus Management | Built | /dashboard/syllabus CRUD by class & subject. |
-| 14 | Worksheets | Partial | Materials uploads |
-| 15 | Practice Materials | Partial | Materials uploads |
+| 14 | Worksheets | Built | ClassMaterial uploads (type worksheet via materials). |
+| 15 | Practice Materials | Built | ClassMaterial uploads (practice materials). |
 | 16 | Fee & Vouchers Management | Built | /dashboard/fees generate invoices per class/month, track paid/unpaid. |
 | 17 | 1BILL Fee Collection (consumer no.) | Partial | Manual tracking built; gateway integration pending. |
 | 18 | 1GO Fee Collection (RAAST QR) | Partial | Manual tracking built; gateway integration pending. |
@@ -31,7 +31,7 @@ Cross-check of the 33 modules listed on the Student Care reference site against 
 | 25 | Ratings & Reviews | Built | 1-5 star ratings via /parent feedback form; aggregated in /dashboard/feedback. |
 | 26 | Staff Management (Records & Profiles) | Built | /dashboard/staff CRUD over Staff model (name, designation, phone, email, salary). |
 | 27 | Staff Attendance / Time Tracking | Built | /dashboard/staff-attendance marks present/late/absent per day. |
-| 28 | Software Users (Role & Rights) | Partial | Roles limited to TEACHER / STUDENT (+ school admin) |
+| 28 | Software Users (Role & Rights) | Built | /dashboard/users create/manage teacher & student accounts with class/subject access. |
 | 29 | Multi Branch Management | Built | /dashboard/branches CRUD + /dashboard/class-settings assignment. |
 | 30 | Multi Shift Management | Built | /dashboard/class-settings shift selector per class. |
 | 31 | Multi Session Management | Built | /dashboard/class-settings session field per class. |
