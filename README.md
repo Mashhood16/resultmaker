@@ -1,93 +1,270 @@
-# Result Maker - User Guide 🏆
+# School / College / Academy ERP — Usage Guide (Roman Urdu)
 
-Welcome to **Result Maker**, the ultimate platform for schools to manage student data, upload test scores, and generate beautiful, real-time public leaderboards and PDF performance reports!
-
-This guide covers everything you need to know to get started and master the platform.
+Yeh document app ke har feature ko Roman Urdu mein explain karta hai, ke kya karta hai aur kaise use karna hai. App ek multi-school ERP hai jisme ek Super Admin (aap) aur har school ka apna admin/teachers hote hain.
 
 ---
 
-## 📚 Table of Contents
-1. [Logging In & Security](#1-logging-in--security)
-2. [Managing the Student Roster](#2-managing-the-student-roster)
-   - [Bulk Uploading Students](#bulk-uploading-students)
-   - [Editing & Deleting Students](#editing--deleting-students)
-   - [Leaderboard Visibility (Privacy)](#leaderboard-visibility-privacy)
-   - [Year-End Promotions (Bulk Move)](#year-end-promotions-bulk-move)
-3. [Uploading Test Marks](#3-uploading-test-marks)
-4. [The Public Leaderboard](#4-the-public-leaderboard)
-5. [Exporting PDF Reports](#5-exporting-pdf-reports)
+## 1. Login & Roles
+
+- **Super Admin (admin)**: `/admin` par login. Sab schools manage karta hai, features on/off, lock/unlock.
+- **School Admin (school)**: apni school ka dashboard.
+- **Teacher (teacher)**: sirf assigned classes ka dashboard.
+- Login page: `/login`. Username + password.
 
 ---
 
-## 1. Logging In & Security
-Your data is securely isolated. When you log in with your school credentials, you are placed in your own secure environment. 
-- You cannot see other schools' students or data.
-- Unauthenticated visitors cannot access your dashboard.
-- Unauthenticated visitors **can** view the public class leaderboards, but *only* for students you have explicitly chosen to publish.
+## 2. Dashboard (Overview)
+
+- Path: `/dashboard`
+- KPI cards: total students, classes, staff, pending fees, etc.
+- Quick links to common actions.
+- Outstanding fees banner agar pending invoices hain.
 
 ---
 
-## 2. Managing the Student Roster
-The **Student Roster** is your master database of every student in your school. 
+## 3. Student Roster (`/dashboard/roster`)
 
-### Bulk Uploading Students
-Instead of typing student data one by one, you can upload an Excel sheet to create an entire class instantly.
-1. Enter the target **Class Name** in the input field (e.g., `Class 6`).
-2. Click **Upload Master Roster**.
-3. Select your Excel file (`.xlsx` or `.csv`).
-   - *Tip:* Ensure your Excel file has headers like `Name`, `Roll Number`, `Section`, `Registration Number`, `Father Name`, `Father Phone`, and `Father CNIC`. If they exist, they will be mapped automatically!
+- Students add/edit/delete, roll number, section, study group (A/B/C), father name/phone, parent email.
+- Class wise filter.
+- QR badge generate/print for attendance.
 
-### Editing & Deleting Students
-- **Edit:** Click the **Pencil (Edit)** icon next to any student to update their details, roll number, or parent contact info.
-- **Delete:** Click the **Trash** icon to permanently remove a student and all their associated test scores.
-
-### Leaderboard Visibility (Privacy)
-By default, **all students are hidden from the public leaderboard** to protect their privacy (even if they have test scores). 
-- **Publish a single student:** Click the **Eye-Off** icon in the "Leaderboard" column to change it to an **Eye** (Published).
-- **Publish a whole class:** Select the class from the dropdown, click the top-left checkbox to select everyone, and click **Publish** in the green bulk-action bar.
-
-### Year-End Promotions (Bulk Move)
-When the academic year ends, you can easily promote an entire class to the next grade.
-1. Filter by their current class (e.g., `Class 6`).
-2. Click the top-left checkbox to select all students.
-3. Click the **Promote** button in the green bulk-action bar.
-4. Enter the new class name (e.g., `Class 7`) and confirm!
+**Use kaise karein:**
+1. Class select karein.
+2. "Add Student" click karke details bharein.
+3. Roll number unique hona chahiye class ke andar.
 
 ---
 
-## 3. Uploading Test Marks
-When a test (like "Midterms" or "March Assessment") finishes, you can upload the marks using the **Upload Marks** tab.
+## 4. Attendance — QR Check-in (`/dashboard/attendance`)
 
-1. **Select Class & Test:** Enter the Class name and the Test Name.
-2. **Upload Sheets:** Click to upload your Excel files containing the marks. You can upload multiple files (e.g., one for Math, one for Science).
-3. **Review Data:** The system will intelligently match the students in the Excel sheet to your Student Roster using their Name or Roll Number. 
-   - *Note: If a student in the Excel file does not exist in your Master Roster, their scores will be skipped. Ensure your Roster is up-to-date!*
-4. **Delete Sheets:** If you accidentally uploaded the wrong subject, click the red "X" icon on that specific sheet to remove it before saving.
-5. **Finalize:** Click **Save Marks** to lock the scores into the database.
+- Daily attendance via QR scan ya manual roll call.
+- Present/Late/Absent status.
+- Method: QR ya MANUAL.
 
----
-
-## 4. The Public Leaderboard
-Every class has a stunning, public-facing leaderboard that you can share with parents and students. 
-
-**Features:**
-- **The Podium:** The Top 3 students are celebrated with an animated 3D podium, complete with Gold, Silver, and Bronze medals and confetti!
-- **Tiers:** Students are automatically categorized into tiers based on their percentage:
-  - **Platinum:** 85%+
-  - **Gold:** 70% - 84%
-  - **Silver:** 50% - 69%
-  - **Bronze:** Below 50%
-- **Performance Trends:** Click on any student's row to expand it. You will see a breakdown of their exact scores in every test, how they compare to the Class Average, and a **Line Chart** tracking their performance over time.
-
-*(Remember: Only students you have explicitly published via the Student Roster will appear here!)*
+**Use:**
+1. Class select karein, date choose karein.
+2. QR scan karein ya manually mark karein.
+3. Save.
 
 ---
 
-## 5. Exporting PDF Reports
-You can generate high-quality, print-ready PDF reports directly from the Leaderboard.
+## 5. Manage Data (`/dashboard/uploads`)
 
-1. Go to the Class Leaderboard.
-2. Check the boxes next to the students you want to include in the report (or click the top checkbox to select everyone).
-3. Click **Export Report** at the top right.
-4. **Configure Report:** A modal will appear listing every test taken by this class. Select which tests you want to include in the calculation. (e.g., Uncheck weekly quizzes if you only want to generate a report based on the Midterm and Final).
-5. Click **Export PDF**. The system will generate a beautiful consolidated report with bar charts, line charts, and subject breakdowns for you to print or email!
+Tabs:
+- **Upload Data**: Excel/CSV se scores upload.
+- **Manual Entry**: Bina spreadsheet ke har student ke marks enter karein (subject, test name, date, total marks).
+- **Check Copies / Upload Copies**: Copy checking workflows.
+- **Notebook Logs**: Notebook check status.
+- **Upload Contacts**: Parents phone/email upload.
+- **WhatsApp Queue**: pending messages view/send.
+- **Send Parent Notice**: custom parent alerts.
+- **Message Templates**: WhatsApp message templates customize.
+- **Manage Scores**: edit existing scores.
+- **Manage Tests**: tests list/manage.
+
+---
+
+## 6. Result Wizard (`/dashboard/wizard`)
+
+- Step-by-step result generation: class, subject, test select karke result cards/leaderboard generate.
+- WhatsApp pe results bhejne ka option.
+
+---
+
+## 7. Data Export (`/dashboard/export`)
+
+- Various data (students, scores, etc.) CSV/Excel export.
+
+---
+
+## 8. ID Cards (`/dashboard/id-cards`)
+
+- Student ID cards design controls (colors, layout).
+- Per-card PNG download.
+- Print all.
+
+---
+
+## 9. Grading Scale (`/dashboard/grading`)
+
+- Custom grade bands (A+, A, B, ...).
+- Live preview of bands as you edit.
+
+---
+
+## 10. Feedback (`/dashboard/feedback`)
+
+- Parents feedback & ratings view.
+
+---
+
+## 11. Term Marks Entry (`/dashboard/term-marks`) — NEW
+
+- Ek hi grid mein 1st Term, 2nd Term, Final Term marks enter karein sab students ke liye.
+- Class + Subject select karein, total marks set karein, sab students ke marks bharein, Save.
+
+**Use:**
+1. Class select.
+2. Subject name type karein.
+3. Total marks set karein.
+4. Har student ke liye 3 terms ka marks bharein (blank chhod sakte hain).
+5. "Save Term Marks" click.
+
+---
+
+## 12. Staff Management (`/dashboard/staff`)
+
+- Staff add/edit/delete, designation, phone, email, salary.
+- CSV export.
+
+---
+
+## 13. Staff Attendance (`/dashboard/staff-attendance`)
+
+- Staff daily attendance.
+- CSV export.
+
+---
+
+## 14. Payroll (`/dashboard/payroll`)
+
+- Monthly payroll records per staff.
+- Payslip PDF download (single + bulk "All Payslips PDF").
+- Status: DRAFT/PAID.
+
+---
+
+## 15. Users (`/dashboard/users`)
+
+- Teachers/staff users manage, assign classes & subjects.
+
+---
+
+## 16. Admissions (`/dashboard/admissions`)
+
+- Applicants track (Applied/Admitted/Rejected).
+- CSV export.
+
+---
+
+## 17. Lesson Plans (`/dashboard/lesson-plans`)
+
+- Lesson plans by class/subject with date.
+- CSV export.
+
+---
+
+## 18. Syllabus (`/dashboard/syllabus`)
+
+- Syllabus & chapters by class/subject.
+- CSV export.
+
+---
+
+## 19. Homework (`/dashboard/homework`)
+
+- Homework assign by class/subject with due date.
+- CSV export.
+
+---
+
+## 20. Class Materials (`/dashboard/materials`)
+
+- Upload/share worksheets, notes, PDFs by class/subject.
+
+---
+
+## 21. Fees (`/dashboard/fees`)
+
+- Generate fee invoices per class/month.
+- Per-invoice PDF + bulk "All Invoices PDF".
+- Status: PAID/UNPAID.
+
+---
+
+## 22. Finance / P&L (`/dashboard/finance`)
+
+- Income vs expense, profit/loss summary.
+- CSV export.
+
+---
+
+## 23. Branches (`/dashboard/branches`)
+
+- Multi-branch management (name, address).
+- CSV export.
+
+---
+
+## 24. Class Settings (`/dashboard/class-settings`)
+
+- Assign branch/shift/session to each class.
+- CSV export.
+
+---
+
+## 25. Templates (`/dashboard/templates`)
+
+- Message templates (WhatsApp) customize.
+
+---
+
+## 26. Analytics (`/dashboard/analytics`)
+
+- Class trend charts, performance analytics.
+
+---
+
+## 27. Super Admin (`/admin`)
+
+Tabs:
+- **Manage Schools**: create/edit/delete schools, reset passwords, impersonate (open dashboard), lock/unlock account, feature access toggle.
+- **PKR Payments**: approve/reject subscription payments.
+
+**Feature Access (per school):**
+- Shield icon click karein → checkboxes se features on/off karein. Disabled features sidebar se hide ho jate hain aur route block ho jata hai.
+
+**Lock Account:**
+- Lock icon click → account suspend (school login block effectively via status).
+
+---
+
+## 28. Public Leaderboard
+
+- `/public/leaderboard/[classId]` — public result view.
+- `/public/leaderboard/[classId]/materials` — public materials.
+
+---
+
+## 29. PDF Term Result
+
+- `/pdf/term-result` — printable term result card.
+
+---
+
+## 30. Legal Pages
+
+- `/privacy`, `/terms`, `/data-deletion`, `/contact`.
+
+---
+
+## Setup (Developer)
+
+1. `.env` file banao `.env.example` se values fill karo.
+2. `npm install`
+3. `npx prisma generate`
+4. DB schema: raw SQL via `npx prisma db execute --file <sql> --schema=./prisma/schema.prisma` phir `npx prisma generate`.
+5. `npm run dev` (dev) ya `npm run build && npm start` (prod).
+
+---
+
+## Notes
+
+- DB: remote Postgres (Prisma). Local Postgres abandoned due to issues.
+- Migrations: `prisma migrate dev` broken (UTF-16); raw SQL use karo.
+- Button component `asChild` support nahi karta; Link/anchor with classes use karo.
+- Server actions returning objects direct form `action` mein use nahi ho sakte; client forms with `useTransition`.
+
+---
+
+Roman Urdu guide complete. Har feature ka detail upar hai. Koi sawal ho to contact karein.
