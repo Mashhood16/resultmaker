@@ -132,7 +132,7 @@ export default async function LandingPage() {
                 <Zap className="w-7 h-7 text-blue-400" />
               </div>
               <h3 className="text-2xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Admissions & Student Records</h3>
-              <p className="text-muted-foreground leading-relaxed max-w-md">Enroll students, generate digital ID cards, and manage the full roster across classes, sections and sessions.</p>
+              <p className="text-muted-foreground leading-relaxed max-w-md">Enroll students and manage the full roster across classes, sections and sessions.</p>
             </div>
           </div>
 
@@ -156,7 +156,7 @@ export default async function LandingPage() {
                 <CalendarCheck className="w-7 h-7 text-emerald-400" />
               </div>
               <h3 className="text-xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Attendance & Staff</h3>
-              <p className="text-muted-foreground leading-relaxed">Biometric attendance, staff profiles, time tracking and role-based access for every user.</p>
+              <p className="text-muted-foreground leading-relaxed">Daily attendance (Present / Late / Absent) with QR check-in, staff profiles and role-based access.</p>
             </div>
           </div>
 
@@ -191,7 +191,7 @@ export default async function LandingPage() {
           </div>
           <div className="bg-card border border-border rounded-3xl p-8">
             <h3 className="text-xl font-bold mb-3 text-foreground">Parent</h3>
-            <p className="text-muted-foreground leading-relaxed">Log in on the web portal or the app and view only their own child's record, fees and results.</p>
+            <p className="text-muted-foreground leading-relaxed">Log in on the web portal or the app and view only their own child&apos;s record, fees and results.</p>
           </div>
         </div>
       </div>
