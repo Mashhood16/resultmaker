@@ -80,7 +80,7 @@ export default async function LandingPage() {
                 <div className="flex items-center justify-between bg-yellow-500/10 border border-yellow-500/20 rounded-2xl p-3">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center font-bold text-yellow-600">1</div>
-                    <span className="font-bold text-foreground text-sm sm:text-base">Sarah Jenkins</span>
+                    <span className="font-bold text-foreground text-sm sm:text-base">Ayesha Khan</span>
                   </div>
                   <span className="font-black text-yellow-600">98.5%</span>
                 </div>
@@ -88,7 +88,7 @@ export default async function LandingPage() {
                 <div className="flex items-center justify-between bg-zinc-500/10 border border-zinc-500/20 rounded-2xl p-3">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-zinc-500/20 flex items-center justify-center font-bold text-zinc-400">2</div>
-                    <span className="font-bold text-foreground text-sm sm:text-base">Michael Chen</span>
+                    <span className="font-bold text-foreground text-sm sm:text-base">Ali Raza</span>
                   </div>
                   <span className="font-black text-zinc-400">95.2%</span>
                 </div>
@@ -96,7 +96,7 @@ export default async function LandingPage() {
                 <div className="flex items-center justify-between bg-orange-500/10 border border-orange-500/20 rounded-2xl p-3">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-orange-500/20 flex items-center justify-center font-bold text-orange-500">3</div>
-                    <span className="font-bold text-foreground text-sm sm:text-base">Emma Wilson</span>
+                    <span className="font-bold text-foreground text-sm sm:text-base">Fatima Zahra</span>
                   </div>
                   <span className="font-black text-orange-500">92.8%</span>
                 </div>
