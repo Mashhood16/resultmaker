@@ -4,7 +4,7 @@ Cross-check of the 33 modules listed on the Student Care reference site against 
 
 | # | Module | Status | Evidence / notes |
 |---|---|---|---|
-| 1 | Admission Management | Partial | Student roster + bulk Excel upload; no applicant/enrollment workflow |
+| 1 | Admission Management | Built | /dashboard/admissions applicant tracking with enrollment status. |
 | 2 | Biometric Attendance Management | Partial | Attendance module exists (QR + manual); no biometric hardware integration |
 | 3 | Student Digital ID Card Generation | Built | /dashboard/id-cards page renders printable cards with school branding (logo, name, roll no, class/section, father name, photo placeholder). |
 | 4 | Examination Management | Built | Scores, tests, subjects, grading |
