@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { markStaffAttendanceAction } from "./actions";
 import { EmptyState } from "@/components/empty-state";
 import { Users } from "lucide-react";
+import { ExportAttendanceButton } from "./export-button";
 
 export const dynamic = "force-dynamic";
 
@@ -36,10 +37,16 @@ export default async function StaffAttendancePage({
           <h1 className="text-2xl font-bold text-foreground">Staff Attendance</h1>
           <p className="text-muted-foreground text-sm mt-1">Mark daily attendance for staff.</p>
         </div>
-        <form method="get" className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
+          <ExportAttendanceButton
+            rows={staff.map((s) => ({ name: s.name, designation: s.designation, status: byStaff.get(s.id) || "PRESENT" }))}
+            date={dateStr}
+          />
+          <form method="get" className="flex items-center gap-2">
           <input type="date" name="date" defaultValue={dateStr} className="px-3 py-2 rounded-xl bg-card border border-border text-foreground text-sm" />
           <button type="submit" className="px-3 py-2 rounded-xl bg-accent hover:bg-accent/80 text-foreground text-sm font-medium">Go</button>
         </form>
+        </div>
       </div>
 
       {staff.length === 0 ? (
