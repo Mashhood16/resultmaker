@@ -52,3 +52,12 @@ Track which pages have been reviewed/improved and what changed. Updated as work 
 - Pricing is dummy/indicative.
 - SEO metadataBase falls back to https://example.com unless NEXT_PUBLIC_SITE_URL is set.
 "
+### New modules (continued)
+- [✅] `/dashboard/staff-attendance` — daily present/late/absent marking.
+- [✅] `/dashboard/payroll` — monthly payroll generation from staff salaries.
+- [✅] `/dashboard/lesson-plans` — lesson plan CRUD.
+- [✅] `/dashboard/branches` — multi-branch CRUD.
+- [✅] `/dashboard/syllabus` — syllabus CRUD.
+- [✅] `/dashboard/fees` — fee invoices per class/month.
+- [✅] `/dashboard/finance` — profit & loss by month.
+- [✅] `/dashboard/class-settings` — branch/shift/session per class.
