@@ -18,7 +18,9 @@ import {
   Download,
   IdCard,
   Award,
-  Star
+  Star,
+  Clock,
+  Wallet
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 
@@ -33,6 +35,8 @@ const navItems = [
   { name: "Grading Scale", href: "/dashboard/grading", icon: Award, roles: ["admin", "school"] },
   { name: "Feedback", href: "/dashboard/feedback", icon: Star, roles: ["admin", "school", "teacher"] },
   { name: "Staff", href: "/dashboard/staff", icon: Users, roles: ["admin", "school"] },
+  { name: "Staff Attendance", href: "/dashboard/staff-attendance", icon: Clock, roles: ["admin", "school", "teacher"] },
+  { name: "Payroll", href: "/dashboard/payroll", icon: Wallet, roles: ["admin", "school"] },
 ];
 
 export function Sidebar({ role }: { role: string }) {

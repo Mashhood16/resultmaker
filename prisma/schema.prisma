@@ -275,6 +275,32 @@ enum AttendanceStatus {
   ABSENT
 }
 
+model StaffAttendance {
+  id        String   @id @default(cuid())
+  staffId   String
+  schoolId  String
+  date      DateTime
+  status    String   @default("PRESENT")
+  checkIn   String?
+  checkOut  String?
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@unique([staffId, date])
+}
+
+model PayrollRecord {
+  id        String   @id @default(cuid())
+  schoolId  String
+  staffId   String
+  month     String
+  baseSalary Float
+  deductions Float    @default(0)
+  netAmount  Float
+  status    String   @default("DRAFT")
+  createdAt DateTime @default(now())
+}
+
 model Staff {
   id          String   @id @default(cuid())
   schoolId    String

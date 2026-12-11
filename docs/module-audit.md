@@ -24,13 +24,13 @@ Cross-check of the 33 modules listed on the Student Care reference site against 
 | 18 | 1GO Fee Collection (RAAST QR) | Missing | Same as above |
 | 19 | Accounts & Finance Statements | Partial | billing.ts; no full statements |
 | 20 | Profit & Loss Statements | Missing | — |
-| 21 | Payroll System | Missing | — |
+| 21 | Payroll System | Built | /dashboard/payroll generates monthly draft payroll from Staff salaries. |
 | 22 | WhatsApp SMS System | Built | WhatsAppQueue + WhatsAppAuth + templates |
 | 23 | Parents Portal | Built | /parent page + parent auth |
 | 24 | Parents Feedback | Built | /parent feedback form + /dashboard/feedback view; Feedback model. |
 | 25 | Ratings & Reviews | Built | 1-5 star ratings via /parent feedback form; aggregated in /dashboard/feedback. |
 | 26 | Staff Management (Records & Profiles) | Built | /dashboard/staff CRUD over Staff model (name, designation, phone, email, salary). |
-| 27 | Staff Attendance / Time Tracking | Missing | — |
+| 27 | Staff Attendance / Time Tracking | Built | /dashboard/staff-attendance marks present/late/absent per day. |
 | 28 | Software Users (Role & Rights) | Partial | Roles limited to TEACHER / STUDENT (+ school admin) |
 | 29 | Multi Branch Management | Missing | Single school per tenant |
 | 30 | Multi Shift Management | Missing | — |
