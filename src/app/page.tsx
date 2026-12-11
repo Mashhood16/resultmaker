@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, FileText, BarChart3, Database, Users, Shield, Zap, Trophy, MessageCircle, LineChart, Award, CalendarCheck, UserPlus, Fingerprint, IdCard, ClipboardCheck, FileSpreadsheet, Hash, Settings2, BookOpen, PenLine, PlayCircle, ListChecks, BookMarked, Puzzle, Receipt, CreditCard, QrCode, Landmark, TrendingUp, Wallet, MessageSquare, Star, UserCog, Clock, Building2, Calendar, Layers, Headphones, Video } from 'lucide-react'
+import { ArrowRight, FileText, BarChart3, Database, Users, Shield, Zap, Trophy, MessageCircle, LineChart, Award, CalendarCheck, UserPlus, Fingerprint, IdCard, ClipboardCheck, FileSpreadsheet, Hash, Settings2, BookOpen, PenLine, PlayCircle, ListChecks, BookMarked, Puzzle, Receipt, CreditCard, QrCode, Landmark, TrendingUp, Wallet, MessageSquare, Star, UserCog, Clock, Building2, Calendar, Layers, Headphones, Video, Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export const dynamic = 'force-dynamic'
@@ -256,7 +256,6 @@ export default async function LandingPage() {
             { icon: Calendar, title: 'Multi Shift', desc: 'Manage multiple shifts.' },
             { icon: Layers, title: 'Multi Session', desc: 'Manage multiple sessions.' },
             { icon: Headphones, title: 'Customer Support', desc: 'Help and assistance.' },
-            { icon: Video, title: 'Video Trainings', desc: 'Guided tutorials and guides.' },
           ].map((f, i) => {
             const palette = featurePalette[i % featurePalette.length];
             return (
@@ -294,6 +293,90 @@ export default async function LandingPage() {
         </div>
       </div>
 
+      {/* Integrations strip */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-border bg-background/50 backdrop-blur-3xl">
+        <div className="text-center mb-10">
+          <h2 className="text-2xl md:text-3xl font-bold mb-3 text-foreground">Works with the tools you already use</h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto">Plug into payments, identity and messaging without changing your workflow.</p>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[
+            { icon: CreditCard, title: '1BILL', desc: 'Fee collection by consumer number.' },
+            { icon: QrCode, title: 'RAAST / 1GO', desc: 'Fee collection via QR code.' },
+            { icon: Fingerprint, title: 'Biometric QR', desc: 'QR check-in attendance.' },
+            { icon: MessageCircle, title: 'WhatsApp', desc: 'Results and alerts to parents.' },
+          ].map((it, i) => (
+            <div key={i} className="bg-card border border-border rounded-2xl p-5 text-center">
+              <it.icon className="w-7 h-7 mx-auto mb-3 text-primary" />
+              <div className="font-bold text-foreground mb-1">{it.title}</div>
+              <div className="text-xs text-muted-foreground leading-relaxed">{it.desc}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Security & privacy */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-border bg-background/50 backdrop-blur-3xl">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            { icon: Shield, title: 'Role-based access', desc: 'Admin, teacher, staff and parent roles with scoped permissions.' },
+            { icon: Lock, title: 'Your data, your control', desc: 'Export or delete your data anytime via our data-deletion process.' },
+            { icon: Headphones, title: 'Support included', desc: 'Guided video tutorials and responsive customer support.' },
+          ].map((it, i) => (
+            <div key={i} className="bg-card border border-border rounded-3xl p-6">
+              <it.icon className="w-6 h-6 text-primary mb-3" />
+              <h3 className="text-base font-bold mb-2 text-foreground">{it.title}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{it.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* FAQ */}
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-24 border-t border-border">
+        <h2 className="text-3xl md:text-4xl font-bold mb-10 text-foreground text-center">Frequently asked questions</h2>
+        <div className="space-y-3">
+          {[
+            { q: 'Do I need to install anything?', a: 'No. It runs in the browser on web and mobile, so staff and parents can use it from any device.' },
+            { q: 'Can I manage multiple branches and shifts?', a: 'Yes — multi-branch, multi-shift and multi-session are built in, with per-branch data isolation.' },
+            { q: 'How do parents get results?', a: 'Parents log in to view their own child\'s record, and results/fee alerts are sent over WhatsApp and SMS.' },
+            { q: 'Can I migrate existing data?', a: 'Yes. Import students, marks and fees from Excel/CSV; our support team helps with migration.' },
+            { q: 'Is my data safe?', a: 'Role-based access controls who sees what, and you can request data export or deletion at any time.' },
+            { q: 'Do you offer support?', a: 'Yes — guided video tutorials plus responsive customer support are included.' },
+          ].map((f, i) => (
+            <details key={i} className="bg-card border border-border rounded-2xl p-5 group">
+              <summary className="font-semibold text-foreground cursor-pointer list-none flex items-center justify-between">
+                <span>{f.q}</span>
+                <span className="text-muted-foreground group-open:rotate-45 transition-transform">+</span>
+              </summary>
+              <p className="text-sm text-muted-foreground leading-relaxed mt-3">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+
+      {/* Demo CTA */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 border-t border-border bg-background/50 backdrop-blur-3xl">
+        <div className="bg-card border border-border rounded-3xl p-10 md:p-16 text-center relative overflow-hidden">
+          <div className="absolute -top-20 -right-20 w-72 h-72 bg-primary/10 blur-3xl rounded-full" />
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground relative z-10">See it running for your institution</h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto mb-8 relative z-10">Book a free walkthrough — we&apos;ll show you admissions, exams, fees and parent communication end to end.</p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center relative z-10">
+            <Link href="/contact">
+              <Button size="lg" className="h-14 px-8 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-full text-lg w-full sm:w-auto shadow-lg hover:shadow-primary/25">
+                Request a demo
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Button>
+            </Link>
+            <Link href="/login">
+              <Button size="lg" variant="outline" className="h-14 px-8 bg-card border-border text-foreground hover:bg-accent rounded-full text-lg w-full sm:w-auto shadow-sm">
+                Sign In
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+
       {/* Footer */}
       <footer className="border-t border-border bg-background py-12 text-center relative overflow-hidden">
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/5 blur-[120px] rounded-full pointer-events-none" />
@@ -302,6 +385,7 @@ export default async function LandingPage() {
           <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
           <Link href="/terms" className="hover:text-foreground">Terms</Link>
           <Link href="/data-deletion" className="hover:text-foreground">Data Deletion</Link>
+          <Link href="/contact" className="hover:text-foreground">Contact</Link>
         </div>
       </footer>
     </main>
