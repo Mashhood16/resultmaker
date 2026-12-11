@@ -29,7 +29,7 @@ Cross-check of the 33 modules listed on the Student Care reference site against 
 | 23 | Parents Portal | Built | /parent page + parent auth |
 | 24 | Parents Feedback | Built | /parent feedback form + /dashboard/feedback view; Feedback model. |
 | 25 | Ratings & Reviews | Built | 1-5 star ratings via /parent feedback form; aggregated in /dashboard/feedback. |
-| 26 | Staff Management (Records & Profiles) | Partial | Teacher User only; no staff model |
+| 26 | Staff Management (Records & Profiles) | Built | /dashboard/staff CRUD over Staff model (name, designation, phone, email, salary). |
 | 27 | Staff Attendance / Time Tracking | Missing | — |
 | 28 | Software Users (Role & Rights) | Partial | Roles limited to TEACHER / STUDENT (+ school admin) |
 | 29 | Multi Branch Management | Missing | Single school per tenant |
