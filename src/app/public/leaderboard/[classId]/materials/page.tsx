@@ -10,6 +10,14 @@ import { Card, CardContent } from '@/components/ui/card'
 
 export const dynamic = 'force-dynamic'
 
+export async function generateMetadata({ params }: { params: { classId: string } }) {
+  const cls = await getCachedPublicClass2(params.classId).catch(() => null)
+  return {
+    title: `${cls?.name ?? 'Class'} Study Resources - CendroClass`,
+    description: `Public study resources for ${cls?.name ?? 'this class'} on CendroClass.`,
+  }
+}
+
 const getCachedPublicClass2 = unstable_cache(
   async (classId: string) => prisma.class.findUnique({ where: { id: classId }, include: { school: { select: { id: true, name: true } } } }),
   ['public-class-2'],

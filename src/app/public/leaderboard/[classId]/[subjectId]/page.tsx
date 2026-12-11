@@ -14,6 +14,15 @@ import { hexToOklch } from '@/lib/color-utils'
 
 export const dynamic = 'force-dynamic'
 
+export async function generateMetadata({ params }: { params: { classId: string; subjectId: string } }) {
+  const cls = await getCachedPublicClass(params.classId).catch(() => null)
+  const name = cls?.name ? `${cls.name} Leaderboard` : 'Class Leaderboard'
+  return {
+    title: `${name} - CendroClass`,
+    description: `Public read-only leaderboard for ${cls?.name ?? 'this class'} on CendroClass.`,
+  }
+}
+
 const getCachedPublicClass = unstable_cache(
   async (classId: string) =>
     prisma.class.findUnique({
