@@ -32,9 +32,9 @@ Cross-check of the 33 modules listed on the Student Care reference site against 
 | 26 | Staff Management (Records & Profiles) | Built | /dashboard/staff CRUD over Staff model (name, designation, phone, email, salary). |
 | 27 | Staff Attendance / Time Tracking | Built | /dashboard/staff-attendance marks present/late/absent per day. |
 | 28 | Software Users (Role & Rights) | Partial | Roles limited to TEACHER / STUDENT (+ school admin) |
-| 29 | Multi Branch Management | Missing | Single school per tenant |
-| 30 | Multi Shift Management | Missing | — |
-| 31 | Multi Session Management | Missing | — |
+| 29 | Multi Branch Management | Built | /dashboard/branches CRUD; Class.branchId field added. |
+| 30 | Multi Shift Management | Partial | Class.shift field added; UI pending. |
+| 31 | Multi Session Management | Partial | Class.session field added; UI pending. |
 | 32 | Customer Support / Help | Missing (external) | Not in-app |
 | 33 | Video Trainings / Tutorials | Missing (external) | Developer-provided guided videos — same as #11 (support content, not a teacher feature) |
 

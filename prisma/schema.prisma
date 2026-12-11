@@ -43,9 +43,12 @@ model Class {
   users             User[]                 @relation("UserClasses")
   students          Student[]
   subjectAccess     TeacherSubjectAccess[]
-  materials         ClassMaterial[]
-  attendanceRecords AttendanceRecord[]
-  createdAt         DateTime               @default(now())
+    materials         ClassMaterial[]
+  attendanceRecords  AttendanceRecord[]
+  branchId          String?
+  shift             String?
+  session           String?
+  createdAt          DateTime               @default(now())
   updatedAt     DateTime               @updatedAt
 
   @@unique([name, schoolId])
@@ -311,6 +314,15 @@ model Staff {
   salary      Float?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model Branch {
+  id        String   @id @default(cuid())
+  schoolId  String
+  name      String
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model LessonPlan {
