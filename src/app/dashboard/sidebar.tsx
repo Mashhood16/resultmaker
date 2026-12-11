@@ -22,7 +22,8 @@ import {
   Clock,
   Wallet,
   Receipt,
-  BarChart3
+  BarChart3,
+  Settings2
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 
@@ -44,6 +45,7 @@ const navItems = [
   { name: "Syllabus", href: "/dashboard/syllabus", icon: FileText, roles: ["admin", "school", "teacher"] },
   { name: "Fees", href: "/dashboard/fees", icon: Receipt, roles: ["admin", "school"] },
   { name: "Finance (P&L)", href: "/dashboard/finance", icon: BarChart3, roles: ["admin", "school"] },
+  { name: "Class Settings", href: "/dashboard/class-settings", icon: Settings2, roles: ["admin", "school"] },
 ];
 
 export function Sidebar({ role }: { role: string }) {
