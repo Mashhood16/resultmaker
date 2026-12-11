@@ -37,6 +37,7 @@ const navItems = [
   { name: "Staff", href: "/dashboard/staff", icon: Users, roles: ["admin", "school"] },
   { name: "Staff Attendance", href: "/dashboard/staff-attendance", icon: Clock, roles: ["admin", "school", "teacher"] },
   { name: "Payroll", href: "/dashboard/payroll", icon: Wallet, roles: ["admin", "school"] },
+  { name: "Lesson Plans", href: "/dashboard/lesson-plans", icon: BookOpen, roles: ["admin", "school", "teacher"] },
 ];
 
 export function Sidebar({ role }: { role: string }) {

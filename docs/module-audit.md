@@ -15,7 +15,7 @@ Cross-check of the 33 modules listed on the Student Care reference site against 
 | 9 | Homework Management | Partial | ClassMaterial covers uploads; no dedicated homework flow |
 | 10 | Assignments Management | Partial | Same as above |
 | 11 | Video Lectures Management | Missing (external) | Developer-provided guided tutorial videos for users — support/onboarding content, not a teacher feature. Not in-app. |
-| 12 | Lesson Plans | Missing | — |
+| 12 | Lesson Plans | Built | /dashboard/lesson-plans CRUD (title, content, class, subject, date). |
 | 13 | Syllabus Management | Missing | — |
 | 14 | Worksheets | Partial | Materials uploads |
 | 15 | Practice Materials | Partial | Materials uploads |

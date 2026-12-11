@@ -313,6 +313,18 @@ model Staff {
   updatedAt   DateTime @updatedAt
 }
 
+model LessonPlan {
+  id        String   @id @default(cuid())
+  schoolId  String
+  classId   String?
+  subjectId String?
+  title     String
+  content   String?  @db.Text
+  planDate  DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model Feedback {
   id         String   @id @default(cuid())
   schoolId   String
