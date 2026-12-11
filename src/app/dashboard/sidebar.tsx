@@ -16,7 +16,8 @@ import {
   ShieldCheck,
   QrCode,
   Download,
-  IdCard
+  IdCard,
+  Award
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 
@@ -28,6 +29,7 @@ const navItems = [
   { name: "Result Wizard", href: "/dashboard/wizard", icon: FileText, roles: ["admin", "school", "teacher"] },
   { name: "Data Export", href: "/dashboard/export", icon: Download, roles: ["admin", "school"] },
   { name: "ID Cards", href: "/dashboard/id-cards", icon: IdCard, roles: ["admin", "school", "teacher"] },
+  { name: "Grading Scale", href: "/dashboard/grading", icon: Award, roles: ["admin", "school"] },
 ];
 
 export function Sidebar({ role }: { role: string }) {

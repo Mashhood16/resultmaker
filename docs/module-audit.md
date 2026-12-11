@@ -11,7 +11,7 @@ Cross-check of the 33 modules listed on the Student Care reference site against 
 | 5 | Datasheet & Slips | Built | Term result wizard, PDF export |
 | 6 | Roll No. Slips | Built | Covered by export/wizard flows |
 | 7 | Student Certificates Generation | Built | monthly-certificate component, federal result card |
-| 8 | Custom Grading Policy Configuration | Missing | No grading-policy config found |
+| 8 | Custom Grading Policy Configuration | Built | /dashboard/grading page stores grade bands as JSON on School.gradingScale; PDF result cards use the configured scale. |
 | 9 | Homework Management | Partial | ClassMaterial covers uploads; no dedicated homework flow |
 | 10 | Assignments Management | Partial | Same as above |
 | 11 | Video Lectures Management | Missing (external) | Developer-provided guided tutorial videos for users — support/onboarding content, not a teacher feature. Not in-app. |

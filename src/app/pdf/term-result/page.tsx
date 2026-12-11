@@ -44,9 +44,26 @@ export default async function TermResultPDFPage({
   // Look up school for official display name
   const school = await prisma.school.findUnique({
     where: { id: schoolId },
-    select: { name: true }
+    select: { name: true, gradingScale: true }
   })
   const schoolName = school?.name || session.user.name || 'SCHOOL NAME'
+
+  // Parse custom grading scale (fallback to default bands)
+  let gradeBands: { min: number; grade: string }[] = [
+    { min: 90, grade: 'A+' }, { min: 80, grade: 'A' }, { min: 70, grade: 'B' },
+    { min: 60, grade: 'C' }, { min: 50, grade: 'D' }, { min: 0, grade: 'F' },
+  ]
+  if (school?.gradingScale) {
+    try {
+      const parsed = JSON.parse(school.gradingScale)
+      if (Array.isArray(parsed) && parsed.length) gradeBands = parsed
+    } catch {}
+  }
+  function gradeFor(pct: number): string {
+    const sorted = [...gradeBands].sort((a, b) => b.min - a.min)
+    for (const b of sorted) if (pct >= b.min) return b.grade
+    return 'F'
+  }
 
   // Look up the target class and enforce class-level teacher authorization
   const targetClass = await prisma.class.findFirst({
@@ -252,7 +269,7 @@ export default async function TermResultPDFPage({
                         else termObt += s.marksObtained
                       })
                       const termPerc = termMax > 0 ? (termObt / termMax) * 100 : 0
-                      const termGrade = termPerc >= 90 ? 'A+' : termPerc >= 80 ? 'A' : termPerc >= 70 ? 'B' : termPerc >= 60 ? 'C' : termPerc >= 50 ? 'D' : 'F'
+                      const termGrade = gradeFor(termPerc)
                       
                       return (
                         <div key={termName} className="flex flex-col border-r border-zinc-200 pr-4 last:border-r-0 last:pr-0 h-full">
@@ -275,7 +292,7 @@ export default async function TermResultPDFPage({
                                 <tbody className="text-black font-semibold">
                                   {termScores.map(score => {
                                     const p = (score.marksObtained / score.totalMarks) * 100
-                                    const grade = p >= 90 ? 'A+' : p >= 80 ? 'A' : p >= 70 ? 'B' : p >= 60 ? 'C' : p >= 50 ? 'D' : 'F'
+                                    const grade = gradeFor(p)
                                     const remarks = p >= 50 ? 'Pass' : 'Fail'
                                     const passingMarks = Math.ceil(score.totalMarks * 0.4)
                                     
