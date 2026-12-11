@@ -19,6 +19,8 @@ This file records what we are ADAPTING (ideas/structure/positioning) from that s
 
 ### 2. Feature set & grouping
 Mirror the module list (our build already covers most of it). Group into the same categories for marketing:
+
+Note: on that site, "Video Lectures Management" and "Video Trainings / Tutorials & Guides" are developer-provided guided videos for users (support/onboarding), not teacher features. Treat them the same way — support content, not a teaching module.
 - Admissions, Biometric Attendance, Student Digital ID Cards
 - Examinations, Datasheets & Slips, Roll No. Slips, Certificates, Custom Grading Policy
 - Homework, Assignments, Video Lectures, Lesson Plans, Syllabus, Worksheets, Practice Materials

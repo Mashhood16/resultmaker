@@ -14,7 +14,7 @@ Cross-check of the 33 modules listed on the Student Care reference site against 
 | 8 | Custom Grading Policy Configuration | Missing | No grading-policy config found |
 | 9 | Homework Management | Partial | ClassMaterial covers uploads; no dedicated homework flow |
 | 10 | Assignments Management | Partial | Same as above |
-| 11 | Video Lectures Management | Partial | ClassMaterial resourceType supports uploads |
+| 11 | Video Lectures Management | Missing (external) | Developer-provided guided tutorial videos for users — support/onboarding content, not a teacher feature. Not in-app. |
 | 12 | Lesson Plans | Missing | — |
 | 13 | Syllabus Management | Missing | — |
 | 14 | Worksheets | Partial | Materials uploads |
@@ -36,7 +36,7 @@ Cross-check of the 33 modules listed on the Student Care reference site against 
 | 30 | Multi Shift Management | Missing | — |
 | 31 | Multi Session Management | Missing | — |
 | 32 | Customer Support / Help | Missing (external) | Not in-app |
-| 33 | Video Trainings / Tutorials | Missing (external) | Not in-app |
+| 33 | Video Trainings / Tutorials | Missing (external) | Developer-provided guided videos — same as #11 (support content, not a teacher feature) |
 
 ## Rule
 Do not claim a module on the marketing site or in sales until its status is **Built**. Partial modules must be described as "coming soon" or scoped to what actually works. This protects against the competitor's "complete solution" framing being tested against reality.

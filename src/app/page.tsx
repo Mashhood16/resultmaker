@@ -187,7 +187,7 @@ export default async function LandingPage() {
           </div>
           <div className="bg-card border border-border rounded-3xl p-8">
             <h3 className="text-xl font-bold mb-3 text-foreground">Teacher</h3>
-            <p className="text-muted-foreground leading-relaxed">Mark attendance, upload homework, assignments and video lectures, and enter results from one place.</p>
+            <p className="text-muted-foreground leading-relaxed">Mark attendance, upload homework and assignments, and enter results from one place.</p>
           </div>
           <div className="bg-card border border-border rounded-3xl p-8">
             <h3 className="text-xl font-bold mb-3 text-foreground">Parent</h3>
