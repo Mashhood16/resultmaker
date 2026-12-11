@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { SyllabusClient } from "./syllabus-client";
+import { ExportSyllabusButton } from "./export-button";
 
 export const dynamic = "force-dynamic";
 
@@ -26,23 +27,27 @@ export default async function SyllabusPage() {
 
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
   const subjectMap = new Map(subjects.map((s) => [s.id, s.name]));
+  const displayItems = items.map((i) => ({
+    id: i.id,
+    title: i.title,
+    content: i.content,
+    className: i.classId ? classMap.get(i.classId) || "—" : "—",
+    subjectName: i.subjectId ? subjectMap.get(i.subjectId) || "—" : "—",
+  }));
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Syllabus Management</h1>
-        <p className="text-muted-foreground text-sm mt-1">Manage syllabus and chapters by class and subject.</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Syllabus Management</h1>
+          <p className="text-muted-foreground text-sm mt-1">Manage syllabus and chapters by class and subject.</p>
+        </div>
+        <ExportSyllabusButton rows={displayItems} />
       </div>
       <SyllabusClient
         classes={classes}
         subjects={subjects}
-        items={items.map((i) => ({
-          id: i.id,
-          title: i.title,
-          content: i.content,
-          className: i.classId ? classMap.get(i.classId) || "—" : "—",
-          subjectName: i.subjectId ? subjectMap.get(i.subjectId) || "—" : "—",
-        }))}
+        items={displayItems}
       />
     </div>
   );
