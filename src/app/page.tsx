@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, FileText, BarChart3, Database, Users, Shield, Zap, Trophy, MessageCircle, LineChart, Award, CalendarCheck } from 'lucide-react'
+import { ArrowRight, FileText, BarChart3, Database, Users, Shield, Zap, Trophy, MessageCircle, LineChart, Award, CalendarCheck, UserPlus, Fingerprint, IdCard, ClipboardCheck, FileSpreadsheet, Hash, Settings2, BookOpen, PenLine, PlayCircle, ListChecks, BookMarked, Puzzle, Receipt, CreditCard, QrCode, Landmark, TrendingUp, Wallet, MessageSquare, Star, UserCog, Clock, Building2, Calendar, Layers, Headphones, Video } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export const dynamic = 'force-dynamic'
@@ -174,6 +174,59 @@ export default async function LandingPage() {
         </div>
       </div>
       
+      {/* All features */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 border-t border-border bg-background/50 backdrop-blur-3xl">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">All features</h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">Everything you need to run a school, college or academy — in one platform.</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {[
+            { icon: UserPlus, title: 'Admission Management', desc: 'Enroll students and manage the full roster.' },
+            { icon: Fingerprint, title: 'Biometric Attendance', desc: 'Attendance tracking with QR check-in.' },
+            { icon: IdCard, title: 'Student Digital ID Cards', desc: 'Generate digital ID cards for students.' },
+            { icon: ClipboardCheck, title: 'Examination Management', desc: 'Tests, marks and grading workflows.' },
+            { icon: FileSpreadsheet, title: 'Datasheet & Slips', desc: 'Datasheets and result slips.' },
+            { icon: Hash, title: 'Roll No. Slips', desc: 'Roll number slips for exams.' },
+            { icon: Award, title: 'Student Certificates', desc: 'Generate certificates and reports.' },
+            { icon: Settings2, title: 'Custom Grading Policy', desc: 'Configure grading policies.' },
+            { icon: BookOpen, title: 'Homework Management', desc: 'Assign and track homework.' },
+            { icon: PenLine, title: 'Assignments Management', desc: 'Manage assignments and submissions.' },
+            { icon: PlayCircle, title: 'Guided Video Tutorials', desc: 'Developer-provided help videos.' },
+            { icon: ListChecks, title: 'Lesson Plans', desc: 'Plan lessons by subject and class.' },
+            { icon: BookMarked, title: 'Syllabus Management', desc: 'Manage syllabus and chapters.' },
+            { icon: FileText, title: 'Worksheets', desc: 'Worksheets for practice.' },
+            { icon: Puzzle, title: 'Practice Materials', desc: 'Practice resources for students.' },
+            { icon: Receipt, title: 'Fee & Vouchers', desc: 'Fee vouchers and collection.' },
+            { icon: CreditCard, title: '1BILL Collection', desc: 'Fee collection by consumer number.' },
+            { icon: QrCode, title: '1GO (RAAST QR)', desc: 'Fee collection via QR code.' },
+            { icon: Landmark, title: 'Accounts & Finance', desc: 'Accounts and finance statements.' },
+            { icon: TrendingUp, title: 'Profit & Loss', desc: 'Profit and loss statements.' },
+            { icon: Wallet, title: 'Payroll System', desc: 'Staff payroll management.' },
+            { icon: MessageCircle, title: 'WhatsApp SMS', desc: 'WhatsApp and SMS messaging.' },
+            { icon: Users, title: 'Parents Portal', desc: 'Parents view their child\'s record.' },
+            { icon: MessageSquare, title: 'Parents Feedback', desc: 'Collect parent feedback.' },
+            { icon: Star, title: 'Ratings & Reviews', desc: 'Ratings and reviews system.' },
+            { icon: UserCog, title: 'Staff Management', desc: 'Staff records and profiles.' },
+            { icon: Clock, title: 'Staff Attendance', desc: 'Staff time tracking.' },
+            { icon: Shield, title: 'Users & Role Rights', desc: 'Software users and permissions.' },
+            { icon: Building2, title: 'Multi Branch', desc: 'Manage multiple branches.' },
+            { icon: Calendar, title: 'Multi Shift', desc: 'Manage multiple shifts.' },
+            { icon: Layers, title: 'Multi Session', desc: 'Manage multiple sessions.' },
+            { icon: Headphones, title: 'Customer Support', desc: 'Help and assistance.' },
+            { icon: Video, title: 'Video Trainings', desc: 'Guided tutorials and guides.' },
+          ].map((f, i) => (
+            <div key={i} className="bg-card border border-border rounded-2xl p-5 hover:bg-accent/50 transition-all duration-300">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3 border bg-primary/10 border-primary/20">
+                <f.icon className="w-5 h-5 text-primary" />
+              </div>
+              <h3 className="text-base font-bold mb-1 text-foreground">{f.title}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* How it works */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 border-t border-border bg-background/50 backdrop-blur-3xl">
         <div className="text-center mb-16">
