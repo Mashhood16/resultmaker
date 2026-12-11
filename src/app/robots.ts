@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/public/leaderboard/', '/leaderboard/'],
       },
     ],
-    sitemap: undefined,
+    sitemap: '/sitemap.xml',
   }
 }

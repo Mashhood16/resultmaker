@@ -4,6 +4,11 @@ import { Button } from '@/components/ui/button'
 
 export const dynamic = 'force-dynamic'
 
+export const metadata = {
+  title: 'CendroClass - School, College & Academy Management',
+  description: 'One platform for admissions, attendance, exams, fees, accounts, staff and parents.',
+}
+
 import { auth } from '@/auth'
 import { redirect } from 'next/navigation'
 
@@ -226,46 +231,46 @@ export default async function LandingPage() {
             { name: 'Core & students', items: [
               { icon: UserPlus, title: 'Admission Management', desc: 'Enroll students and manage the full roster.' },
               { icon: Fingerprint, title: 'Biometric Attendance', desc: 'Attendance tracking with QR check-in.' },
-              { icon: IdCard, title: 'Student Digital ID Cards', desc: 'Generate digital ID cards for students.' },
+              { icon: IdCard, title: 'Student Digital ID Cards', desc: 'Generate digital ID cards for students.', soon: true },
               { icon: ClipboardCheck, title: 'Examination Management', desc: 'Tests, marks and grading workflows.' },
               { icon: FileSpreadsheet, title: 'Datasheet & Slips', desc: 'Datasheets and result slips.' },
               { icon: Hash, title: 'Roll No. Slips', desc: 'Roll number slips for exams.' },
-              { icon: Settings2, title: 'Custom Grading Policy', desc: 'Configure grading policies.' },
+              { icon: Settings2, title: 'Custom Grading Policy', desc: 'Configure grading policies.', soon: true },
             ]},
             { name: 'Parent & student engagement', items: [
               { icon: Trophy, title: 'Live Leaderboards', desc: 'Students see their standing and compete.' },
               { icon: Users, title: 'Parents Portal', desc: 'Parents view their child\'s record.' },
               { icon: MessageCircle, title: 'WhatsApp SMS', desc: 'Results and alerts reach parents on WhatsApp.' },
               { icon: Award, title: 'Student Certificates', desc: 'Generate certificates and reports.' },
-              { icon: MessageSquare, title: 'Parents Feedback', desc: 'Collect parent feedback.' },
-              { icon: Star, title: 'Ratings & Reviews', desc: 'Ratings and reviews system.' },
+              { icon: MessageSquare, title: 'Parents Feedback', desc: 'Collect parent feedback.', soon: true },
+              { icon: Star, title: 'Ratings & Reviews', desc: 'Ratings and reviews system.', soon: true },
             ]},
             { name: 'Academics', items: [
               { icon: BookOpen, title: 'Homework Management', desc: 'Assign and track homework.' },
               { icon: PenLine, title: 'Assignments Management', desc: 'Manage assignments and submissions.' },
-              { icon: ListChecks, title: 'Lesson Plans', desc: 'Plan lessons by subject and class.' },
-              { icon: BookMarked, title: 'Syllabus Management', desc: 'Manage syllabus and chapters.' },
+              { icon: ListChecks, title: 'Lesson Plans', desc: 'Plan lessons by subject and class.', soon: true },
+              { icon: BookMarked, title: 'Syllabus Management', desc: 'Manage syllabus and chapters.', soon: true },
               { icon: FileText, title: 'Worksheets', desc: 'Worksheets for practice.' },
               { icon: Puzzle, title: 'Practice Materials', desc: 'Practice resources for students.' },
               { icon: PlayCircle, title: 'Guided Video Tutorials', desc: 'Developer-provided help videos.' },
             ]},
             { name: 'Finance', items: [
               { icon: Receipt, title: 'Fee & Vouchers', desc: 'Fee vouchers and collection.' },
-              { icon: CreditCard, title: '1BILL Collection', desc: 'Fee collection by consumer number.' },
-              { icon: QrCode, title: '1GO (RAAST QR)', desc: 'Fee collection via QR code.' },
+              { icon: CreditCard, title: '1BILL Collection', desc: 'Fee collection by consumer number.', soon: true },
+              { icon: QrCode, title: '1GO (RAAST QR)', desc: 'Fee collection via QR code.', soon: true },
               { icon: Landmark, title: 'Accounts & Finance', desc: 'Accounts and finance statements.' },
-              { icon: TrendingUp, title: 'Profit & Loss', desc: 'Profit and loss statements.' },
-              { icon: Wallet, title: 'Payroll System', desc: 'Staff payroll management.' },
+              { icon: TrendingUp, title: 'Profit & Loss', desc: 'Profit and loss statements.', soon: true },
+              { icon: Wallet, title: 'Payroll System', desc: 'Staff payroll management.', soon: true },
             ]},
             { name: 'Staff & administration', items: [
               { icon: UserCog, title: 'Staff Management', desc: 'Staff records and profiles.' },
-              { icon: Clock, title: 'Staff Attendance', desc: 'Staff time tracking.' },
+              { icon: Clock, title: 'Staff Attendance', desc: 'Staff time tracking.', soon: true },
               { icon: Shield, title: 'Users & Role Rights', desc: 'Software users and permissions.' },
             ]},
             { name: 'Operations', items: [
-              { icon: Building2, title: 'Multi Branch', desc: 'Manage multiple branches.' },
-              { icon: Calendar, title: 'Multi Shift', desc: 'Manage multiple shifts.' },
-              { icon: Layers, title: 'Multi Session', desc: 'Manage multiple sessions.' },
+              { icon: Building2, title: 'Multi Branch', desc: 'Manage multiple branches.', soon: true },
+              { icon: Calendar, title: 'Multi Shift', desc: 'Manage multiple shifts.', soon: true },
+              { icon: Layers, title: 'Multi Session', desc: 'Manage multiple sessions.', soon: true },
               { icon: Headphones, title: 'Customer Support', desc: 'Help and assistance.' },
             ]},
           ].map((cat, ci) => (
@@ -279,7 +284,10 @@ export default async function LandingPage() {
                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 border ${palette.bg}`}>
                       <f.icon className={`w-5 h-5 ${palette.text}`} />
                     </div>
-                    <h4 className="text-base font-bold mb-1 text-foreground">{f.title}</h4>
+                    <div className="flex items-center gap-2 mb-1">
+                      <h4 className="text-base font-bold text-foreground">{f.title}</h4>
+                      {f.soon ? <span className="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">Coming soon</span> : null}
+                    </div>
                     <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
                   </div>
                 );
@@ -320,14 +328,17 @@ export default async function LandingPage() {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { icon: CreditCard, title: '1BILL', desc: 'Fee collection by consumer number.' },
-            { icon: QrCode, title: 'RAAST / 1GO', desc: 'Fee collection via QR code.' },
-            { icon: Fingerprint, title: 'Biometric QR', desc: 'QR check-in attendance.' },
-            { icon: MessageCircle, title: 'WhatsApp', desc: 'Results and alerts to parents.' },
+            { icon: CreditCard, title: '1BILL', desc: 'Fee collection by consumer number.', soon: true },
+            { icon: QrCode, title: 'RAAST / 1GO', desc: 'Fee collection via QR code.', soon: true },
+            { icon: Fingerprint, title: 'QR check-in', desc: 'Attendance via QR + manual.', soon: false },
+            { icon: MessageCircle, title: 'WhatsApp', desc: 'Results and alerts to parents.', soon: false },
           ].map((it, i) => (
             <div key={i} className="bg-card border border-border rounded-2xl p-5 text-center">
               <it.icon className="w-7 h-7 mx-auto mb-3 text-primary" />
-              <div className="font-bold text-foreground mb-1">{it.title}</div>
+              <div className="flex items-center justify-center gap-2 mb-1">
+                <div className="font-bold text-foreground">{it.title}</div>
+                {it.soon ? <span className="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">Soon</span> : null}
+              </div>
               <div className="text-xs text-muted-foreground leading-relaxed">{it.desc}</div>
             </div>
           ))}
@@ -349,6 +360,46 @@ export default async function LandingPage() {
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Pricing */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 border-t border-border bg-background/50 backdrop-blur-3xl">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">Simple, transparent pricing</h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">Start with a 14-day free trial. No credit card required. Upgrade when you&apos;re ready.</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          {[
+            { name: 'Starter', price: '$29', period: '/month', desc: 'For small schools getting started.', features: ['Up to 200 students', 'Admissions & attendance', 'Exams & results', 'Parent portal', 'Email support'], cta: 'Start free trial', highlight: false },
+            { name: 'Pro', price: '$79', period: '/month', desc: 'For growing schools and colleges.', features: ['Up to 1,000 students', 'Everything in Starter', 'Fees & accounts', 'WhatsApp & SMS', 'Multi-branch', 'Priority support'], cta: 'Start free trial', highlight: true },
+            { name: 'Enterprise', price: 'Custom', period: '', desc: 'For school groups and academies.', features: ['Unlimited students', 'Everything in Pro', 'Payroll & staff', 'Custom integrations', 'Dedicated manager', 'SLA support'], cta: 'Contact sales', highlight: false },
+          ].map((p, i) => (
+            <div key={i} className={`bg-card border rounded-3xl p-8 flex flex-col ${p.highlight ? 'border-primary shadow-lg shadow-primary/10 scale-105' : 'border-border'}`}>
+              <div className="mb-6">
+                <h3 className="text-xl font-bold text-foreground mb-2">{p.name}</h3>
+                <p className="text-sm text-muted-foreground mb-4">{p.desc}</p>
+                <div className="flex items-baseline gap-1">
+                  <span className="text-4xl font-extrabold text-foreground">{p.price}</span>
+                  <span className="text-muted-foreground">{p.period}</span>
+                </div>
+              </div>
+              <ul className="space-y-3 mb-8 flex-1">
+                {p.features.map((f, j) => (
+                  <li key={j} className="flex items-start gap-2 text-sm text-muted-foreground">
+                    <span className="text-primary mt-0.5">✓</span>
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link href={p.cta === 'Contact sales' ? '/contact' : '/contact'}>
+                <Button size="lg" className={`w-full h-12 rounded-full font-bold ${p.highlight ? 'bg-primary hover:bg-primary/90 text-primary-foreground' : 'bg-card border border-border text-foreground hover:bg-accent'}`} variant={p.highlight ? 'default' : 'outline'}>
+                  {p.cta}
+                </Button>
+              </Link>
+            </div>
+          ))}
+        </div>
+        <p className="text-center text-xs text-muted-foreground mt-8">Prices shown are indicative (dummy) and subject to change.</p>
       </div>
 
       {/* FAQ */}

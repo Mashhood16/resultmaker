@@ -1,4 +1,7 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
+
+export const metadata: Metadata = { title: 'Data Deletion Request - CendroClass', description: 'Request deletion of student or school data.' }
 import { Button } from '@/components/ui/button'
 import { Home } from 'lucide-react'
 

@@ -26,8 +26,21 @@ const geistMono = localFont({
 import { ThemeProvider } from "@/components/theme-provider";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://example.com'),
   title: "CendroClass - School, College & Academy Management",
   description: "One platform for admissions, attendance, exams, fees, accounts, staff and parents.",
+  openGraph: {
+    title: "CendroClass - School, College & Academy Management",
+    description: "One platform for admissions, attendance, exams, fees, accounts, staff and parents.",
+    type: 'website',
+    images: ['/icon.png'],
+  },
+  twitter: {
+    card: 'summary',
+    title: "CendroClass - School, College & Academy Management",
+    description: "One platform for admissions, attendance, exams, fees, accounts, staff and parents.",
+    images: ['/icon.png'],
+  },
 };
 
 export default async function RootLayout({

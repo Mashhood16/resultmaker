@@ -1,4 +1,7 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
+
+export const metadata: Metadata = { title: 'Terms of Service - CendroClass', description: 'Terms of service for CendroClass.' }
 import { Button } from '@/components/ui/button'
 import { Home } from 'lucide-react'
 
