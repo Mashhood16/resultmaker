@@ -35,6 +35,8 @@ Track which pages have been reviewed/improved and what changed. Updated as work 
 - [✅] `/dashboard/wizard` — reviewed; functional, no change.
 - [✅] `/dashboard/grading` — new module: custom grading scale config (JSON bands) with server action and PDF integration.
 - [✅] `/dashboard/id-cards` — new module: printable student ID cards with school branding.
+- [✅] `/dashboard/feedback` — new module: parent feedback & ratings view.
+- [✅] `/dashboard/staff` — new module: staff records CRUD.
 - [✅] `/dashboard/analytics` — no dedicated page (section only); n/a.
 
 ### Other
