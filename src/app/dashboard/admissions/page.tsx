@@ -2,6 +2,9 @@ import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { AdmissionsClient } from "./admissions-client";
+import { ExportApplicantsButton } from "./export-button";
+import { EmptyState } from "@/components/empty-state";
+import { UserPlus } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -16,9 +19,12 @@ export default async function AdmissionsPage() {
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Admission Management</h1>
-        <p className="text-muted-foreground text-sm mt-1">Track applicants and enrollment status.</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Admission Management</h1>
+          <p className="text-muted-foreground text-sm mt-1">Track applicants and enrollment status.</p>
+        </div>
+        <ExportApplicantsButton rows={applicants.map((a) => ({ name: a.name, fatherName: a.fatherName, phone: a.phone, classApplied: a.classApplied, status: a.status }))} />
       </div>
       <AdmissionsClient applicants={applicants.map((a) => ({
         id: a.id,
