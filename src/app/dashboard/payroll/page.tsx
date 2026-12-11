@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { generatePayrollAction } from "./actions";
+import { PayslipButton } from "./payslip-button";
 import { EmptyState } from "@/components/empty-state";
 import { Wallet } from "lucide-react";
 
@@ -60,6 +61,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: { mo
                   <th className="py-3 px-4">Deductions</th>
                   <th className="py-3 px-4">Net Amount</th>
                   <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -73,6 +75,17 @@ export default async function PayrollPage({ searchParams }: { searchParams: { mo
                     <td className="py-3 px-4">
                       <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300">{r.status}</span>
                     </td>
+                    <td className="py-3 px-4 text-right">
+                      <PayslipButton
+                        staffName={staffById.get(r.staffId)?.name || r.staffId}
+                        designation={staffById.get(r.staffId)?.designation || null}
+                        month={r.month}
+                        baseSalary={r.baseSalary}
+                        deductions={r.deductions}
+                        netAmount={r.netAmount}
+                        status={r.status}
+                      />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -80,6 +93,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: { mo
                 <tr className="border-t border-border font-bold">
                   <td className="py-3 px-4" colSpan={4}>Total</td>
                   <td className="py-3 px-4 text-foreground">{total.toLocaleString()}</td>
+                  <td />
                   <td />
                 </tr>
               </tfoot>

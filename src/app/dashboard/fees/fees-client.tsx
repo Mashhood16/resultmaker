@@ -2,8 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { generateFeesAction, toggleFeePaidAction } from "./actions";
-import { Loader2, CheckCircle2, AlertCircle, Receipt } from "lucide-react";
+import { Loader2, CheckCircle2, AlertCircle, Receipt, Download } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import jsPDF from "jspdf";
 
 type Invoice = { id: string; studentName: string; amount: number; status: string };
 
@@ -23,6 +24,19 @@ export function FeesClient({
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
   const [toggling, setToggling] = useState<string | null>(null);
+
+  function downloadInvoice(inv: Invoice, month: string) {
+    const doc = new jsPDF();
+    doc.setFontSize(16);
+    doc.text("FEE INVOICE", 105, 20, { align: "center" });
+    doc.setFontSize(11);
+    doc.text(`Month: ${month}`, 20, 40);
+    doc.text(`Student: ${inv.studentName}`, 20, 50);
+    doc.text(`Amount: ${inv.amount.toLocaleString()}`, 20, 60);
+    doc.text(`Status: ${inv.status}`, 20, 70);
+    doc.text(`Generated: ${new Date().toLocaleDateString()}`, 20, 80);
+    doc.save(`Invoice_${inv.studentName.replace(/\s+/g, "_")}_${month}.pdf`);
+  }
 
   function handleGenerate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -96,13 +110,18 @@ export function FeesClient({
                     <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${inv.status === "PAID" ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}>{inv.status}</span>
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <button
-                      onClick={() => handleToggle(inv.id, inv.status === "PAID" ? "UNPAID" : "PAID")}
-                      disabled={toggling === inv.id}
-                      className="text-xs text-primary hover:text-primary/80 disabled:opacity-50"
-                    >
-                      {toggling === inv.id ? "..." : inv.status === "PAID" ? "Mark Unpaid" : "Mark Paid"}
-                    </button>
+                    <div className="flex items-center justify-end gap-3">
+                      <button onClick={() => downloadInvoice(inv, month)} className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1">
+                        <Download className="w-3.5 h-3.5" /> Invoice
+                      </button>
+                      <button
+                        onClick={() => handleToggle(inv.id, inv.status === "PAID" ? "UNPAID" : "PAID")}
+                        disabled={toggling === inv.id}
+                        className="text-xs text-primary hover:text-primary/80 disabled:opacity-50"
+                      >
+                        {toggling === inv.id ? "..." : inv.status === "PAID" ? "Mark Unpaid" : "Mark Paid"}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
