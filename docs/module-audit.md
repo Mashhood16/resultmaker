@@ -12,8 +12,8 @@ Cross-check of the 33 modules listed on the Student Care reference site against 
 | 6 | Roll No. Slips | Built | Covered by export/wizard flows |
 | 7 | Student Certificates Generation | Built | monthly-certificate component, federal result card |
 | 8 | Custom Grading Policy Configuration | Built | /dashboard/grading page stores grade bands as JSON on School.gradingScale; PDF result cards use the configured scale. |
-| 9 | Homework Management | Partial | ClassMaterial covers uploads; no dedicated homework flow |
-| 10 | Assignments Management | Partial | Same as above |
+| 9 | Homework Management | Built | /dashboard/homework CRUD by class/subject with due dates. |
+| 10 | Assignments Management | Built | Covered by /dashboard/homework. |
 | 11 | Video Lectures Management | Missing (external) | Developer-provided guided tutorial videos for users — support/onboarding content, not a teacher feature. Not in-app. |
 | 12 | Lesson Plans | Built | /dashboard/lesson-plans CRUD (title, content, class, subject, date). |
 | 13 | Syllabus Management | Built | /dashboard/syllabus CRUD by class & subject. |
