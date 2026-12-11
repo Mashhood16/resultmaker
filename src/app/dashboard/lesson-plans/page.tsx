@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { LessonPlansClient } from "./lesson-plans-client";
+import { ExportLessonPlansButton } from "./export-button";
 
 export const dynamic = "force-dynamic";
 
@@ -26,24 +27,28 @@ export default async function LessonPlansPage() {
 
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
   const subjectMap = new Map(subjects.map((s) => [s.id, s.name]));
+  const displayItems = plans.map((p) => ({
+    id: p.id,
+    title: p.title,
+    content: p.content,
+    className: p.classId ? classMap.get(p.classId) || "—" : "—",
+    subjectName: p.subjectId ? subjectMap.get(p.subjectId) || "—" : "—",
+    planDate: p.planDate ? p.planDate.toISOString().slice(0, 10) : null,
+  }));
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Lesson Plans</h1>
-        <p className="text-muted-foreground text-sm mt-1">Plan lessons by class and subject.</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Lesson Plans</h1>
+          <p className="text-muted-foreground text-sm mt-1">Plan lessons by class and subject.</p>
+        </div>
+        <ExportLessonPlansButton rows={displayItems} />
       </div>
       <LessonPlansClient
         classes={classes}
         subjects={subjects}
-        plans={plans.map((p) => ({
-          id: p.id,
-          title: p.title,
-          content: p.content,
-          className: p.classId ? classMap.get(p.classId) || "—" : "—",
-          subjectName: p.subjectId ? subjectMap.get(p.subjectId) || "—" : "—",
-          planDate: p.planDate ? p.planDate.toISOString().slice(0, 10) : null,
-        }))}
+        plans={displayItems}
       />
     </div>
   );
