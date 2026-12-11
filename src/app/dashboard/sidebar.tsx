@@ -30,39 +30,43 @@ import {
 import { useState } from "react";
 import { signOut } from "next-auth/react";
 
-type NavItem = { name: string; href: string; icon: any; exact?: boolean; roles: string[]; group: string };
+type NavItem = { name: string; href: string; icon: any; exact?: boolean; roles: string[]; group: string; feature: string };
 
 const navItems: NavItem[] = [
-  { name: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true, roles: ["admin", "school", "teacher"], group: "Main" },
-  { name: "Student Roster", href: "/dashboard/roster", icon: Users, roles: ["admin", "school", "teacher"], group: "Academics" },
-  { name: "Attendance (QR)", href: "/dashboard/attendance", icon: QrCode, roles: ["admin", "school", "teacher"], group: "Academics" },
-  { name: "Manage Data", href: "/dashboard/uploads", icon: UploadCloud, roles: ["admin", "school", "teacher"], group: "Academics" },
-  { name: "Result Wizard", href: "/dashboard/wizard", icon: FileText, roles: ["admin", "school", "teacher"], group: "Academics" },
-  { name: "Data Export", href: "/dashboard/export", icon: Download, roles: ["admin", "school"], group: "Academics" },
-  { name: "ID Cards", href: "/dashboard/id-cards", icon: IdCard, roles: ["admin", "school", "teacher"], group: "Academics" },
-  { name: "Grading Scale", href: "/dashboard/grading", icon: Award, roles: ["admin", "school"], group: "Academics" },
-  { name: "Feedback", href: "/dashboard/feedback", icon: Star, roles: ["admin", "school", "teacher"], group: "Academics" },
-  { name: "Staff", href: "/dashboard/staff", icon: Users, roles: ["admin", "school"], group: "People" },
-  { name: "Staff Attendance", href: "/dashboard/staff-attendance", icon: Clock, roles: ["admin", "school", "teacher"], group: "People" },
-  { name: "Payroll", href: "/dashboard/payroll", icon: Wallet, roles: ["admin", "school"], group: "People" },
-  { name: "Users", href: "/dashboard/users", icon: UserCircle, roles: ["admin", "school", "teacher"], group: "People" },
-  { name: "Admissions", href: "/dashboard/admissions", icon: UserPlus, roles: ["admin", "school"], group: "People" },
-  { name: "Lesson Plans", href: "/dashboard/lesson-plans", icon: BookOpen, roles: ["admin", "school", "teacher"], group: "Content" },
-  { name: "Syllabus", href: "/dashboard/syllabus", icon: FileText, roles: ["admin", "school", "teacher"], group: "Content" },
-  { name: "Homework", href: "/dashboard/homework", icon: ClipboardList, roles: ["admin", "school", "teacher"], group: "Content" },
-  { name: "Fees", href: "/dashboard/fees", icon: Receipt, roles: ["admin", "school"], group: "Finance" },
-  { name: "Finance (P&L)", href: "/dashboard/finance", icon: BarChart3, roles: ["admin", "school"], group: "Finance" },
-  { name: "Branches", href: "/dashboard/branches", icon: Building2, roles: ["admin", "school"], group: "Settings" },
-  { name: "Class Settings", href: "/dashboard/class-settings", icon: Settings2, roles: ["admin", "school"], group: "Settings" },
+  { name: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true, roles: ["admin", "school", "teacher"], group: "Main", feature: "overview" },
+  { name: "Student Roster", href: "/dashboard/roster", icon: Users, roles: ["admin", "school", "teacher"], group: "Academics", feature: "roster" },
+  { name: "Attendance (QR)", href: "/dashboard/attendance", icon: QrCode, roles: ["admin", "school", "teacher"], group: "Academics", feature: "attendance" },
+  { name: "Manage Data", href: "/dashboard/uploads", icon: UploadCloud, roles: ["admin", "school", "teacher"], group: "Academics", feature: "uploads" },
+  { name: "Result Wizard", href: "/dashboard/wizard", icon: FileText, roles: ["admin", "school", "teacher"], group: "Academics", feature: "wizard" },
+  { name: "Data Export", href: "/dashboard/export", icon: Download, roles: ["admin", "school"], group: "Academics", feature: "export" },
+  { name: "ID Cards", href: "/dashboard/id-cards", icon: IdCard, roles: ["admin", "school", "teacher"], group: "Academics", feature: "id_cards" },
+  { name: "Grading Scale", href: "/dashboard/grading", icon: Award, roles: ["admin", "school"], group: "Academics", feature: "grading" },
+  { name: "Feedback", href: "/dashboard/feedback", icon: Star, roles: ["admin", "school", "teacher"], group: "Academics", feature: "feedback" },
+  { name: "Term Marks", href: "/dashboard/term-marks", icon: FileText, roles: ["admin", "school", "teacher"], group: "Academics", feature: "term_marks" },
+  { name: "Staff", href: "/dashboard/staff", icon: Users, roles: ["admin", "school"], group: "People", feature: "staff" },
+  { name: "Staff Attendance", href: "/dashboard/staff-attendance", icon: Clock, roles: ["admin", "school", "teacher"], group: "People", feature: "staff_attendance" },
+  { name: "Payroll", href: "/dashboard/payroll", icon: Wallet, roles: ["admin", "school"], group: "People", feature: "payroll" },
+  { name: "Users", href: "/dashboard/users", icon: UserCircle, roles: ["admin", "school", "teacher"], group: "People", feature: "users" },
+  { name: "Admissions", href: "/dashboard/admissions", icon: UserPlus, roles: ["admin", "school"], group: "People", feature: "admissions" },
+  { name: "Lesson Plans", href: "/dashboard/lesson-plans", icon: BookOpen, roles: ["admin", "school", "teacher"], group: "Content", feature: "lesson_plans" },
+  { name: "Syllabus", href: "/dashboard/syllabus", icon: FileText, roles: ["admin", "school", "teacher"], group: "Content", feature: "syllabus" },
+  { name: "Homework", href: "/dashboard/homework", icon: ClipboardList, roles: ["admin", "school", "teacher"], group: "Content", feature: "homework" },
+  { name: "Materials", href: "/dashboard/materials", icon: FileText, roles: ["admin", "school", "teacher"], group: "Content", feature: "materials" },
+  { name: "Fees", href: "/dashboard/fees", icon: Receipt, roles: ["admin", "school"], group: "Finance", feature: "fees" },
+  { name: "Finance (P&L)", href: "/dashboard/finance", icon: BarChart3, roles: ["admin", "school"], group: "Finance", feature: "finance" },
+  { name: "Branches", href: "/dashboard/branches", icon: Building2, roles: ["admin", "school"], group: "Settings", feature: "branches" },
+  { name: "Class Settings", href: "/dashboard/class-settings", icon: Settings2, roles: ["admin", "school"], group: "Settings", feature: "class_settings" },
+  { name: "Templates", href: "/dashboard/templates", icon: FileText, roles: ["admin", "school", "teacher"], group: "Settings", feature: "templates" },
+  { name: "Analytics", href: "/dashboard/analytics", icon: BarChart3, roles: ["admin", "school", "teacher"], group: "Settings", feature: "analytics" },
 ];
 
 const GROUP_ORDER = ["Main", "Academics", "People", "Content", "Finance", "Settings"];
 
-export function Sidebar({ role }: { role: string }) {
+export function Sidebar({ role, disabledFeatures = [] }: { role: string; disabledFeatures?: string[] }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
-  const filtered = navItems.filter((item) => item.roles.includes(role));
+  const filtered = navItems.filter((item) => item.roles.includes(role) && !disabledFeatures.includes(item.feature));
 
   return (
     <aside className="w-64 h-[calc(100vh-4rem)] border-r border-border bg-card/30 backdrop-blur-md flex flex-col justify-between sticky top-16 hidden md:flex">

@@ -18,6 +18,7 @@ model School {
   gradingScale       String?           @db.Text
   billingProvider    String?
   paymentReference   String?
+  disabledFeatures   String?           @db.Text
   subscriptionStatus String?           @default("trialing")
   planTier           String?           @default("free")
   currentPeriodEnd   DateTime?

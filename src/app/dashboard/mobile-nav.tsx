@@ -29,10 +29,10 @@ import {
 } from "lucide-react";
 
 const primaryItems = [
-  { name: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true, roles: ["admin", "school", "teacher"] },
-  { name: "Roster", href: "/dashboard/roster", icon: Users, roles: ["admin", "school", "teacher"] },
-  { name: "Attendance", href: "/dashboard/attendance", icon: QrCode, roles: ["admin", "school", "teacher"] },
-  { name: "Manage", href: "/dashboard/uploads", icon: UploadCloud, roles: ["admin", "school", "teacher"] },
+  { name: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true, roles: ["admin", "school", "teacher"], feature: "overview" },
+  { name: "Roster", href: "/dashboard/roster", icon: Users, roles: ["admin", "school", "teacher"], feature: "roster" },
+  { name: "Attendance", href: "/dashboard/attendance", icon: QrCode, roles: ["admin", "school", "teacher"], feature: "attendance" },
+  { name: "Manage", href: "/dashboard/uploads", icon: UploadCloud, roles: ["admin", "school", "teacher"], feature: "uploads" },
 ];
 
 const allItems = [
@@ -59,12 +59,23 @@ const allItems = [
   { name: "Class Settings", href: "/dashboard/class-settings", icon: Settings2, roles: ["admin", "school"] },
 ];
 
-export function MobileNav({ role }: { role: string }) {
+export function MobileNav({ role, disabledFeatures = [] }: { role: string; disabledFeatures?: string[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  const filteredAll = allItems.filter((i) => i.roles.includes(role));
-  const filteredPrimary = primaryItems.filter((i) => i.roles.includes(role));
+  const FEATURE_BY_HREF: Record<string, string> = {
+    '/dashboard': 'overview', '/dashboard/roster': 'roster', '/dashboard/attendance': 'attendance',
+    '/dashboard/uploads': 'uploads', '/dashboard/wizard': 'wizard', '/dashboard/export': 'export',
+    '/dashboard/id-cards': 'id_cards', '/dashboard/grading': 'grading', '/dashboard/feedback': 'feedback',
+    '/dashboard/staff': 'staff', '/dashboard/staff-attendance': 'staff_attendance', '/dashboard/payroll': 'payroll',
+    '/dashboard/users': 'users', '/dashboard/admissions': 'admissions', '/dashboard/lesson-plans': 'lesson_plans',
+    '/dashboard/syllabus': 'syllabus', '/dashboard/homework': 'homework', '/dashboard/fees': 'fees',
+    '/dashboard/finance': 'finance', '/dashboard/branches': 'branches', '/dashboard/class-settings': 'class_settings',
+    '/dashboard/term-marks': 'term_marks', '/dashboard/materials': 'materials', '/dashboard/analytics': 'analytics',
+    '/dashboard/templates': 'templates', '/dashboard/whatsapp-queue': 'whatsapp',
+  };
+  const filteredAll = allItems.filter((i) => i.roles.includes(role) && !disabledFeatures.includes(FEATURE_BY_HREF[i.href] || ''));
+  const filteredPrimary = primaryItems.filter((i) => i.roles.includes(role) && !disabledFeatures.includes(FEATURE_BY_HREF[i.href] || ''));
 
   return (
     <>

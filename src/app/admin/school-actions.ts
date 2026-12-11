@@ -122,6 +122,7 @@ export async function getSchools() {
       planTier: true,
       subscriptionStatus: true,
       billingProvider: true,
+      disabledFeatures: true,
       currentPeriodEnd: true,
       createdAt: true,
       _count: {
@@ -149,6 +150,7 @@ export async function getSchools() {
     planTier: s.planTier || 'free',
     subscriptionStatus: s.subscriptionStatus || 'trialing',
     billingProvider: s.billingProvider,
+    disabledFeatures: s.disabledFeatures || null,
     currentPeriodEnd: s.currentPeriodEnd ? s.currentPeriodEnd.toISOString() : null,
     createdAt: s.createdAt.toISOString(),
     classCount: s._count.classes,
@@ -429,5 +431,51 @@ export async function reviewBillingPaymentAction(formData: FormData) {
 
   revalidatePath('/admin')
   revalidatePath('/dashboard/settings')
+  return { success: true }
+}
+
+export async function toggleSchoolFeatureAction(formData: FormData) {
+  try {
+    await requireSuperAdmin()
+  } catch {
+    return { error: 'Forbidden' }
+  }
+
+  const schoolId = String(formData.get('schoolId') || '')
+  const feature = String(formData.get('feature') || '')
+  const enabled = String(formData.get('enabled') || '') === 'true'
+  if (!schoolId || !feature) return { error: 'Missing params' }
+
+  const school = await prisma.school.findUnique({ where: { id: schoolId }, select: { disabledFeatures: true } })
+  if (!school) return { error: 'School not found' }
+
+  let disabled: string[] = []
+  try { disabled = school.disabledFeatures ? JSON.parse(school.disabledFeatures) : [] } catch { disabled = [] }
+  if (enabled) {
+    disabled = disabled.filter((f) => f !== feature)
+  } else {
+    if (!disabled.includes(feature)) disabled.push(feature)
+  }
+  await prisma.school.update({ where: { id: schoolId }, data: { disabledFeatures: JSON.stringify(disabled) } })
+  revalidatePath('/admin')
+  return { success: true }
+}
+
+export async function lockSchoolAction(formData: FormData) {
+  try {
+    await requireSuperAdmin()
+  } catch {
+    return { error: 'Forbidden' }
+  }
+
+  const schoolId = String(formData.get('schoolId') || '')
+  const lock = String(formData.get('lock') || '') === 'true'
+  if (!schoolId) return { error: 'Missing schoolId' }
+
+  await prisma.school.update({
+    where: { id: schoolId },
+    data: { subscriptionStatus: lock ? 'suspended' : 'active' },
+  })
+  revalidatePath('/admin')
   return { success: true }
 }

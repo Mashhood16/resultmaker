@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { Sidebar } from "./sidebar";
 import { MobileNav } from "./mobile-nav";
+import { FeatureGuard } from "./feature-guard";
 import { auth, rawAuth } from "@/auth";
 import { clearAdminImpersonatedSchoolId } from "@/lib/admin-impersonation";
 import prisma from "@/lib/prisma";
@@ -12,6 +13,20 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const session = await auth();
   const role = session?.user?.role || "student"; // Default fallback
   const isImpersonating = Boolean(session?.user?.isSuperAdminImpersonating);
+
+  const schoolId =
+    role === "school"
+      ? session?.user?.id
+      : session?.user?.schoolId || session?.user?.id;
+  let disabledFeatures: string[] = [];
+  if (schoolId) {
+    const sch = await prisma.school.findUnique({ where: { id: schoolId }, select: { disabledFeatures: true } });
+    try {
+      disabledFeatures = sch?.disabledFeatures ? JSON.parse(sch.disabledFeatures) : [];
+    } catch {
+      disabledFeatures = [];
+    }
+  }
 
   let impersonatedSchoolName = "";
   if (isImpersonating && session?.user?.id) {
@@ -50,11 +65,12 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         </div>
       )}
       <div className="flex flex-1">
-        <Sidebar role={role} />
+        <Sidebar role={role} disabledFeatures={disabledFeatures} />
         <main className="flex-1 overflow-x-hidden px-6 py-6 pb-24 md:pb-6">
           {children}
         </main>
-        <MobileNav role={role} />
+        <MobileNav role={role} disabledFeatures={disabledFeatures} />
+        <FeatureGuard disabledFeatures={disabledFeatures} />
       </div>
       <DashboardGuidedTour />
     </div>
