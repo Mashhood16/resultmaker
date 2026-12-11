@@ -325,6 +325,17 @@ model Branch {
   updatedAt DateTime @updatedAt
 }
 
+model Syllabus {
+  id        String   @id @default(cuid())
+  schoolId  String
+  classId   String?
+  subjectId String?
+  title     String
+  content   String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model LessonPlan {
   id        String   @id @default(cuid())
   schoolId  String

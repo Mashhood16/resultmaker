@@ -1,0 +1,49 @@
+import { auth } from "@/auth";
+import prisma from "@/lib/prisma";
+import { redirect } from "next/navigation";
+import { SyllabusClient } from "./syllabus-client";
+
+export const dynamic = "force-dynamic";
+
+export default async function SyllabusPage() {
+  const session = await auth();
+  if (!session?.user) redirect("/login");
+  if (session.user.role !== "school" && session.user.role !== "teacher" && session.user.role !== "admin") {
+    redirect("/dashboard");
+  }
+  const schoolId = session.user.role === "school" ? session.user.id : session.user.schoolId;
+  if (!schoolId) redirect("/dashboard");
+
+  const [classes, subjects, items] = await Promise.all([
+    prisma.class.findMany({
+      where: { schoolId, ...(session.user.role === "teacher" ? { id: { in: session.user.classIds || [] } } : {}) },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
+    prisma.subject.findMany({ where: { schoolId }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    prisma.syllabus.findMany({ where: { schoolId }, orderBy: { createdAt: "desc" }, take: 50 }),
+  ]);
+
+  const classMap = new Map(classes.map((c) => [c.id, c.name]));
+  const subjectMap = new Map(subjects.map((s) => [s.id, s.name]));
+
+  return (
+    <div className="space-y-6 max-w-4xl">
+      <div>
+        <h1 className="text-2xl font-bold text-foreground">Syllabus Management</h1>
+        <p className="text-muted-foreground text-sm mt-1">Manage syllabus and chapters by class and subject.</p>
+      </div>
+      <SyllabusClient
+        classes={classes}
+        subjects={subjects}
+        items={items.map((i) => ({
+          id: i.id,
+          title: i.title,
+          content: i.content,
+          className: i.classId ? classMap.get(i.classId) || "—" : "—",
+          subjectName: i.subjectId ? subjectMap.get(i.subjectId) || "—" : "—",
+        }))}
+      />
+    </div>
+  );
+}

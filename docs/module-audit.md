@@ -16,7 +16,7 @@ Cross-check of the 33 modules listed on the Student Care reference site against 
 | 10 | Assignments Management | Partial | Same as above |
 | 11 | Video Lectures Management | Missing (external) | Developer-provided guided tutorial videos for users — support/onboarding content, not a teacher feature. Not in-app. |
 | 12 | Lesson Plans | Built | /dashboard/lesson-plans CRUD (title, content, class, subject, date). |
-| 13 | Syllabus Management | Missing | — |
+| 13 | Syllabus Management | Built | /dashboard/syllabus CRUD by class & subject. |
 | 14 | Worksheets | Partial | Materials uploads |
 | 15 | Practice Materials | Partial | Materials uploads |
 | 16 | Fee & Vouchers Management | Partial | BillingPayment model; no voucher generation found |
