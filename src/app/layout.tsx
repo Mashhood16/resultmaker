@@ -26,8 +26,8 @@ const geistMono = localFont({
 import { ThemeProvider } from "@/components/theme-provider";
 
 export const metadata: Metadata = {
-  title: "CendroClass - Academic Result Management",
-  description: "Advanced result generation, PDF reports, and student leaderboards.",
+  title: "CendroClass - School, College & Academy Management",
+  description: "One platform for admissions, attendance, exams, fees, accounts, staff and parents.",
 };
 
 export default async function RootLayout({

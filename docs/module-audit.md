@@ -1,0 +1,50 @@
+# Module audit — claimed vs. built
+
+Cross-check of the 33 modules listed on the Student Care reference site against this codebase (schema, dashboard routes, components). Status key: **Built** = working feature in repo, **Partial** = something exists but not the full module, **Missing** = not implemented.
+
+| # | Module | Status | Evidence / notes |
+|---|---|---|---|
+| 1 | Admission Management | Partial | Student roster + bulk Excel upload; no applicant/enrollment workflow |
+| 2 | Biometric Attendance Management | Partial | Attendance module exists (QR + manual); no biometric hardware integration |
+| 3 | Student Digital ID Card Generation | Missing | No ID-card generation found |
+| 4 | Examination Management | Built | Scores, tests, subjects, grading |
+| 5 | Datasheet & Slips | Built | Term result wizard, PDF export |
+| 6 | Roll No. Slips | Built | Covered by export/wizard flows |
+| 7 | Student Certificates Generation | Built | monthly-certificate component, federal result card |
+| 8 | Custom Grading Policy Configuration | Missing | No grading-policy config found |
+| 9 | Homework Management | Partial | ClassMaterial covers uploads; no dedicated homework flow |
+| 10 | Assignments Management | Partial | Same as above |
+| 11 | Video Lectures Management | Partial | ClassMaterial resourceType supports uploads |
+| 12 | Lesson Plans | Missing | — |
+| 13 | Syllabus Management | Missing | — |
+| 14 | Worksheets | Partial | Materials uploads |
+| 15 | Practice Materials | Partial | Materials uploads |
+| 16 | Fee & Vouchers Management | Partial | BillingPayment model; no voucher generation found |
+| 17 | 1BILL Fee Collection (consumer no.) | Missing | Only method strings in billing; no 1LINK integration |
+| 18 | 1GO Fee Collection (RAAST QR) | Missing | Same as above |
+| 19 | Accounts & Finance Statements | Partial | billing.ts; no full statements |
+| 20 | Profit & Loss Statements | Missing | — |
+| 21 | Payroll System | Missing | — |
+| 22 | WhatsApp SMS System | Built | WhatsAppQueue + WhatsAppAuth + templates |
+| 23 | Parents Portal | Built | /parent page + parent auth |
+| 24 | Parents Feedback | Missing | — |
+| 25 | Ratings & Reviews | Missing | — |
+| 26 | Staff Management (Records & Profiles) | Partial | Teacher User only; no staff model |
+| 27 | Staff Attendance / Time Tracking | Missing | — |
+| 28 | Software Users (Role & Rights) | Partial | Roles limited to TEACHER / STUDENT (+ school admin) |
+| 29 | Multi Branch Management | Missing | Single school per tenant |
+| 30 | Multi Shift Management | Missing | — |
+| 31 | Multi Session Management | Missing | — |
+| 32 | Customer Support / Help | Missing (external) | Not in-app |
+| 33 | Video Trainings / Tutorials | Missing (external) | Not in-app |
+
+## Rule
+Do not claim a module on the marketing site or in sales until its status is **Built**. Partial modules must be described as "coming soon" or scoped to what actually works. This protects against the competitor's "complete solution" framing being tested against reality.
+
+## Priority gaps to close for parity
+1. Fees + RAAST/1BILL integration (biggest revenue driver in this market).
+2. Multi-branch / multi-shift / multi-session (needed for school groups).
+3. Staff management + staff attendance + payroll.
+4. Custom grading policy config.
+5. Student digital ID card generation.
+6. Parents feedback + ratings/reviews.

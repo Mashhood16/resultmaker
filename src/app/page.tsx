@@ -30,13 +30,13 @@ export default async function LandingPage() {
             The Future of School Administration
           </div>
           <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-8 text-foreground leading-[1.1]">
-            Result Management & <br />
+            Everything Your Institution Needs.<br />
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
-              Live Leaderboards.
+              In One Place.
             </span>
           </h1>
           <p className="mt-4 text-xl text-muted-foreground mb-10 leading-relaxed max-w-lg">
-            Cendro Class revolutionizes school administration. Manage scores, track student performance, and share results on beautiful real-time podiums.
+            Manage admissions, attendance, exams, fees, accounts, staff and parents from one connected platform. Stop juggling registers — start running your institution.
           </p>
           <div className="flex flex-col sm:flex-row gap-4">
             <Link href="/dashboard">
@@ -119,8 +119,8 @@ export default async function LandingPage() {
       {/* Bento Grid Feature Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 border-t border-border bg-background/50 backdrop-blur-3xl">
         <div className="text-center mb-16 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-150">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">Everything a school needs</h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">Stop wrestling with spreadsheets. Cendro Class streamlines the entire assessment pipeline from score entry to live 3D leaderboards.</p>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">Complete solution for schools, colleges & academies</h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">All features designed to streamline operations and connect every stakeholder — from admissions to payroll.</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:auto-rows-[280px]">
@@ -131,8 +131,8 @@ export default async function LandingPage() {
               <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 border bg-blue-500/10 border-blue-500/20">
                 <Zap className="w-7 h-7 text-blue-400" />
               </div>
-              <h3 className="text-2xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Manual Grading & Feedback</h3>
-              <p className="text-muted-foreground leading-relaxed max-w-md">Grade tests, assign marks per question, and send personalized Roman Urdu feedback to parents via WhatsApp.</p>
+              <h3 className="text-2xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Admissions & Student Records</h3>
+              <p className="text-muted-foreground leading-relaxed max-w-md">Enroll students, generate digital ID cards, and manage the full roster across classes, sections and sessions.</p>
             </div>
           </div>
 
@@ -143,8 +143,8 @@ export default async function LandingPage() {
               <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 border bg-purple-500/10 border-purple-500/20">
                 <Trophy className="w-7 h-7 text-purple-400" />
               </div>
-              <h3 className="text-xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Interactive Podiums</h3>
-              <p className="text-muted-foreground leading-relaxed">Live, dynamic 3D-style podium leaderboards to celebrate student success for every class and subject.</p>
+              <h3 className="text-xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Exams, Results & Certificates</h3>
+              <p className="text-muted-foreground leading-relaxed">Configure grading policies, publish results and slips, generate certificates and live leaderboards.</p>
             </div>
           </div>
 
@@ -155,8 +155,8 @@ export default async function LandingPage() {
               <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 border bg-emerald-500/10 border-emerald-500/20">
                 <CalendarCheck className="w-7 h-7 text-emerald-400" />
               </div>
-              <h3 className="text-xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Daily Attendance & Alerts</h3>
-              <p className="text-muted-foreground leading-relaxed">Mark each student Present, Late, or Absent with one tap, and queue WhatsApp alerts for absent students.</p>
+              <h3 className="text-xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Attendance & Staff</h3>
+              <p className="text-muted-foreground leading-relaxed">Biometric attendance, staff profiles, time tracking and role-based access for every user.</p>
             </div>
           </div>
 
@@ -167,13 +167,35 @@ export default async function LandingPage() {
               <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 border bg-indigo-500/10 border-indigo-500/20 mr-0 ml-auto">
                 <Database className="w-7 h-7 text-indigo-400" />
               </div>
-              <h3 className="text-2xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Offline Roster Sync</h3>
-              <p className="text-muted-foreground leading-relaxed max-w-md">Seamlessly upload Excel (.xlsx) or CSV files to instantly update real-time leaderboards with offline exam marks.</p>
+              <h3 className="text-2xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">Fees, Accounts & Payroll</h3>
+              <p className="text-muted-foreground leading-relaxed max-w-md">Fee vouchers, RAAST/1BILL collection, accounts statements, profit & loss and payroll in one place.</p>
             </div>
           </div>
         </div>
       </div>
       
+      {/* How it works */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 border-t border-border bg-background/50 backdrop-blur-3xl">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">How it works</h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">Three roles, one connected system.</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-card border border-border rounded-3xl p-8">
+            <h3 className="text-xl font-bold mb-3 text-foreground">Admin</h3>
+            <p className="text-muted-foreground leading-relaxed">Log in on the web portal and manage the complete branch — admissions, roster, fees, accounts, staff and reports.</p>
+          </div>
+          <div className="bg-card border border-border rounded-3xl p-8">
+            <h3 className="text-xl font-bold mb-3 text-foreground">Teacher</h3>
+            <p className="text-muted-foreground leading-relaxed">Mark attendance, upload homework, assignments and video lectures, and enter results from one place.</p>
+          </div>
+          <div className="bg-card border border-border rounded-3xl p-8">
+            <h3 className="text-xl font-bold mb-3 text-foreground">Parent</h3>
+            <p className="text-muted-foreground leading-relaxed">Log in on the web portal or the app and view only their own child's record, fees and results.</p>
+          </div>
+        </div>
+      </div>
+
       {/* Footer */}
       <footer className="border-t border-border bg-background py-12 text-center relative overflow-hidden">
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/5 blur-[120px] rounded-full pointer-events-none" />
