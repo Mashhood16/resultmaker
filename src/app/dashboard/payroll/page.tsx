@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { generatePayrollAction } from "./actions";
 import { PayslipButton } from "./payslip-button";
+import { PayrollBulkButton } from "./bulk-button";
 import { EmptyState } from "@/components/empty-state";
 import { Wallet } from "lucide-react";
 
@@ -37,6 +38,17 @@ export default async function PayrollPage({ searchParams }: { searchParams: { mo
           <input type="month" name="month" defaultValue={month} className="px-3 py-2 rounded-xl bg-card border border-border text-foreground text-sm" />
           <button type="submit" className="px-3 py-2 rounded-xl bg-accent hover:bg-accent/80 text-foreground text-sm font-medium">View</button>
         </form>
+        <PayrollBulkButton
+          month={month}
+          rows={records.map((r) => ({
+            staffName: staffById.get(r.staffId)?.name || r.staffId,
+            designation: staffById.get(r.staffId)?.designation || null,
+            baseSalary: r.baseSalary,
+            deductions: r.deductions,
+            netAmount: r.netAmount,
+            status: r.status,
+          }))}
+        />
       </div>
 
       <form action={generatePayrollAction} className="flex items-center gap-3">

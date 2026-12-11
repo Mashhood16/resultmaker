@@ -25,6 +25,28 @@ export function FeesClient({
   const [isPending, startTransition] = useTransition();
   const [toggling, setToggling] = useState<string | null>(null);
 
+  function downloadAllInvoices() {
+    const doc = new jsPDF();
+    doc.setFontSize(16);
+    doc.text("FEE INVOICES", 105, 20, { align: "center" });
+    doc.setFontSize(11);
+    doc.text(`Month: ${month}`, 20, 35);
+    doc.text(`Class: ${classId}`, 20, 45);
+    let y = 60;
+    doc.text("Student", 20, y);
+    doc.text("Amount", 120, y);
+    doc.text("Status", 170, y);
+    y += 8;
+    invoices.forEach((inv) => {
+      doc.text(inv.studentName.slice(0, 40), 20, y);
+      doc.text(inv.amount.toLocaleString(), 120, y);
+      doc.text(inv.status, 170, y);
+      y += 7;
+      if (y > 280) { doc.addPage(); y = 20; }
+    });
+    doc.save(`Invoices_${month}.pdf`);
+  }
+
   function downloadInvoice(inv: Invoice, month: string) {
     const doc = new jsPDF();
     doc.setFontSize(16);
@@ -67,10 +89,13 @@ export function FeesClient({
         <input type="hidden" name="month" value={month} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <input name="amount" type="number" step="0.01" required placeholder="Fee amount per student" className="px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm" />
-          <div className="flex items-end">
+          <div className="flex items-end gap-2">
             <button type="submit" disabled={isPending || !classId} className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 disabled:opacity-50 text-white text-sm font-semibold flex items-center gap-2">
               {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
               Generate Fees for {month}
+            </button>
+            <button type="button" onClick={downloadAllInvoices} disabled={invoices.length === 0} className="px-4 py-2.5 rounded-xl bg-accent hover:bg-accent/80 disabled:opacity-50 text-foreground text-sm font-medium flex items-center gap-2">
+              <Download className="w-4 h-4" /> All Invoices PDF
             </button>
           </div>
         </div>
