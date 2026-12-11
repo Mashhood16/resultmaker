@@ -15,7 +15,8 @@ import {
   Building2,
   ShieldCheck,
   QrCode,
-  Download
+  Download,
+  IdCard
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 
@@ -26,6 +27,7 @@ const navItems = [
   { name: "Manage Data", href: "/dashboard/uploads", icon: UploadCloud, roles: ["admin", "school", "teacher"] },
   { name: "Result Wizard", href: "/dashboard/wizard", icon: FileText, roles: ["admin", "school", "teacher"] },
   { name: "Data Export", href: "/dashboard/export", icon: Download, roles: ["admin", "school"] },
+  { name: "ID Cards", href: "/dashboard/id-cards", icon: IdCard, roles: ["admin", "school", "teacher"] },
 ];
 
 export function Sidebar({ role }: { role: string }) {
