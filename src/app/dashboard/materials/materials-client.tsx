@@ -32,6 +32,7 @@ export function MaterialsClient({
   const [externalUrl, setExternalUrl] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [isUploading, setIsUploading] = useState(false)
+  const [preview, setPreview] = useState<{ url: string; type: string; title: string } | null>(null)
 
   const allowedSubjectsForClass = selectedClass && subjectAccess[selectedClass] 
     ? subjects.filter(s => subjectAccess[selectedClass].includes(s.id))
@@ -257,15 +258,19 @@ export function MaterialsClient({
                 </div>
                 <div className="mt-4 pt-4 border-t flex items-center justify-between gap-2">
                   {mat.fileType?.startsWith('image/') && (
-                    <img src={mat.fileUrl} alt={mat.title} className="w-16 h-16 object-cover rounded-lg border border-border" />
+                    <button onClick={() => setPreview({ url: mat.fileUrl, type: mat.fileType, title: mat.title })} className="block">
+                      <img src={mat.fileUrl} alt={mat.title} className="w-16 h-16 object-cover rounded-lg border border-border hover:ring-2 hover:ring-primary" />
+                    </button>
                   )}
                   {mat.fileType === 'application/pdf' && (
-                    <iframe src={mat.fileUrl} title={mat.title} className="w-24 h-16 rounded-lg border border-border" />
+                    <button onClick={() => setPreview({ url: mat.fileUrl, type: mat.fileType, title: mat.title })} className="block">
+                      <iframe src={mat.fileUrl} title={mat.title} className="w-24 h-16 rounded-lg border border-border pointer-events-none" />
+                    </button>
                   )}
                   <div className="flex items-center gap-3 ml-auto">
-                    <a href={mat.fileUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-500 hover:underline">
+                    <button onClick={() => setPreview({ url: mat.fileUrl, type: mat.fileType, title: mat.title })} className="text-sm text-blue-500 hover:underline">
                       View
-                    </a>
+                    </button>
                     <a href={mat.fileUrl} download className="text-sm text-emerald-500 hover:underline">
                       Download
                     </a>
@@ -279,6 +284,24 @@ export function MaterialsClient({
           )}
         </div>
       </div>
+
+      {preview && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm" onClick={() => setPreview(null)}>
+          <div className="bg-card border border-border rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-auto p-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-bold text-foreground truncate">{preview.title}</h3>
+              <button onClick={() => setPreview(null)} className="text-muted-foreground hover:text-foreground text-xl leading-none">×</button>
+            </div>
+            {preview.type?.startsWith('image/') ? (
+              <img src={preview.url} alt={preview.title} className="max-w-full max-h-[75vh] mx-auto" />
+            ) : preview.type === 'application/pdf' ? (
+              <iframe src={preview.url} title={preview.title} className="w-full h-[75vh] rounded-lg border border-border" />
+            ) : (
+              <a href={preview.url} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">Open resource</a>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
