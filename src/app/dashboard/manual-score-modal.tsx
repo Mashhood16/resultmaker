@@ -72,7 +72,7 @@ export function ManualScoreModal({ isOpen, onClose, classId, subjectId, testName
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px] bg-card border-border backdrop-blur-2xl">
+      <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto bg-card border-border backdrop-blur-2xl">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-foreground">Add Record Manually</DialogTitle>
           <DialogDescription className="text-muted-foreground">

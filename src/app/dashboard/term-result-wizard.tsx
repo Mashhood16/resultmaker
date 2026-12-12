@@ -267,7 +267,7 @@ export function TermResultWizard({ role }: { role?: string }) {
                       <DialogTrigger className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-primary/50 text-primary hover:bg-primary/20 h-8 px-3">
                           + Add Subject
                       </DialogTrigger>
-                      <DialogContent className="bg-card border-border text-foreground">
+                      <DialogContent className="bg-card border-border text-foreground max-h-[90vh] overflow-y-auto">
                         <DialogHeader>
                           <DialogTitle>Add Custom Subject</DialogTitle>
                         </DialogHeader>
@@ -521,7 +521,7 @@ export function TermResultWizard({ role }: { role?: string }) {
               </Button>
 
               <Dialog open={isSelectTermsOpen} onOpenChange={setIsSelectTermsOpen}>
-                <DialogContent className="bg-card border-border text-foreground max-w-md">
+                <DialogContent className="bg-card border-border text-foreground max-w-md max-h-[90vh] overflow-y-auto">
                   <DialogHeader>
                     <DialogTitle className="text-xl">Select Terms for Report Card</DialogTitle>
                   </DialogHeader>

@@ -63,7 +63,7 @@ export function WhatsAppQueueEditButton({ id, currentMessage, currentPhone, disa
           <Edit2 className="w-4 h-4" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="bg-card border-border sm:max-w-[500px]">
+      <DialogContent className="bg-card border-border sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit Pending Message</DialogTitle>
           <DialogDescription>

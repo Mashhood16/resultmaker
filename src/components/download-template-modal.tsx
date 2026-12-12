@@ -550,7 +550,7 @@ export function DownloadTemplateModal({
       {renderTrigger()}
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="sm:max-w-md bg-card border-border shadow-2xl rounded-2xl p-6">
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto bg-card border-border shadow-2xl rounded-2xl p-6">
           <DialogHeader className="space-y-2">
             <div className="flex items-center gap-2">
               <div className="p-2 bg-primary/10 text-primary rounded-lg border border-primary/20">

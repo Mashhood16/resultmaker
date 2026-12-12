@@ -50,7 +50,7 @@ export function ExportReportModal({
 }: ExportReportModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] bg-card text-foreground border-border">
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto bg-card text-foreground border-border">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold flex items-center gap-2">
             <Printer className="w-5 h-5 text-primary" />
