@@ -561,54 +561,35 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
           pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', 0, margin + headerPdfH + 8, pdfWidth, pdfSliceH)
         }
       } else {
-        // Capture the whole report container once, then crop each student card.
-        const containerEl = exportReportRef.current!
-        const containerImg = await toPng(containerEl, { pixelRatio: 2, backgroundColor: bgHex, cacheBust: true })
-        const containerRect = containerEl.getBoundingClientRect()
-        const containerCssW = containerRect.width || containerEl.scrollWidth || 900
-        const containerCssH = containerRect.height || containerEl.scrollHeight
-        const loadedContainer = await loadImage(containerImg)
-        const scaleX = loadedContainer.naturalWidth / containerCssW
-        const scaleY = loadedContainer.naturalHeight / containerCssH
-
+        // Capture each student card (per-card capture is reliable for tall content).
+        const cardImages: string[] = []
+        for (let i = 0; i < list.length; i++) {
+          const el = document.getElementById(`roster-card-${i}`)
+          if (!el) { cardImages.push(''); continue }
+          const img = await toPng(el, { pixelRatio: 1.5, backgroundColor: bgHex, cacheBust: true })
+          cardImages.push(img)
+        }
         for (let i = 0; i < list.length; i++) {
           if (i > 0) pdf.addPage()
           pdf.setFillColor(bgHex)
           pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
           pdf.addImage(headerImg, 'PNG', 0, margin, pdfWidth, headerPdfH)
-
-          const cardEl = document.getElementById(`roster-card-${i}`)
-          if (!cardEl) continue
-          const cardRect = cardEl.getBoundingClientRect()
-          const relLeft = cardRect.left - containerRect.left
-          const relTop = cardRect.top - containerRect.top
-          const relW = cardRect.width
-          const relH = cardRect.height
-          const srcX = Math.round(relLeft * scaleX)
-          const srcY = Math.round(relTop * scaleY)
-          const srcW = Math.max(1, Math.round(relW * scaleX))
-          const srcH = Math.max(1, Math.round(relH * scaleY))
-          const cropCanvas = document.createElement('canvas')
-          cropCanvas.width = srcW
-          cropCanvas.height = srcH
-          const ctx = cropCanvas.getContext('2d')
-          if (ctx) {
-            ctx.fillStyle = bgHex
-            ctx.fillRect(0, 0, srcW, srcH)
-            ctx.drawImage(loadedContainer, srcX, srcY, srcW, srcH, 0, 0, srcW, srcH)
-          }
-          const cardPdfW = pdfWidth
-          const cardPdfH = (relH * pdfWidth) / relW
+          const imgData = cardImages[i]
+          if (!imgData) continue
+          const el = document.getElementById(`roster-card-${i}`)!
+          const elRect = el.getBoundingClientRect()
+          const cssWidth = elRect.width || el.scrollWidth || 400
+          const cssHeight = elRect.height || el.scrollHeight
+          const imgHeight = (cssHeight * pdfWidth) / cssWidth
           const availH = pdfHeight - headerPdfH - margin * 2 - 8
-          let finalW = cardPdfW
-          let finalH = cardPdfH
-          if (finalH > availH) {
-            const s = availH / finalH
-            finalW = cardPdfW * s
-            finalH = availH
+          if (imgHeight <= availH) {
+            pdf.addImage(imgData, 'PNG', 0, margin + headerPdfH + 8, pdfWidth, imgHeight)
+          } else {
+            const scale = availH / imgHeight
+            const w = pdfWidth * scale
+            const x = (pdfWidth - w) / 2
+            pdf.addImage(imgData, 'PNG', x, margin + headerPdfH + 8, w, availH)
           }
-          const x = (pdfWidth - finalW) / 2
-          pdf.addImage(cropCanvas.toDataURL('image/png'), 'PNG', x, margin + headerPdfH + 8, finalW, finalH)
         }
       }
 
