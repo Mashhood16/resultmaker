@@ -40,12 +40,11 @@ export const EXPORT_FIELDS: ExportField[] = [
   { key: 'emergencyContactRelation', label: 'Emergency Relation' },
   { key: 'allergies', label: 'Allergies' },
   { key: 'medicalNotes', label: 'Medical Notes' },
-  { key: 'remarks', label: 'Remarks' },
 ]
 
 export const BASIC_EXPORT_KEYS = [
   'registrationNumber', 'rollNumber', 'name', 'urduName', 'class', 'section',
-  'studentPhone', 'fatherName', 'fatherPhone', 'address', 'city', 'remarks',
+  'studentPhone', 'fatherName', 'fatherPhone', 'address', 'city',
 ]
 
 export function fieldLabel(key: string): string {
@@ -59,10 +58,9 @@ export const EXPORT_SECTIONS: { title: string; keys: string[] }[] = [
   { title: 'Guardian', keys: ['guardianName', 'guardianPhone', 'guardianCnic', 'guardianRelation', 'parentEmail'] },
   { title: 'Academic', keys: ['admissionDate', 'previousSchool', 'studentType'] },
   { title: 'Emergency & Medical', keys: ['emergencyContactName', 'emergencyContactPhone', 'emergencyContactRelation', 'allergies', 'medicalNotes'] },
-  { title: 'Other', keys: ['remarks'] },
 ]
 
-export const LONG_EXPORT_FIELDS = new Set(['address', 'studentEmail', 'parentEmail', 'previousSchool', 'allergies', 'medicalNotes', 'remarks', 'fatherOccupation', 'motherOccupation'])
+export const LONG_EXPORT_FIELDS = new Set(['address', 'studentEmail', 'parentEmail', 'previousSchool', 'allergies', 'medicalNotes', 'fatherOccupation', 'motherOccupation'])
 
 export function fieldValue(student: any, key: string): string {
   const v = student[key]

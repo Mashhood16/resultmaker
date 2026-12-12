@@ -360,7 +360,6 @@ export function DownloadTemplateModal({
             'Allergies': s.allergies || '',
             'Medical Notes': s.medicalNotes || '',
             'Photo URL': s.photoUrl || '',
-            'Remarks': s.remarks || '',
           }))
         } else {
           sheetData = [

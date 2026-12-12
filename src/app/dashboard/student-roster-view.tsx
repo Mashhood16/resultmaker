@@ -1131,9 +1131,6 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                       }} />
                     </div>
                   </div>
-                  <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="text-muted-foreground text-xs">Remarks</Label>
-                    <Input className="bg-card border-border text-foreground" value={editForm.remarks} onChange={e => setEditForm({...editForm, remarks: e.target.value})} />
-                  </div>
                 </div>
               </div>
 
@@ -1377,9 +1374,6 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                       }} />
                     </div>
                   </div>
-                  <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Remarks</Label>
-                    <Input value={addForm.remarks} onChange={(e) => setAddForm({...addForm, remarks: e.target.value})} />
-                  </div>
                 </div>
               )}
               <DialogFooter>
@@ -1567,7 +1561,6 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                   ['Emergency Relation', viewingStudent.emergencyContactRelation],
                   ['Allergies', viewingStudent.allergies],
                   ['Medical Notes', viewingStudent.medicalNotes],
-                  ['Remarks', viewingStudent.remarks],
                 ] as [string, any][]).filter(([label]) => detailsView === 'all' || ['Registration No.', 'Roll No.', 'Class', 'Section', 'Urdu Name', 'Gender', 'Student Phone', 'Father Name', 'Father Phone', 'Mother Name', 'Mother Phone', 'Address', 'City', 'Remarks'].includes(label)).map(([label, value]) => (
                   <div key={label} className="space-y-0.5">
                     <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{label}</div>
