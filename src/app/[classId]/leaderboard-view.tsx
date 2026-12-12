@@ -651,7 +651,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
           </div>
 
           {/* Action buttons group */}
-          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 shrink-0 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             {/* Monthly / Yearly Export Buttons */}
             {availableMonths.length > 0 && (
               <div className="flex flex-wrap gap-2">
@@ -694,7 +694,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
               )}
 
             {selectedStudents.size > 0 && (
-              <Button onClick={openReportModal} disabled={isExporting} className="bg-emerald-600 hover:bg-primary text-foreground rounded-xl shadow-lg shadow-primary/20 disabled:opacity-50 w-full sm:w-auto">
+              <Button onClick={openReportModal} disabled={isExporting} className="bg-emerald-600 hover:bg-primary text-foreground rounded-xl shadow-lg shadow-primary/20 disabled:opacity-50">
                 <Printer className="w-4 h-4 mr-2" />
                 {isExporting ? 'Generating...' : `Export Report`}
               </Button>
