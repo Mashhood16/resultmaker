@@ -562,13 +562,11 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
         }
       } else {
         // Capture each student card (per-card capture is reliable for tall content).
-        const cardImages: string[] = []
-        for (let i = 0; i < list.length; i++) {
+        const cardImages = await Promise.all(list.map(async (_, i) => {
           const el = document.getElementById(`roster-card-${i}`)
-          if (!el) { cardImages.push(''); continue }
-          const img = await toJpeg(el, { pixelRatio: 1.2, quality: 0.85, backgroundColor: bgHex, cacheBust: true })
-          cardImages.push(img)
-        }
+          if (!el) return ''
+          return await toJpeg(el, { pixelRatio: 1.2, quality: 0.85, backgroundColor: bgHex, cacheBust: true })
+        }))
         for (let i = 0; i < list.length; i++) {
           if (i > 0) pdf.addPage()
           pdf.setFillColor(bgHex)
