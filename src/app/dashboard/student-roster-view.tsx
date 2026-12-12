@@ -17,7 +17,7 @@ import * as xlsx from 'xlsx'
 import { DownloadTemplateModal } from '@/components/download-template-modal'
 import { EXPORT_FIELDS, BASIC_EXPORT_KEYS } from '@/lib/student-export-fields'
 import jsPDF from 'jspdf'
-import { toPng } from 'html-to-image'
+import { toPng, toJpeg } from 'html-to-image'
 import { compareRollNumbers } from '@/lib/sort-utils'
 
 type StudentWithClass = Student & { class: Class }
@@ -498,7 +498,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
 
       // Capture school header once; reuse on every page for branding.
       const headerEl = document.getElementById('roster-export-header')!
-      const headerImg = await toPng(headerEl, { pixelRatio: 2, backgroundColor: bgHex, cacheBust: true })
+      const headerImg = await toJpeg(headerEl, { pixelRatio: 1.2, quality: 0.9, backgroundColor: bgHex, cacheBust: true })
       const headerRect = headerEl.getBoundingClientRect()
       const headerCssW = headerRect.width || headerEl.scrollWidth || 900
       const headerCssH = headerRect.height || headerEl.scrollHeight
@@ -506,7 +506,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
 
       if (exportMode === 'combined') {
         const tableEl = document.getElementById('roster-export-combined')!
-        const tableImg = await toPng(tableEl, { pixelRatio: 2, backgroundColor: bgHex, cacheBust: true })
+        const tableImg = await toJpeg(tableEl, { pixelRatio: 1.2, quality: 0.85, backgroundColor: bgHex, cacheBust: true })
         const tableRect = tableEl.getBoundingClientRect()
         const cssWidth = tableRect.width || tableEl.scrollWidth || 900
         const cssHeight = tableRect.height || tableEl.scrollHeight
@@ -542,7 +542,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
           if (idx > 0) pdf.addPage()
           pdf.setFillColor(bgHex)
           pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
-          pdf.addImage(headerImg, 'PNG', 0, margin, pdfWidth, headerPdfH)
+          pdf.addImage(headerImg, 'JPEG', 0, margin, pdfWidth, headerPdfH)
           const { startY, endY } = slices[idx]
           const sliceCssH = endY - startY
           if (sliceCssH <= 0) continue
@@ -558,7 +558,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
             ctx.drawImage(loadedImg, 0, srcY, loadedImg.naturalWidth, srcH, 0, 0, loadedImg.naturalWidth, srcH)
           }
           const pdfSliceH = (sliceCssH * pdfWidth) / cssWidth
-          pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', 0, margin + headerPdfH + 8, pdfWidth, pdfSliceH)
+          pdf.addImage(sliceCanvas.toDataURL('image/jpeg', 0.85), 'JPEG', 0, margin + headerPdfH + 8, pdfWidth, pdfSliceH)
         }
       } else {
         // Capture each student card (per-card capture is reliable for tall content).
@@ -566,14 +566,14 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
         for (let i = 0; i < list.length; i++) {
           const el = document.getElementById(`roster-card-${i}`)
           if (!el) { cardImages.push(''); continue }
-          const img = await toPng(el, { pixelRatio: 1.5, backgroundColor: bgHex, cacheBust: true })
+          const img = await toJpeg(el, { pixelRatio: 1.2, quality: 0.85, backgroundColor: bgHex, cacheBust: true })
           cardImages.push(img)
         }
         for (let i = 0; i < list.length; i++) {
           if (i > 0) pdf.addPage()
           pdf.setFillColor(bgHex)
           pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
-          pdf.addImage(headerImg, 'PNG', 0, margin, pdfWidth, headerPdfH)
+          pdf.addImage(headerImg, 'JPEG', 0, margin, pdfWidth, headerPdfH)
           const imgData = cardImages[i]
           if (!imgData) continue
           const el = document.getElementById(`roster-card-${i}`)!
@@ -583,12 +583,12 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
           const imgHeight = (cssHeight * pdfWidth) / cssWidth
           const availH = pdfHeight - headerPdfH - margin * 2 - 8
           if (imgHeight <= availH) {
-            pdf.addImage(imgData, 'PNG', 0, margin + headerPdfH + 8, pdfWidth, imgHeight)
+            pdf.addImage(imgData, 'JPEG', 0, margin + headerPdfH + 8, pdfWidth, imgHeight)
           } else {
             const scale = availH / imgHeight
             const w = pdfWidth * scale
             const x = (pdfWidth - w) / 2
-            pdf.addImage(imgData, 'PNG', x, margin + headerPdfH + 8, w, availH)
+            pdf.addImage(imgData, 'JPEG', x, margin + headerPdfH + 8, w, availH)
           }
         }
       }
