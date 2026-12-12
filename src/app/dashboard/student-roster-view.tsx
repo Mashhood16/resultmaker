@@ -470,7 +470,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
         </div>
 
         {/* Actions row */}
-        <div className="flex flex-wrap gap-3 items-end">
+        <div className="flex flex-row gap-2 items-center">
           <input
             type="file"
             accept=".xlsx, .xls, .csv"
