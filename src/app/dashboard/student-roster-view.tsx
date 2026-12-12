@@ -1734,26 +1734,29 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                       <div style={{ fontSize: 9, color: '#475569', textTransform: 'uppercase', letterSpacing: 2, marginTop: 2, fontWeight: 600 }}>{admissionFormMode ? 'Admission Form' : 'Student Details Form'}</div>
                     </div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, textAlign: 'right' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'right' }}>
                     {admissionFormMode ? (
-                      <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: 9, color: '#475569', textTransform: 'uppercase', letterSpacing: 1.2, fontWeight: 700, marginBottom: 2 }}>Student Name</div>
-                        <div style={{ fontSize: 18, fontWeight: 800, color: '#0f172a', lineHeight: 1.1, borderBottom: '1px solid #94a3b8', minWidth: 160, paddingBottom: 2, marginLeft: 'auto' }}>&nbsp;</div>
-                        <div style={{ fontSize: 9, color: '#475569', textTransform: 'uppercase', letterSpacing: 1.2, fontWeight: 700, marginTop: 6, marginBottom: 2 }}>Class / Section / Roll No.</div>
-                        <div style={{ fontSize: 11, color: '#475569', fontWeight: 600, borderBottom: '1px solid #cbd5e1', minWidth: 200, paddingBottom: 2, marginLeft: 'auto' }}>&nbsp;</div>
-                      </div>
+                      <>
+                        <div style={{ textAlign: 'right' }}>
+                          <div style={{ fontSize: 9, color: '#475569', textTransform: 'uppercase', letterSpacing: 1.2, fontWeight: 700, marginBottom: 2 }}>Student Name</div>
+                          <div style={{ fontSize: 18, fontWeight: 800, color: '#0f172a', lineHeight: 1.1, borderBottom: '1px solid #94a3b8', minWidth: 160, paddingBottom: 2, marginLeft: 'auto' }}>&nbsp;</div>
+                        </div>
+                        <div style={{ height: 72, width: 60, border: '1px dashed #94a3b8', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 8, color: '#64748b', textAlign: 'center', padding: 4, lineHeight: 1.1, flexShrink: 0 }}>add passport size image here</div>
+                      </>
                     ) : (
                       <>
-                        {s.photoUrl && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={s.photoUrl} alt="student" crossOrigin="anonymous" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} style={{ height: 64, width: 52, objectFit: 'cover', borderRadius: 6, border: '1px solid #cbd5e1', flexShrink: 0 }} />
-                        )}
-                        <div>
+                        <div style={{ textAlign: 'right' }}>
                           <div style={{ fontSize: 18, fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>{s.name}</div>
                           <div style={{ fontSize: 11, color: '#475569', fontWeight: 600, marginTop: 3 }}>
                             {[(s as any).class?.name ? `Class ${(s as any).class?.name}` : null, (s as any).section ? `Section ${(s as any).section}` : null, (s as any).rollNumber ? `Roll No. ${(s as any).rollNumber}` : null].filter(Boolean).join('   |   ')}
                           </div>
                         </div>
+                        {s.photoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={s.photoUrl} alt="student" crossOrigin="anonymous" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} style={{ height: 72, width: 60, objectFit: 'cover', borderRadius: 6, border: '1px solid #cbd5e1', flexShrink: 0 }} />
+                        ) : (
+                          <div style={{ height: 72, width: 60, border: '1px dashed #94a3b8', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 8, color: '#64748b', textAlign: 'center', padding: 4, lineHeight: 1.1, flexShrink: 0 }}>add passport size image here</div>
+                        )}
                       </>
                     )}
                   </div>
