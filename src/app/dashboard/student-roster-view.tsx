@@ -806,12 +806,26 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
               Add one student or upload a roster file.
             </DialogDescription>
           </DialogHeader>
-          <Tabs value={addTab} onValueChange={(v) => setAddTab(v as 'single' | 'bulk')}>
-            <TabsList className="w-full">
-              <TabsTrigger value="single" className="flex-1">Single student</TabsTrigger>
-              <TabsTrigger value="bulk" className="flex-1">Bulk upload</TabsTrigger>
-            </TabsList>
-            <TabsContent value="single" className="space-y-4 pt-4">
+          <div className="flex gap-2 mb-4">
+            <Button
+              type="button"
+              variant={addTab === 'single' ? 'default' : 'outline'}
+              className="flex-1"
+              onClick={() => setAddTab('single')}
+            >
+              Single student
+            </Button>
+            <Button
+              type="button"
+              variant={addTab === 'bulk' ? 'default' : 'outline'}
+              className="flex-1"
+              onClick={() => setAddTab('bulk')}
+            >
+              Bulk upload
+            </Button>
+          </div>
+          {addTab === 'single' ? (
+            <div className="space-y-4">
               {addStep === 1 ? (
                 <div className="space-y-4">
                   <div className="space-y-2">
@@ -854,8 +868,9 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                   </DialogFooter>
                 </div>
               )}
-            </TabsContent>
-            <TabsContent value="bulk" className="space-y-4 pt-4">
+            </div>
+          ) : (
+            <div className="space-y-4">
               <div className="space-y-2">
                 <Label>Class (optional, uses file&apos;s Class column if empty)</Label>
                 <Select value={selectedClass || 'auto'} onValueChange={(v) => setSelectedClass(v === 'auto' ? '' : (v ?? ''))}>
@@ -888,8 +903,8 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 />
               </div>
               <p className="text-xs text-muted-foreground">Accepts .xlsx, .xls, .csv</p>
-            </TabsContent>
-          </Tabs>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>
