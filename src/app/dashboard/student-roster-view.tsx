@@ -1727,8 +1727,10 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, textAlign: 'right' }}>
                     {admissionFormMode ? (
                       <div style={{ textAlign: 'right' }}>
+                        <div style={{ fontSize: 9, color: '#475569', textTransform: 'uppercase', letterSpacing: 1.2, fontWeight: 700, marginBottom: 2 }}>Student Name</div>
                         <div style={{ fontSize: 18, fontWeight: 800, color: '#0f172a', lineHeight: 1.1, borderBottom: '1px solid #94a3b8', minWidth: 160, paddingBottom: 2, marginLeft: 'auto' }}>&nbsp;</div>
-                        <div style={{ fontSize: 11, color: '#475569', fontWeight: 600, marginTop: 6, borderBottom: '1px solid #cbd5e1', minWidth: 200, paddingBottom: 2, marginLeft: 'auto' }}>&nbsp;</div>
+                        <div style={{ fontSize: 9, color: '#475569', textTransform: 'uppercase', letterSpacing: 1.2, fontWeight: 700, marginTop: 6, marginBottom: 2 }}>Class / Section / Roll No.</div>
+                        <div style={{ fontSize: 11, color: '#475569', fontWeight: 600, borderBottom: '1px solid #cbd5e1', minWidth: 200, paddingBottom: 2, marginLeft: 'auto' }}>&nbsp;</div>
                       </div>
                     ) : (
                       <>
