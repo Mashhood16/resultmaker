@@ -120,7 +120,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
      const [isAddStudentOpen, setIsAddStudentOpen] = useState(false)
    const [isExportOpen, setIsExportOpen] = useState(false)
    const [exportMode, setExportMode] = useState<'combined' | 'detailed'>('combined')
-   const [exportPreset, setExportPreset] = useState<'basic' | 'custom'>('basic')
+   const [exportPreset, setExportPreset] = useState<'basic' | 'all' | 'custom'>('basic')
    const [exportFields, setExportFields] = useState<string[]>(['name', 'rollNumber', 'class', 'section', 'studentPhone', 'fatherName', 'fatherPhone'])
    const [exportClasses, setExportClasses] = useState<string[]>([])
    const [exportSection, setExportSection] = useState('')
@@ -1226,14 +1226,18 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
             <div className="space-y-1">
               <Label className="text-xs font-semibold uppercase text-muted-foreground">Mode</Label>
               <div className="flex gap-2">
-                <Button type="button" size="sm" variant={exportMode === 'combined' ? 'default' : 'outline'} onClick={() => setExportMode('combined')}>Combined (table)</Button>
-                <Button type="button" size="sm" variant={exportMode === 'detailed' ? 'default' : 'outline'} onClick={() => setExportMode('detailed')}>One per page (detailed)</Button>
+                <Button type="button" size="sm" variant={exportMode === 'combined' ? 'default' : 'outline'} onClick={() => { setExportMode('combined'); setExportPreset('basic'); setExportFields([...BASIC_EXPORT_KEYS]) }}>Combined (table)</Button>
+                <Button type="button" size="sm" variant={exportMode === 'detailed' ? 'default' : 'outline'} onClick={() => { setExportMode('detailed'); setExportPreset('all'); setExportFields(EXPORT_FIELDS.map(f => f.key)) }}>One per page (detailed)</Button>
               </div>
             </div>
             <div className="space-y-1">
               <Label className="text-xs font-semibold uppercase text-muted-foreground">Fields</Label>
               <div className="flex gap-2 mb-2">
-                <Button type="button" size="sm" variant={exportPreset === 'basic' ? 'default' : 'outline'} onClick={() => { setExportPreset('basic'); setExportFields([...BASIC_EXPORT_KEYS]) }}>Basic</Button>
+                {exportMode === 'combined' ? (
+                  <Button type="button" size="sm" variant={exportPreset === 'basic' ? 'default' : 'outline'} onClick={() => { setExportPreset('basic'); setExportFields([...BASIC_EXPORT_KEYS]) }}>Basic</Button>
+                ) : (
+                  <Button type="button" size="sm" variant={exportPreset === 'all' ? 'default' : 'outline'} onClick={() => { setExportPreset('all'); setExportFields(EXPORT_FIELDS.map(f => f.key)) }}>All details</Button>
+                )}
                 <Button type="button" size="sm" variant={exportPreset === 'custom' ? 'default' : 'outline'} onClick={() => setExportPreset('custom')}>Custom</Button>
               </div>
               {exportPreset === 'custom' && (
@@ -1284,7 +1288,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
           </div>
           <DialogFooter>
             <Button onClick={() => {
-              const keys = exportPreset === 'basic' ? BASIC_EXPORT_KEYS : exportFields
+              const keys = exportPreset === 'basic' ? BASIC_EXPORT_KEYS : exportPreset === 'all' ? EXPORT_FIELDS.map(f => f.key) : exportFields
               const params = new URLSearchParams()
               params.set('mode', exportMode)
               params.set('fields', keys.join(','))

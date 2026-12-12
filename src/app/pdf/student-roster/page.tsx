@@ -21,9 +21,10 @@ export default async function StudentRosterPDFPage({ searchParams }: { searchPar
   const schoolName = school?.name || 'SCHOOL'
 
   const fieldsParam = typeof searchParams.fields === 'string' ? searchParams.fields : ''
-  const selectedKeys = parseList(fieldsParam)
-  const fields = selectedKeys.length ? selectedKeys : ['name', 'rollNumber', 'class', 'section']
   const mode = (typeof searchParams.mode === 'string' ? searchParams.mode : 'combined') as 'combined' | 'detailed'
+  const selectedKeys = parseList(fieldsParam)
+  const defaultKeys = mode === 'detailed' ? EXPORT_FIELDS.map(f => f.key) : ['name', 'rollNumber', 'class', 'section']
+  const fields = selectedKeys.length ? selectedKeys : defaultKeys
 
   const classFilter = parseList(typeof searchParams.classes === 'string' ? searchParams.classes : undefined)
   const sectionFilter = typeof searchParams.section === 'string' ? searchParams.section.trim() : ''
