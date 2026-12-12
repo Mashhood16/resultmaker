@@ -57,6 +57,30 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
   
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  async function uploadStudentPhoto(file: File): Promise<string | null> {
+    return new Promise((resolve) => {
+      const reader = new FileReader()
+      reader.onload = async () => {
+        const dataUrl = reader.result as string
+        try {
+          const res = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: dataUrl }) })
+          const json = await res.json()
+          if (res.ok && json?.url) {
+            resolve(json.url)
+          } else {
+            toast.error(json?.error || 'Photo upload failed')
+            resolve(null)
+          }
+        } catch {
+          toast.error('Photo upload failed')
+          resolve(null)
+        }
+      }
+      reader.onerror = () => { toast.error('Could not read file'); resolve(null) }
+      reader.readAsDataURL(file)
+    })
+  }
+
   const filteredStudents = [...students].filter(s => {
     const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                           (s.rollNumber || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -477,7 +501,8 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
         }
         return false
       }
-      const found = await waitForEl('#roster-export-header')
+      const waitSelector = exportMode === 'combined' ? '#roster-export-header' : '#roster-card-0'
+      const found = await waitForEl(waitSelector)
       if (!found) throw new Error('Export report did not render in time')
 
       const JsPDFConstructor = typeof jsPDF === 'function' ? jsPDF : (window as any).jspdf?.jsPDF || (jsPDF as any).jsPDF
@@ -497,13 +522,17 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
         img.src = src
       })
 
-      // Capture school header once; reuse on every page for branding.
-      const headerEl = document.getElementById('roster-export-header')!
-      const headerImg = await toJpeg(headerEl, { pixelRatio: 1, quality: 0.85, backgroundColor: bgHex, cacheBust: true })
-      const headerRect = headerEl.getBoundingClientRect()
-      const headerCssW = headerRect.width || headerEl.scrollWidth || 900
-      const headerCssH = headerRect.height || headerEl.scrollHeight
-      const headerPdfH = (headerCssH * pdfWidth) / headerCssW
+      // Capture school header once for combined mode; detailed cards include branding.
+      let headerImg: string | null = null
+      let headerPdfH = 0
+      if (exportMode === 'combined') {
+        const headerEl = document.getElementById('roster-export-header')!
+        headerImg = await toJpeg(headerEl, { pixelRatio: 1, quality: 0.85, backgroundColor: bgHex, cacheBust: true })
+        const headerRect = headerEl.getBoundingClientRect()
+        const headerCssW = headerRect.width || headerEl.scrollWidth || 900
+        const headerCssH = headerRect.height || headerEl.scrollHeight
+        headerPdfH = (headerCssH * pdfWidth) / headerCssW
+      }
 
       if (exportMode === 'combined') {
         const tableEl = document.getElementById('roster-export-combined')!
@@ -543,7 +572,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
           if (idx > 0) pdf.addPage()
           pdf.setFillColor(bgHex)
           pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
-          pdf.addImage(headerImg, 'JPEG', 0, margin, pdfWidth, headerPdfH)
+          if (headerImg) pdf.addImage(headerImg, 'JPEG', 0, margin, pdfWidth, headerPdfH)
           const { startY, endY } = slices[idx]
           const sliceCssH = endY - startY
           if (sliceCssH <= 0) continue
@@ -572,7 +601,6 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
           if (i > 0) pdf.addPage()
           pdf.setFillColor(bgHex)
           pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
-          pdf.addImage(headerImg, 'JPEG', 0, margin, pdfWidth, headerPdfH)
           const imgData = cardImages[i]
           if (!imgData) continue
           const el = document.getElementById(`roster-card-${i}`)!
@@ -580,14 +608,14 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
           const cssWidth = elRect.width || el.scrollWidth || 400
           const cssHeight = elRect.height || el.scrollHeight
           const imgHeight = (cssHeight * pdfWidth) / cssWidth
-          const availH = pdfHeight - headerPdfH - margin * 2 - 8
+          const availH = pdfHeight - margin * 2
           if (imgHeight <= availH) {
-            pdf.addImage(imgData, 'JPEG', 0, margin + headerPdfH + 8, pdfWidth, imgHeight)
+            pdf.addImage(imgData, 'JPEG', 0, margin, pdfWidth, imgHeight)
           } else {
             const scale = availH / imgHeight
             const w = pdfWidth * scale
             const x = (pdfWidth - w) / 2
-            pdf.addImage(imgData, 'JPEG', x, margin + headerPdfH + 8, w, availH)
+            pdf.addImage(imgData, 'JPEG', x, margin, w, availH)
           }
         }
       }
@@ -1088,8 +1116,20 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                   <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="text-muted-foreground text-xs">Medical notes</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.medicalNotes} onChange={e => setEditForm({...editForm, medicalNotes: e.target.value})} />
                   </div>
-                  <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="text-muted-foreground text-xs">Photo URL</Label>
-                    <Input className="bg-card border-border text-foreground" value={editForm.photoUrl} onChange={e => setEditForm({...editForm, photoUrl: e.target.value})} />
+                  <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="text-muted-foreground text-xs">Student Photo</Label>
+                    <div className="flex items-center gap-3">
+                      {editForm.photoUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={editForm.photoUrl} alt="student" style={{ height: 56, width: 56, objectFit: 'cover', borderRadius: 6, border: '1px solid #cbd5e1' }} />
+                      )}
+                      <input type="file" accept="image/*" onChange={async (e) => {
+                        const file = e.target.files?.[0]
+                        if (!file) return
+                        const url = await uploadStudentPhoto(file)
+                        if (url) setEditForm(prev => ({ ...prev, photoUrl: url }))
+                        e.target.value = ''
+                      }} />
+                    </div>
                   </div>
                   <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="text-muted-foreground text-xs">Remarks</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.remarks} onChange={e => setEditForm({...editForm, remarks: e.target.value})} />
@@ -1322,8 +1362,20 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                   <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Medical notes</Label>
                     <Input value={addForm.medicalNotes} onChange={(e) => setAddForm({...addForm, medicalNotes: e.target.value})} />
                   </div>
-                  <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Photo URL</Label>
-                    <Input value={addForm.photoUrl} onChange={(e) => setAddForm({...addForm, photoUrl: e.target.value})} />
+                  <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Student Photo</Label>
+                    <div className="flex items-center gap-3">
+                      {addForm.photoUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={addForm.photoUrl} alt="student" style={{ height: 56, width: 56, objectFit: 'cover', borderRadius: 6, border: '1px solid #cbd5e1' }} />
+                      )}
+                      <input type="file" accept="image/*" onChange={async (e) => {
+                        const file = e.target.files?.[0]
+                        if (!file) return
+                        const url = await uploadStudentPhoto(file)
+                        if (url) setAddForm(prev => ({ ...prev, photoUrl: url }))
+                        e.target.value = ''
+                      }} />
+                    </div>
                   </div>
                   <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Remarks</Label>
                     <Input value={addForm.remarks} onChange={(e) => setAddForm({...addForm, remarks: e.target.value})} />
@@ -1515,7 +1567,6 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                   ['Emergency Relation', viewingStudent.emergencyContactRelation],
                   ['Allergies', viewingStudent.allergies],
                   ['Medical Notes', viewingStudent.medicalNotes],
-                  ['Photo URL', viewingStudent.photoUrl],
                   ['Remarks', viewingStudent.remarks],
                 ] as [string, any][]).filter(([label]) => detailsView === 'all' || ['Registration No.', 'Roll No.', 'Class', 'Section', 'Urdu Name', 'Gender', 'Student Phone', 'Father Name', 'Father Phone', 'Mother Name', 'Mother Phone', 'Address', 'City', 'Remarks'].includes(label)).map(([label, value]) => (
                   <div key={label} className="space-y-0.5">
@@ -1535,17 +1586,19 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
           ref={exportReportRef}
           style={{ position: 'fixed', left: '-10000px', top: 0, width: 900, background: '#ffffff', padding: 24, fontFamily: 'Inter, sans-serif' }}
         >
-          <div id="roster-export-header" style={{ display: 'flex', alignItems: 'center', gap: 16, borderBottom: '2px solid #1e293b', paddingBottom: 12, marginBottom: 16, paddingLeft: 16, paddingRight: 16 }}>
-            {school?.logoUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={school.logoUrl} alt="logo" crossOrigin="anonymous" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} style={{ height: 64, width: 64, objectFit: 'contain', borderRadius: '50%', border: '2px solid #cbd5e1', flexShrink: 0 }} />
-            )}
-            <div style={{ flex: 1, textAlign: 'center' }}>
-              <div style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>{school?.name || 'SCHOOL'}</div>
-              <div style={{ fontSize: 12, color: '#475569', textTransform: 'uppercase', letterSpacing: 3, marginTop: 2, fontWeight: 600 }}>{exportMode === 'detailed' ? 'Student Details Form' : 'Student Roster'}</div>
+          {exportMode === 'combined' && (
+            <div id="roster-export-header" style={{ display: 'flex', alignItems: 'center', gap: 16, borderBottom: '2px solid #1e293b', paddingBottom: 12, marginBottom: 16, paddingLeft: 16, paddingRight: 16 }}>
+              {school?.logoUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={school.logoUrl} alt="logo" crossOrigin="anonymous" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} style={{ height: 64, width: 64, objectFit: 'contain', borderRadius: '50%', border: '2px solid #cbd5e1', flexShrink: 0 }} />
+              )}
+              <div style={{ flex: 1, textAlign: 'center' }}>
+                <div style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>{school?.name || 'SCHOOL'}</div>
+                <div style={{ fontSize: 12, color: '#475569', textTransform: 'uppercase', letterSpacing: 3, marginTop: 2, fontWeight: 600 }}>Student Roster</div>
+              </div>
+              {school?.logoUrl && <div style={{ width: 64, flexShrink: 0 }} />}
             </div>
-            {school?.logoUrl && <div style={{ width: 64, flexShrink: 0 }} />}
-          </div>
+          )}
 
           {exportMode === 'combined' ? (
             <div id="roster-export-combined">
@@ -1598,12 +1651,27 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                 id={`roster-card-${idx}`}
                 style={{ border: '1px solid #94a3b8', borderRadius: 6, padding: 16, marginBottom: 16, background: '#ffffff' }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, paddingBottom: 10, borderBottom: '2px solid #1e293b' }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: 2 }}>Student Details Form</div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: 18, fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>{s.name}</div>
-                    <div style={{ fontSize: 11, color: '#475569', fontWeight: 600, marginTop: 3 }}>
-                      {[(s as any).class?.name ? `Class ${(s as any).class?.name}` : null, (s as any).section ? `Section ${(s as any).section}` : null, (s as any).rollNumber ? `Roll No. ${(s as any).rollNumber}` : null].filter(Boolean).join('   |   ')}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, paddingBottom: 10, borderBottom: '2px solid #1e293b', gap: 12 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
+                    {school?.logoUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={school.logoUrl} alt="logo" crossOrigin="anonymous" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} style={{ height: 44, width: 44, objectFit: 'contain', borderRadius: '50%', border: '1px solid #cbd5e1', flexShrink: 0 }} />
+                    )}
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 13, fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>{school?.name || 'SCHOOL'}</div>
+                      <div style={{ fontSize: 9, color: '#475569', textTransform: 'uppercase', letterSpacing: 2, marginTop: 2, fontWeight: 600 }}>Student Details Form</div>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, textAlign: 'right' }}>
+                    {s.photoUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={s.photoUrl} alt="student" crossOrigin="anonymous" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} style={{ height: 64, width: 52, objectFit: 'cover', borderRadius: 6, border: '1px solid #cbd5e1', flexShrink: 0 }} />
+                    )}
+                    <div>
+                      <div style={{ fontSize: 18, fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>{s.name}</div>
+                      <div style={{ fontSize: 11, color: '#475569', fontWeight: 600, marginTop: 3 }}>
+                        {[(s as any).class?.name ? `Class ${(s as any).class?.name}` : null, (s as any).section ? `Section ${(s as any).section}` : null, (s as any).rollNumber ? `Roll No. ${(s as any).rollNumber}` : null].filter(Boolean).join('   |   ')}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1626,36 +1694,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                   return (
                     <div key={section.title} style={{ marginBottom: 12 }}>
                       <div style={{ fontSize: 11, fontWeight: 700, color: '#ffffff', background: '#374151', padding: '6px 10px', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 0 }}>{section.title.toUpperCase()}</div>
-                      {isOther ? (
-                        <div style={{ display: 'flex', border: '1px solid #94a3b8', borderTop: 'none' }}>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            {rows.map((row, ri) => {
-                              const cols = row.length === 2 ? '150px 1fr 150px 1fr' : '150px 1fr'
-                              return (
-                                <div key={ri} style={{ display: 'grid', gridTemplateColumns: cols, borderBottom: ri < rows.length - 1 ? '1px solid #cbd5e1' : 'none' }}>
-                                  {row.map(({ k, v }, ci) => {
-                                    const label = EXPORT_FIELDS.find(f => f.key === k)?.label || k
-                                    const isEmpty = v == null
-                                    const display = isEmpty ? '[ - ]' : v
-                                    return (
-                                      <Fragment key={k}>
-                                        <div style={{ padding: '6px 10px', background: '#f1f5f9', fontWeight: 700, fontSize: 10, color: '#1e293b', textTransform: 'uppercase', borderRight: '1px solid #cbd5e1', display: 'flex', alignItems: 'center' }}>{label}</div>
-                                        <div style={{ padding: '6px 10px', fontSize: 12, color: isEmpty ? '#94a3b8' : '#0f172a', fontStyle: isEmpty ? 'italic' : 'normal', borderRight: (row.length === 2 && ci === 0) ? '1px solid #cbd5e1' : 'none' }}>{display}</div>
-                                      </Fragment>
-                                    )
-                                  })}
-                                </div>
-                              )
-                            })}
-                          </div>
-                          <div style={{ width: 150, borderLeft: '1px solid #94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 10 }}>
-                            <div style={{ border: '2px dotted #94a3b8', width: 120, height: 150, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontSize: 9, color: '#64748b', fontWeight: 700, textTransform: 'uppercase', lineHeight: 1.3, padding: 4 }}>
-                              Affix<br />Passport<br />Size Photo<br />Here
-                            </div>
-                          </div>
-                        </div>
-                      ) : (
-                        <div style={{ border: '1px solid #94a3b8', borderTop: 'none' }}>
+                      <div style={{ border: '1px solid #94a3b8', borderTop: 'none' }}>
                           {rows.map((row, ri) => {
                             const cols = row.length === 2 ? '150px 1fr 150px 1fr' : '150px 1fr'
                             return (
@@ -1675,7 +1714,6 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                             )
                           })}
                         </div>
-                      )}
                     </div>
                   )
                 })}
