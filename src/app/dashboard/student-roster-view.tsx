@@ -1535,15 +1535,16 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
           ref={exportReportRef}
           style={{ position: 'fixed', left: '-10000px', top: 0, width: 900, background: '#ffffff', padding: 24, fontFamily: 'Inter, sans-serif' }}
         >
-          <div id="roster-export-header" style={{ display: 'flex', alignItems: 'center', gap: 16, borderBottom: '2px solid #1e293b', paddingBottom: 12, marginBottom: 16 }}>
+          <div id="roster-export-header" style={{ display: 'flex', alignItems: 'center', gap: 16, borderBottom: '2px solid #1e293b', paddingBottom: 12, marginBottom: 16, paddingLeft: 16, paddingRight: 16 }}>
             {school?.logoUrl && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={school.logoUrl} alt="logo" crossOrigin="anonymous" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} style={{ height: 64, width: 64, objectFit: 'contain', borderRadius: '50%', border: '2px solid #cbd5e1' }} />
+              <img src={school.logoUrl} alt="logo" crossOrigin="anonymous" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} style={{ height: 64, width: 64, objectFit: 'contain', borderRadius: '50%', border: '2px solid #cbd5e1', flexShrink: 0 }} />
             )}
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: 1, textAlign: 'center' }}>
               <div style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>{school?.name || 'SCHOOL'}</div>
               <div style={{ fontSize: 12, color: '#475569', textTransform: 'uppercase', letterSpacing: 3, marginTop: 2, fontWeight: 600 }}>{exportMode === 'detailed' ? 'Student Details Form' : 'Student Roster'}</div>
             </div>
+            {school?.logoUrl && <div style={{ width: 64, flexShrink: 0 }} />}
           </div>
 
           {exportMode === 'combined' ? (
