@@ -63,8 +63,7 @@ export default async function StudentRosterPDFPage({ searchParams }: { searchPar
       <style dangerouslySetInnerHTML={{ __html: `
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
         @media print {
-          @page { margin: 0; size: A4 portrait; }
-          @media print { .print-container { padding: 12mm; } }
+          @page { margin: 12mm; size: A4 portrait; }
           body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: white !important; }
           .no-print { display: none !important; }
           .page-break { page-break-after: always; }
