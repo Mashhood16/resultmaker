@@ -755,7 +755,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 <Label className="text-muted-foreground">Urdu Name</Label>
                 <Input className="bg-background border-border text-foreground" value={editForm.urduName} onChange={e => setEditForm({...editForm, urduName: e.target.value})} dir="rtl" />
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 [&>*]:min-w-0">
+              <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.75rem' }}>
                 <div className="space-y-2">
                   <Label className="text-muted-foreground">Roll Number</Label>
                   <Input className="bg-background border-border text-foreground" value={editForm.rollNumber} onChange={e => setEditForm({...editForm, rollNumber: e.target.value})} />
@@ -808,7 +808,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
               <div className="pt-2 border-t border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Personal & contact</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 [&>*]:min-w-0">
+                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Gender</Label>
                     <select className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm" value={editForm.gender} onChange={e => setEditForm({...editForm, gender: e.target.value})}>
                       <option value="">-</option><option>Male</option><option>Female</option><option>Other</option>
@@ -835,7 +835,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Student email</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.studentEmail} onChange={e => setEditForm({...editForm, studentEmail: e.target.value})} />
                   </div>
-                  <div className="space-y-1 col-span-2"><Label className="text-muted-foreground text-xs">Address</Label>
+                  <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="text-muted-foreground text-xs">Address</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.address} onChange={e => setEditForm({...editForm, address: e.target.value})} />
                   </div>
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">City</Label>
@@ -846,7 +846,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
               <div className="pt-2 border-t border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Parent / guardian</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 [&>*]:min-w-0">
+                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Father occupation</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.fatherOccupation} onChange={e => setEditForm({...editForm, fatherOccupation: e.target.value})} />
                   </div>
@@ -874,7 +874,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Guardian relation</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.guardianRelation} onChange={e => setEditForm({...editForm, guardianRelation: e.target.value})} />
                   </div>
-                  <div className="space-y-1 col-span-2"><Label className="text-muted-foreground text-xs">Parent email</Label>
+                  <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="text-muted-foreground text-xs">Parent email</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.parentEmail} onChange={e => setEditForm({...editForm, parentEmail: e.target.value})} />
                   </div>
                 </div>
@@ -882,7 +882,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
               <div className="pt-2 border-t border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Academic</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 [&>*]:min-w-0">
+                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Admission date</Label>
                     <Input type="date" className="bg-card border-border text-foreground" value={editForm.admissionDate} onChange={e => setEditForm({...editForm, admissionDate: e.target.value})} />
                   </div>
@@ -899,7 +899,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
               <div className="pt-2 border-t border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Emergency & medical</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 [&>*]:min-w-0">
+                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Emergency contact name</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.emergencyContactName} onChange={e => setEditForm({...editForm, emergencyContactName: e.target.value})} />
                   </div>
@@ -912,13 +912,13 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Allergies</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.allergies} onChange={e => setEditForm({...editForm, allergies: e.target.value})} />
                   </div>
-                  <div className="space-y-1 col-span-2"><Label className="text-muted-foreground text-xs">Medical notes</Label>
+                  <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="text-muted-foreground text-xs">Medical notes</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.medicalNotes} onChange={e => setEditForm({...editForm, medicalNotes: e.target.value})} />
                   </div>
-                  <div className="space-y-1 col-span-2"><Label className="text-muted-foreground text-xs">Photo URL</Label>
+                  <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="text-muted-foreground text-xs">Photo URL</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.photoUrl} onChange={e => setEditForm({...editForm, photoUrl: e.target.value})} />
                   </div>
-                  <div className="space-y-1 col-span-2"><Label className="text-muted-foreground text-xs">Remarks</Label>
+                  <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="text-muted-foreground text-xs">Remarks</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.remarks} onChange={e => setEditForm({...editForm, remarks: e.target.value})} />
                   </div>
                 </div>
