@@ -651,7 +651,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
           </div>
 
           {/* Action buttons group */}
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-nowrap items-center gap-2 shrink-0 overflow-x-auto">
             {/* Monthly / Yearly Export Buttons */}
             {availableMonths.length > 0 && (
               <div className="flex flex-wrap gap-2">
@@ -663,7 +663,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                       topStudents={top3Students.map(s => ({ name: s.name, percentage: s.percentage, rank: s.rank }))}
                       buttonLabel={
                         <>
-                          <Award className="w-4 h-4 mr-2" />
+                          <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-2" />
                           {selectedSubjectName ? `${selectedSubjectName} Top 3` : 'Subject Top 3'}
                         </>
                       }
@@ -677,7 +677,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                       topStudents={overallMonthlyTop3}
                       buttonLabel={
                         <>
-                          <Trophy className="w-4 h-4 mr-2" />
+                          <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-2" />
                           Overall Top 3
                         </>
                       }
@@ -694,8 +694,8 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
               )}
 
             {selectedStudents.size > 0 && (
-              <Button onClick={openReportModal} disabled={isExporting} className="bg-emerald-600 hover:bg-primary text-foreground rounded-xl shadow-lg shadow-primary/20 disabled:opacity-50">
-                <Printer className="w-4 h-4 mr-2" />
+              <Button onClick={openReportModal} disabled={isExporting} className="bg-emerald-600 hover:bg-primary text-foreground rounded-xl shadow-lg shadow-primary/20 disabled:opacity-50 text-xs sm:text-sm px-2 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap">
+                <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-2" />
                 {isExporting ? 'Generating...' : `Export Report`}
               </Button>
             )}
