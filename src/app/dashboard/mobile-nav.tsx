@@ -126,12 +126,12 @@ export function MobileNav({ role, disabledFeatures = [] }: { role: string; disab
                     key={item.name}
                     href={item.href}
                     onClick={() => setOpen(false)}
-                    className={`flex flex-col items-center gap-1 p-3 rounded-xl text-xs font-medium transition-colors ${
+                    className={`flex flex-col items-center justify-center gap-1 p-3 rounded-xl text-xs font-medium text-center transition-colors ${
                       isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
                     }`}
                   >
-                    <item.icon className="w-5 h-5" />
-                    {item.name}
+                    <item.icon className="w-5 h-5 shrink-0" />
+                    <span className="text-center leading-tight break-words">{item.name}</span>
                   </Link>
                 );
               })}
