@@ -1430,10 +1430,9 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
             </div>
           </div>
           <DialogFooter>
-            <Button onClick={handleExportPDF} disabled={isExporting}>
-              {isExporting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-              Generate PDF
-            </Button>
+            <button type="button" ref={(el) => { if (el) el.onclick = (e) => { e.preventDefault(); handleExportPDF() } }} disabled={isExporting} className="px-3 py-2 bg-blue-600 text-white rounded">
+              {isExporting ? 'Loading...' : 'Generate PDF'}
+            </button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
