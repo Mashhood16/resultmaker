@@ -15,11 +15,12 @@ import { toast } from 'sonner'
 import { Student, Class } from '@prisma/client'
 import * as xlsx from 'xlsx'
 import { DownloadTemplateModal } from '@/components/download-template-modal'
+import { EXPORT_FIELDS, BASIC_EXPORT_KEYS } from '@/lib/student-export-fields'
 import { compareRollNumbers } from '@/lib/sort-utils'
 
 type StudentWithClass = Student & { class: Class }
 
-export function StudentRosterView({ initialStudents, role }: { initialStudents: StudentWithClass[], role?: string }) {
+export function StudentRosterView({ initialStudents, role, school }: { initialStudents: StudentWithClass[], role?: string, school?: { name: string; logoUrl?: string | null } }) {
   const [students, setStudents] = useState(initialStudents)
   const [searchQuery, setSearchQuery] = useState('')
   const [isUploading, setIsUploading] = useState(false)
@@ -40,7 +41,8 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
   // Editing
   const [editingStudent, setEditingStudent] = useState<StudentWithClass | null>(null)
-  const [viewingStudent, setViewingStudent] = useState<StudentWithClass | null>(null)
+     const [viewingStudent, setViewingStudent] = useState<StudentWithClass | null>(null)
+   const [detailsView, setDetailsView] = useState<'basic' | 'all'>('all')
   const [editForm, setEditForm] = useState({
     name: '', urduName: '', registrationNumber: '', rollNumber: '', section: '', studyGroup: '', fatherName: '', fatherPhone: '', fatherCnic: '',
     gender: '', dateOfBirth: '', bloodGroup: '', studentCnic: '', religion: '', nationality: '', studentPhone: '', studentEmail: '', address: '', city: '',
@@ -115,7 +117,15 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
     }
   }
 
-  const [isAddStudentOpen, setIsAddStudentOpen] = useState(false)
+     const [isAddStudentOpen, setIsAddStudentOpen] = useState(false)
+   const [isExportOpen, setIsExportOpen] = useState(false)
+   const [exportMode, setExportMode] = useState<'combined' | 'detailed'>('combined')
+   const [exportPreset, setExportPreset] = useState<'basic' | 'custom'>('basic')
+   const [exportFields, setExportFields] = useState<string[]>(['name', 'rollNumber', 'class', 'section', 'studentPhone', 'fatherName', 'fatherPhone'])
+   const [exportClasses, setExportClasses] = useState<string[]>([])
+   const [exportSection, setExportSection] = useState('')
+   const [exportRolls, setExportRolls] = useState('')
+   const [exportStudentId, setExportStudentId] = useState('')
   const [addTab, setAddTab] = useState<'single' | 'bulk'>('single')
   const [singleTab, setSingleTab] = useState<'basic' | 'contact' | 'parent' | 'academic' | 'medical'>('basic')
   const emptyAddForm = {
@@ -525,6 +535,14 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
           >
             <Users className="w-4 h-4 mr-2" />
             Add Students
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => setIsExportOpen(true)}
+            className="font-bold whitespace-nowrap h-10"
+          >
+            <Download className="w-4 h-4 mr-2" />
+            Export PDF
           </Button>
         </div>
       </div>
@@ -1197,6 +1215,92 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
         </DialogContent>
       </Dialog>
 
+      {/* Export PDF dialog */}
+      <Dialog open={isExportOpen} onOpenChange={setIsExportOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Export Student Roster to PDF</DialogTitle>
+            <DialogDescription>Choose fields, mode, and which students to include.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-1">
+              <Label className="text-xs font-semibold uppercase text-muted-foreground">Mode</Label>
+              <div className="flex gap-2">
+                <Button type="button" size="sm" variant={exportMode === 'combined' ? 'default' : 'outline'} onClick={() => setExportMode('combined')}>Combined (table)</Button>
+                <Button type="button" size="sm" variant={exportMode === 'detailed' ? 'default' : 'outline'} onClick={() => setExportMode('detailed')}>One per page (detailed)</Button>
+              </div>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs font-semibold uppercase text-muted-foreground">Fields</Label>
+              <div className="flex gap-2 mb-2">
+                <Button type="button" size="sm" variant={exportPreset === 'basic' ? 'default' : 'outline'} onClick={() => { setExportPreset('basic'); setExportFields([...BASIC_EXPORT_KEYS]) }}>Basic</Button>
+                <Button type="button" size="sm" variant={exportPreset === 'custom' ? 'default' : 'outline'} onClick={() => setExportPreset('custom')}>Custom</Button>
+              </div>
+              {exportPreset === 'custom' && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1 max-h-48 overflow-y-auto border border-border rounded p-2">
+                  {EXPORT_FIELDS.map(f => (
+                    <label key={f.key} className="flex items-center gap-1 text-xs cursor-pointer">
+                      <input type="checkbox" checked={exportFields.includes(f.key)} onChange={(e) => {
+                        setExportFields(prev => e.target.checked ? [...prev, f.key] : prev.filter(k => k !== f.key))
+                      }} />
+                      {f.label}
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs font-semibold uppercase text-muted-foreground">Classes (leave empty for all)</Label>
+              <div className="flex flex-wrap gap-1">
+                {availableClasses.map(c => (
+                  <label key={c} className="flex items-center gap-1 text-xs cursor-pointer border border-border rounded px-2 py-1">
+                    <input type="checkbox" checked={exportClasses.includes(c)} onChange={(e) => {
+                      setExportClasses(prev => e.target.checked ? [...prev, c] : prev.filter(x => x !== c))
+                    }} />
+                    {c}
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-1">
+                <Label className="text-xs">Section (optional)</Label>
+                <Input value={exportSection} onChange={(e) => setExportSection(e.target.value)} placeholder="e.g. A" />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Roll numbers (comma, optional)</Label>
+                <Input value={exportRolls} onChange={(e) => setExportRolls(e.target.value)} placeholder="1,2,3" />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">Single student (optional)</Label>
+              <select className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm" value={exportStudentId} onChange={(e) => setExportStudentId(e.target.value)}>
+                <option value="">All (by filters above)</option>
+                {initialStudents.map(s => (
+                  <option key={s.id} value={s.id}>{s.name} ({s.class?.name})</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => {
+              const keys = exportPreset === 'basic' ? BASIC_EXPORT_KEYS : exportFields
+              const params = new URLSearchParams()
+              params.set('mode', exportMode)
+              params.set('fields', keys.join(','))
+              if (exportClasses.length) params.set('classes', exportClasses.join(','))
+              if (exportSection.trim()) params.set('section', exportSection.trim())
+              if (exportRolls.trim()) params.set('rolls', exportRolls.trim())
+              if (exportStudentId) params.set('studentId', exportStudentId)
+              window.open(`/pdf/student-roster?${params.toString()}`, '_blank')
+              setIsExportOpen(false)
+            }}>
+              Generate PDF
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Student details modal */}
       {viewingStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in">
@@ -1208,8 +1312,12 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
               </Button>
             </CardHeader>
             <CardContent className="pt-6">
+              <div className="flex gap-2 mb-4">
+                <Button type="button" size="sm" variant={detailsView === 'basic' ? 'default' : 'outline'} onClick={() => setDetailsView('basic')}>Basic</Button>
+                <Button type="button" size="sm" variant={detailsView === 'all' ? 'default' : 'outline'} onClick={() => setDetailsView('all')}>Detail</Button>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 [&>*]:min-w-0 text-sm">
-                {[
+                {([
                   ['Registration No.', viewingStudent.registrationNumber],
                   ['Roll No.', viewingStudent.rollNumber],
                   ['Class', viewingStudent.class?.name],
@@ -1249,7 +1357,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                   ['Medical Notes', viewingStudent.medicalNotes],
                   ['Photo URL', viewingStudent.photoUrl],
                   ['Remarks', viewingStudent.remarks],
-                ].map(([label, value]) => (
+                ] as [string, any][]).filter(([label]) => detailsView === 'all' || ['Registration No.', 'Roll No.', 'Class', 'Section', 'Urdu Name', 'Gender', 'Student Phone', 'Father Name', 'Father Phone', 'Mother Name', 'Mother Phone', 'Address', 'City', 'Remarks'].includes(label)).map(([label, value]) => (
                   <div key={label} className="space-y-0.5">
                     <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{label}</div>
                     <div className="text-foreground break-words">{value || '-'}</div>
