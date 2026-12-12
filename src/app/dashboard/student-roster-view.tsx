@@ -739,7 +739,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
       {/* Edit Student Modal Overlay */}
       {editingStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in">
-          <Card className="w-full max-w-2xl bg-card border-border shadow-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden">
+          <Card className="w-full max-w-3xl bg-card border-border shadow-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden">
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
               <CardTitle className="text-foreground text-lg">Edit Student</CardTitle>
               <Button variant="ghost" size="icon" onClick={() => setEditingStudent(null)} className="h-8 w-8 text-muted-foreground hover:text-foreground">
@@ -966,7 +966,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
 
       <Dialog open={isAddStudentOpen} onOpenChange={setIsAddStudentOpen}>
-        <DialogContent className="sm:max-w-2xl max-w-[calc(100vw-1.5rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden">
+        <DialogContent className="sm:max-w-3xl max-w-[calc(100vw-1.5rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden">
           <DialogHeader>
             <DialogTitle>Add Students</DialogTitle>
             <DialogDescription>
@@ -1183,7 +1183,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
       {/* Student details modal */}
       {viewingStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in">
-          <Card className="w-full max-w-2xl bg-card border-border shadow-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden">
+          <Card className="w-full max-w-3xl bg-card border-border shadow-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden">
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
               <CardTitle className="text-foreground text-lg">{viewingStudent.name}</CardTitle>
               <Button variant="ghost" size="icon" onClick={() => setViewingStudent(null)} className="h-8 w-8 text-muted-foreground hover:text-foreground">
