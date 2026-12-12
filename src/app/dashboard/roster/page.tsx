@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 import { StudentRosterView } from '../student-roster-view'
 import { getStudentsBySchool } from '../student-actions'
 import { auth } from '@/auth'
