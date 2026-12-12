@@ -24,6 +24,7 @@ export type AdminSchoolRow = {
   name: string
   username: string
   senderName: string | null
+  institutionType: string
   primaryColor: string
   secondaryColor: string
   planTier: string
@@ -241,6 +242,19 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
                 <option value="pro">Pro Campus (PKR 12,900/mo)</option>
               </select>
             </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="institutionType">Institution Type</Label>
+              <select
+                id="institutionType"
+                name="institutionType"
+                defaultValue="school"
+                className="w-full h-10 px-3 rounded-md bg-background border border-border text-sm text-foreground"
+              >
+                <option value="school">School</option>
+                <option value="college">College</option>
+                <option value="academy">Academy</option>
+              </select>
+            </div>
             <div className="flex gap-3 items-end">
               <div className="space-y-1.5 flex-1">
                 <Label htmlFor="subscriptionStatus">Status</Label>
@@ -300,6 +314,14 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
                   <option value="free">Free</option>
                   <option value="starter">Starter</option>
                   <option value="pro">Pro</option>
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label>Institution Type</Label>
+                <select name="institutionType" defaultValue={editingSchool.institutionType || 'school'} className="w-full h-10 px-3 rounded-md bg-background border border-border text-sm text-foreground">
+                  <option value="school">School</option>
+                  <option value="college">College</option>
+                  <option value="academy">Academy</option>
                 </select>
               </div>
               <div className="space-y-1.5">

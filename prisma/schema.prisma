@@ -15,6 +15,7 @@ model School {
   primaryColor       String?
   secondaryColor     String?
   tagline            String?
+  institutionType    String?           @default("school")
   gradingScale       String?           @db.Text
   billingProvider    String?
   paymentReference   String?

@@ -22,8 +22,11 @@ import { compareRollNumbers } from '@/lib/sort-utils'
 
 type StudentWithClass = Student & { class: Class }
 
-export function StudentRosterView({ initialStudents, role, school }: { initialStudents: StudentWithClass[], role?: string, school?: { name: string; logoUrl?: string | null } }) {
+export function StudentRosterView({ initialStudents, role, school }: { initialStudents: StudentWithClass[], role?: string, school?: { name: string; logoUrl?: string | null; institutionType?: string | null } }) {
   const [students, setStudents] = useState(initialStudents)
+  const collegeMode = school?.institutionType === 'college' || school?.institutionType === 'academy'
+  const exportFieldsList = collegeMode ? EXPORT_FIELDS : EXPORT_FIELDS.filter(f => f.key !== 'studentPhone' && f.key !== 'studentEmail')
+  const basicExportKeysList = collegeMode ? BASIC_EXPORT_KEYS : BASIC_EXPORT_KEYS.filter(k => k !== 'studentPhone' && k !== 'studentEmail')
   const [searchQuery, setSearchQuery] = useState('')
   const [isUploading, setIsUploading] = useState(false)
   const [selectedClass, setSelectedClass] = useState('')
@@ -148,7 +151,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
        const [exportMode, setExportMode] = useState<'combined' | 'detailed'>('combined')
     const [admissionFormMode, setAdmissionFormMode] = useState(false)
    const [exportPreset, setExportPreset] = useState<'basic' | 'all' | 'custom'>('basic')
-   const [exportFields, setExportFields] = useState<string[]>(['name', 'rollNumber', 'class', 'section', 'studentPhone', 'fatherName', 'fatherPhone'])
+       const [exportFields, setExportFields] = useState<string[]>(collegeMode ? ['name', 'rollNumber', 'class', 'section', 'studentPhone', 'fatherName', 'fatherPhone'] : ['name', 'rollNumber', 'class', 'section', 'fatherName', 'fatherPhone'])
    const [exportClasses, setExportClasses] = useState<string[]>([])
    const [exportSection, setExportSection] = useState('')
    const [exportRolls, setExportRolls] = useState('')
@@ -478,7 +481,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
     setIsExporting(true)
     const toastId = toast.loading('Generating PDF...')
     try {
-      const keys = exportPreset === 'basic' ? BASIC_EXPORT_KEYS : exportPreset === 'all' ? EXPORT_FIELDS.map(f => f.key) : exportFields
+      const keys = exportPreset === 'basic' ? basicExportKeysList : exportPreset === 'all' ? exportFieldsList.map(f => f.key) : exportFields
       // Filter students
       let list = [...students]
       if (exportStudentId) list = list.filter(s => s.id === exportStudentId)
@@ -640,7 +643,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
       setAdmissionFormMode(true)
       setExportMode('detailed')
       setExportIncludeEmpty(true)
-      setExportReportFields(EXPORT_FIELDS.map(f => f.key))
+      setExportReportFields(exportFieldsList.map(f => f.key))
       setExportReportStudents([blankStudent])
       await document.fonts.ready
       const waitForEl = async (selector: string, timeout = 5000) => {
@@ -1099,12 +1102,16 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Nationality</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.nationality} onChange={e => setEditForm({...editForm, nationality: e.target.value})} />
                   </div>
-                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Student phone</Label>
-                    <Input className="bg-card border-border text-foreground" value={editForm.studentPhone} onChange={e => setEditForm({...editForm, studentPhone: e.target.value})} />
-                  </div>
-                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Student email</Label>
-                    <Input className="bg-card border-border text-foreground" value={editForm.studentEmail} onChange={e => setEditForm({...editForm, studentEmail: e.target.value})} />
-                  </div>
+                  {collegeMode && (
+                    <>
+                      <div className="space-y-1"><Label className="text-muted-foreground text-xs">Student phone</Label>
+                        <Input className="bg-card border-border text-foreground" value={editForm.studentPhone} onChange={e => setEditForm({...editForm, studentPhone: e.target.value})} />
+                      </div>
+                      <div className="space-y-1"><Label className="text-muted-foreground text-xs">Student email</Label>
+                        <Input className="bg-card border-border text-foreground" value={editForm.studentEmail} onChange={e => setEditForm({...editForm, studentEmail: e.target.value})} />
+                      </div>
+                    </>
+                  )}
                   <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="text-muted-foreground text-xs">Address</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.address} onChange={e => setEditForm({...editForm, address: e.target.value})} />
                   </div>
@@ -1334,12 +1341,16 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
               )}
               {singleTab === 'contact' && (
                 <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '0.75rem', minWidth: 0, width: '100%' }}>
-                  <div className="space-y-1"><Label>Student phone</Label>
-                    <Input value={addForm.studentPhone} onChange={(e) => setAddForm({...addForm, studentPhone: e.target.value})} />
-                  </div>
-                  <div className="space-y-1"><Label>Student email</Label>
-                    <Input value={addForm.studentEmail} onChange={(e) => setAddForm({...addForm, studentEmail: e.target.value})} />
-                  </div>
+                  {collegeMode && (
+                    <>
+                      <div className="space-y-1"><Label>Student phone</Label>
+                        <Input value={addForm.studentPhone} onChange={(e) => setAddForm({...addForm, studentPhone: e.target.value})} />
+                      </div>
+                      <div className="space-y-1"><Label>Student email</Label>
+                        <Input value={addForm.studentEmail} onChange={(e) => setAddForm({...addForm, studentEmail: e.target.value})} />
+                      </div>
+                    </>
+                  )}
                   <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Address</Label>
                     <Input value={addForm.address} onChange={(e) => setAddForm({...addForm, address: e.target.value})} />
                   </div>
@@ -1504,23 +1515,23 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
             <div className="space-y-1">
               <Label className="text-xs font-semibold uppercase text-muted-foreground">Mode</Label>
               <div className="flex gap-2">
-                <button type="button" ref={(el) => { if (el) el.onclick = () => { setExportMode('combined'); setExportPreset('basic'); setExportFields([...BASIC_EXPORT_KEYS]) } }} className={`px-3 py-1.5 rounded text-sm ${exportMode === 'combined' ? 'bg-primary text-primary-foreground' : 'border border-border bg-background text-foreground'}`}>Combined (table)</button>
-                <button type="button" ref={(el) => { if (el) el.onclick = () => { setExportMode('detailed'); setExportPreset('all'); setExportFields(EXPORT_FIELDS.map(f => f.key)) } }} className={`px-3 py-1.5 rounded text-sm ${exportMode === 'detailed' ? 'bg-primary text-primary-foreground' : 'border border-border bg-background text-foreground'}`}>One per page (detailed)</button>
+                <button type="button" ref={(el) => { if (el) el.onclick = () => { setExportMode('combined'); setExportPreset('basic'); setExportFields([...basicExportKeysList]) } }} className={`px-3 py-1.5 rounded text-sm ${exportMode === 'combined' ? 'bg-primary text-primary-foreground' : 'border border-border bg-background text-foreground'}`}>Combined (table)</button>
+                <button type="button" ref={(el) => { if (el) el.onclick = () => { setExportMode('detailed'); setExportPreset('all'); setExportFields(exportFieldsList.map(f => f.key)) } }} className={`px-3 py-1.5 rounded text-sm ${exportMode === 'detailed' ? 'bg-primary text-primary-foreground' : 'border border-border bg-background text-foreground'}`}>One per page (detailed)</button>
               </div>
             </div>
             <div className="space-y-1">
               <Label className="text-xs font-semibold uppercase text-muted-foreground">Fields</Label>
               <div className="flex gap-2 mb-2">
                 {exportMode === 'combined' ? (
-                  <button type="button" ref={(el) => { if (el) el.onclick = () => { setExportPreset('basic'); setExportFields([...BASIC_EXPORT_KEYS]) } }} className={`px-3 py-1.5 rounded text-sm ${exportPreset === 'basic' ? 'bg-primary text-primary-foreground' : 'border border-border bg-background text-foreground'}`}>Basic</button>
+                  <button type="button" ref={(el) => { if (el) el.onclick = () => { setExportPreset('basic'); setExportFields([...basicExportKeysList]) } }} className={`px-3 py-1.5 rounded text-sm ${exportPreset === 'basic' ? 'bg-primary text-primary-foreground' : 'border border-border bg-background text-foreground'}`}>Basic</button>
                 ) : (
-                  <button type="button" ref={(el) => { if (el) el.onclick = () => { setExportPreset('all'); setExportFields(EXPORT_FIELDS.map(f => f.key)) } }} className={`px-3 py-1.5 rounded text-sm ${exportPreset === 'all' ? 'bg-primary text-primary-foreground' : 'border border-border bg-background text-foreground'}`}>All details</button>
+                  <button type="button" ref={(el) => { if (el) el.onclick = () => { setExportPreset('all'); setExportFields(exportFieldsList.map(f => f.key)) } }} className={`px-3 py-1.5 rounded text-sm ${exportPreset === 'all' ? 'bg-primary text-primary-foreground' : 'border border-border bg-background text-foreground'}`}>All details</button>
                 )}
                 <button type="button" ref={(el) => { if (el) el.onclick = () => setExportPreset('custom') }} className={`px-3 py-1.5 rounded text-sm ${exportPreset === 'custom' ? 'bg-primary text-primary-foreground' : 'border border-border bg-background text-foreground'}`}>Custom</button>
               </div>
               {exportPreset === 'custom' && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-1 max-h-48 overflow-y-auto border border-border rounded p-2">
-                  {EXPORT_FIELDS.map(f => (
+                  {exportFieldsList.map(f => (
                     <label key={f.key} className="flex items-center gap-1 text-xs cursor-pointer">
                       <input type="checkbox" checked={exportFields.includes(f.key)} onChange={(e) => {
                         setExportFields(prev => e.target.checked ? [...prev, f.key] : prev.filter(k => k !== f.key))
@@ -1604,8 +1615,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                   ['Student CNIC / B-form', viewingStudent.studentCnic],
                   ['Religion', viewingStudent.religion],
                   ['Nationality', viewingStudent.nationality],
-                  ['Student Phone', viewingStudent.studentPhone],
-                  ['Student Email', viewingStudent.studentEmail],
+                  ...(collegeMode ? ([['Student Phone', viewingStudent.studentPhone], ['Student Email', viewingStudent.studentEmail]] as any) : []),
                   ['Address', viewingStudent.address],
                   ['City', viewingStudent.city],
                   ['Father Name', viewingStudent.fatherName],
@@ -1748,7 +1758,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                     )}
                   </div>
                 </div>
-                {EXPORT_SECTIONS.map(section => {
+                {(collegeMode ? EXPORT_SECTIONS : EXPORT_SECTIONS.map(s => ({ ...s, keys: s.keys.filter(k => k !== 'studentPhone' && k !== 'studentEmail') })).filter(s => s.keys.length)).map(section => {
                   const fields = section.keys
                     .filter(k => exportReportFields.includes(k) && k !== 'name')
                     .map(k => ({ k, v: valOf(k) }))

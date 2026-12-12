@@ -19,7 +19,7 @@ export default async function RosterPage() {
 
   const schoolId = (role === 'school' ? session.user.id : session.user.schoolId) as string
 
-  const school = await prisma.school.findUnique({ where: { id: schoolId }, select: { name: true, logoUrl: true } })
+  const school = await prisma.school.findUnique({ where: { id: schoolId }, select: { name: true, logoUrl: true, institutionType: true } })
 
   let rawStudents = []
   if (role === 'teacher') {
@@ -48,7 +48,7 @@ export default async function RosterPage() {
       </header>
       
       <main className="w-full">
-        <StudentRosterView initialStudents={students} role={role} school={school ? { name: school.name, logoUrl: school.logoUrl } : undefined} />
+        <StudentRosterView initialStudents={students} role={role} school={school ? { name: school.name, logoUrl: school.logoUrl, institutionType: school.institutionType } : undefined} />
       </main>
     </div>
   )

@@ -31,6 +31,7 @@ export async function addSchool(formData: FormData) {
   const rawSecondaryColor = formData.get('secondaryColor')
   const rawPlanTier = formData.get('planTier')
   const rawSubStatus = formData.get('subscriptionStatus')
+  const rawInstitutionType = formData.get('institutionType')
 
   if (typeof rawName !== 'string' || typeof rawUsername !== 'string' || typeof rawPassword !== 'string') {
     return { error: 'Name, username, and password are required.' }
@@ -44,6 +45,7 @@ export async function addSchool(formData: FormData) {
   const secondaryColor = typeof rawSecondaryColor === 'string' && /^#[0-9A-Fa-f]{6}$/.test(rawSecondaryColor.trim()) ? rawSecondaryColor.trim() : '#0ea5e9'
   const planTier = rawPlanTier === 'starter' || rawPlanTier === 'pro' ? rawPlanTier : 'free'
   const subscriptionStatus = rawSubStatus === 'active' ? 'active' : 'trialing'
+  const institutionType = rawInstitutionType === 'college' || rawInstitutionType === 'academy' ? rawInstitutionType : 'school'
 
   if (cleanName.length < 2 || cleanName.length > 100) {
     return { error: 'School name must be between 2 and 100 characters.' }
@@ -84,6 +86,7 @@ export async function addSchool(formData: FormData) {
         planTier,
         subscriptionStatus,
         currentPeriodEnd,
+        institutionType,
       }
     })
 
@@ -117,6 +120,7 @@ export async function getSchools() {
       name: true,
       username: true,
       senderName: true,
+      institutionType: true,
       primaryColor: true,
       secondaryColor: true,
       planTier: true,
@@ -145,6 +149,7 @@ export async function getSchools() {
     name: s.name,
     username: s.username,
     senderName: s.senderName,
+    institutionType: s.institutionType || 'school',
     primaryColor: s.primaryColor || '#4f46e5',
     secondaryColor: s.secondaryColor || '#0ea5e9',
     planTier: s.planTier || 'free',
@@ -212,6 +217,8 @@ export async function updateSchoolAdminAction(formData: FormData) {
   const planTier = String(formData.get('planTier') || 'free')
   const subscriptionStatus = String(formData.get('subscriptionStatus') || 'trialing')
   const extendDays = Number(formData.get('extendDays') || 0)
+  const institutionTypeRaw = String(formData.get('institutionType') || 'school')
+  const institutionType = institutionTypeRaw === 'college' || institutionTypeRaw === 'academy' ? institutionTypeRaw : 'school'
 
   if (!schoolId || !name || !username) {
     return { error: 'School ID, name, and username are required.' }
@@ -259,6 +266,7 @@ export async function updateSchoolAdminAction(formData: FormData) {
       ...(secondaryColor ? { secondaryColor } : {}),
       planTier,
       subscriptionStatus,
+      institutionType,
       ...(nextPeriodEnd ? { currentPeriodEnd: nextPeriodEnd } : {}),
     },
   })
