@@ -117,6 +117,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false)
   const [addTab, setAddTab] = useState<'single' | 'bulk'>('single')
+  const [singleTab, setSingleTab] = useState<'basic' | 'contact' | 'parent' | 'academic' | 'medical'>('basic')
   const emptyAddForm = {
     class: '', section: '', name: '', rollNumber: '', registrationNumber: '', urduName: '', gender: '', dateOfBirth: '', bloodGroup: '', studentCnic: '', religion: '', nationality: '', studentPhone: '', studentEmail: '', address: '', city: '', fatherName: '', fatherPhone: '', fatherCnic: '', fatherOccupation: '', motherName: '', motherPhone: '', motherCnic: '', motherOccupation: '', guardianName: '', guardianPhone: '', guardianCnic: '', guardianRelation: '', parentEmail: '', studyGroup: '', admissionDate: '', previousSchool: '', studentType: '', emergencyContactName: '', emergencyContactPhone: '', emergencyContactRelation: '', allergies: '', medicalNotes: '', photoUrl: '', remarks: ''
   }
@@ -1007,131 +1008,156 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                   </SelectContent>
                 </Select>
               </div>
-              <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '0.75rem', minWidth: 0, width: '100%' }}>
-                <div className="space-y-1"><Label>Name <span className="text-destructive">*</span></Label>
-                  <Input value={addForm.name} onChange={(e) => setAddForm({...addForm, name: e.target.value})} placeholder="Student name" />
-                </div>
-                <div className="space-y-1"><Label>Roll Number (auto)</Label>
-                  <Input value={addForm.rollNumber} onChange={(e) => setAddForm({...addForm, rollNumber: e.target.value})} placeholder="Auto if empty" />
-                </div>
-                <div className="space-y-1"><Label>Registration Number <span className="text-destructive">*</span></Label>
-                  <Input value={addForm.registrationNumber} onChange={(e) => setAddForm({...addForm, registrationNumber: e.target.value})} placeholder="Reg no." />
-                </div>
-                <div className="space-y-1"><Label>Section (optional)</Label>
-                  <Input value={addForm.section} onChange={(e) => setAddForm({...addForm, section: e.target.value})} placeholder="e.g. A" />
-                </div>
-                <div className="space-y-1"><Label>Urdu name</Label>
-                  <Input value={addForm.urduName} onChange={(e) => setAddForm({...addForm, urduName: e.target.value})} dir="rtl" />
-                </div>
-                <div className="space-y-1"><Label>Gender</Label>
-                  <select className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm" value={addForm.gender} onChange={(e) => setAddForm({...addForm, gender: e.target.value})}>
-                    <option value="">-</option><option>Male</option><option>Female</option><option>Other</option>
-                  </select>
-                </div>
-                <div className="space-y-1"><Label>Date of birth</Label>
-                  <Input type="date" value={addForm.dateOfBirth} onChange={(e) => setAddForm({...addForm, dateOfBirth: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Blood group</Label>
-                  <Input value={addForm.bloodGroup} onChange={(e) => setAddForm({...addForm, bloodGroup: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Student CNIC / B-form</Label>
-                  <Input value={addForm.studentCnic} onChange={(e) => setAddForm({...addForm, studentCnic: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Religion</Label>
-                  <Input value={addForm.religion} onChange={(e) => setAddForm({...addForm, religion: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Nationality</Label>
-                  <Input value={addForm.nationality} onChange={(e) => setAddForm({...addForm, nationality: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Student phone</Label>
-                  <Input value={addForm.studentPhone} onChange={(e) => setAddForm({...addForm, studentPhone: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Student email</Label>
-                  <Input value={addForm.studentEmail} onChange={(e) => setAddForm({...addForm, studentEmail: e.target.value})} />
-                </div>
-                <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Address</Label>
-                  <Input value={addForm.address} onChange={(e) => setAddForm({...addForm, address: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>City</Label>
-                  <Input value={addForm.city} onChange={(e) => setAddForm({...addForm, city: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Father name</Label>
-                  <Input value={addForm.fatherName} onChange={(e) => setAddForm({...addForm, fatherName: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Phone <span className="text-destructive">*</span></Label>
-                  <Input value={addForm.fatherPhone} onChange={(e) => setAddForm({...addForm, fatherPhone: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Father CNIC</Label>
-                  <Input value={addForm.fatherCnic} onChange={(e) => setAddForm({...addForm, fatherCnic: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Father occupation</Label>
-                  <Input value={addForm.fatherOccupation} onChange={(e) => setAddForm({...addForm, fatherOccupation: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Mother name</Label>
-                  <Input value={addForm.motherName} onChange={(e) => setAddForm({...addForm, motherName: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Mother phone</Label>
-                  <Input value={addForm.motherPhone} onChange={(e) => setAddForm({...addForm, motherPhone: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Mother CNIC</Label>
-                  <Input value={addForm.motherCnic} onChange={(e) => setAddForm({...addForm, motherCnic: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Mother occupation</Label>
-                  <Input value={addForm.motherOccupation} onChange={(e) => setAddForm({...addForm, motherOccupation: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Guardian name</Label>
-                  <Input value={addForm.guardianName} onChange={(e) => setAddForm({...addForm, guardianName: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Guardian phone</Label>
-                  <Input value={addForm.guardianPhone} onChange={(e) => setAddForm({...addForm, guardianPhone: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Guardian CNIC</Label>
-                  <Input value={addForm.guardianCnic} onChange={(e) => setAddForm({...addForm, guardianCnic: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Guardian relation</Label>
-                  <Input value={addForm.guardianRelation} onChange={(e) => setAddForm({...addForm, guardianRelation: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Parent email</Label>
-                  <Input value={addForm.parentEmail} onChange={(e) => setAddForm({...addForm, parentEmail: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Study group</Label>
-                  <select className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm" value={addForm.studyGroup} onChange={(e) => setAddForm({...addForm, studyGroup: e.target.value})}>
-                    <option value="">None</option><option>A</option><option>B</option><option>C</option>
-                  </select>
-                </div>
-                <div className="space-y-1"><Label>Admission date</Label>
-                  <Input type="date" value={addForm.admissionDate} onChange={(e) => setAddForm({...addForm, admissionDate: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Previous school</Label>
-                  <Input value={addForm.previousSchool} onChange={(e) => setAddForm({...addForm, previousSchool: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Student type</Label>
-                  <select className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm" value={addForm.studentType} onChange={(e) => setAddForm({...addForm, studentType: e.target.value})}>
-                    <option value="">-</option><option>Day scholar</option><option>Hosteller</option>
-                  </select>
-                </div>
-                <div className="space-y-1"><Label>Emergency contact name</Label>
-                  <Input value={addForm.emergencyContactName} onChange={(e) => setAddForm({...addForm, emergencyContactName: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Emergency phone</Label>
-                  <Input value={addForm.emergencyContactPhone} onChange={(e) => setAddForm({...addForm, emergencyContactPhone: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Emergency relation</Label>
-                  <Input value={addForm.emergencyContactRelation} onChange={(e) => setAddForm({...addForm, emergencyContactRelation: e.target.value})} />
-                </div>
-                <div className="space-y-1"><Label>Allergies</Label>
-                  <Input value={addForm.allergies} onChange={(e) => setAddForm({...addForm, allergies: e.target.value})} />
-                </div>
-                <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Medical notes</Label>
-                  <Input value={addForm.medicalNotes} onChange={(e) => setAddForm({...addForm, medicalNotes: e.target.value})} />
-                </div>
-                <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Photo URL</Label>
-                  <Input value={addForm.photoUrl} onChange={(e) => setAddForm({...addForm, photoUrl: e.target.value})} />
-                </div>
-                <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Remarks</Label>
-                  <Input value={addForm.remarks} onChange={(e) => setAddForm({...addForm, remarks: e.target.value})} />
-                </div>
+              <div className="flex gap-1 flex-wrap">
+                {(['basic','contact','parent','academic','medical'] as const).map(t => (
+                  <Button key={t} type="button" size="sm" variant={singleTab === t ? 'default' : 'outline'} onClick={() => setSingleTab(t)} className="capitalize text-xs h-8">
+                    {t === 'basic' ? 'Basic' : t === 'contact' ? 'Contact' : t === 'parent' ? 'Parent' : t === 'academic' ? 'Academic' : 'Medical'}
+                  </Button>
+                ))}
               </div>
+              {singleTab === 'basic' && (
+                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '0.75rem', minWidth: 0, width: '100%' }}>
+                  <div className="space-y-1"><Label>Name <span className="text-destructive">*</span></Label>
+                    <Input value={addForm.name} onChange={(e) => setAddForm({...addForm, name: e.target.value})} placeholder="Student name" />
+                  </div>
+                  <div className="space-y-1"><Label>Roll Number (auto)</Label>
+                    <Input value={addForm.rollNumber} onChange={(e) => setAddForm({...addForm, rollNumber: e.target.value})} placeholder="Auto if empty" />
+                  </div>
+                  <div className="space-y-1"><Label>Registration Number <span className="text-destructive">*</span></Label>
+                    <Input value={addForm.registrationNumber} onChange={(e) => setAddForm({...addForm, registrationNumber: e.target.value})} placeholder="Reg no." />
+                  </div>
+                  <div className="space-y-1"><Label>Section (optional)</Label>
+                    <Input value={addForm.section} onChange={(e) => setAddForm({...addForm, section: e.target.value})} placeholder="e.g. A" />
+                  </div>
+                  <div className="space-y-1"><Label>Urdu name</Label>
+                    <Input value={addForm.urduName} onChange={(e) => setAddForm({...addForm, urduName: e.target.value})} dir="rtl" />
+                  </div>
+                  <div className="space-y-1"><Label>Gender</Label>
+                    <select className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm" value={addForm.gender} onChange={(e) => setAddForm({...addForm, gender: e.target.value})}>
+                      <option value="">-</option><option>Male</option><option>Female</option><option>Other</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1"><Label>Date of birth</Label>
+                    <Input type="date" value={addForm.dateOfBirth} onChange={(e) => setAddForm({...addForm, dateOfBirth: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Blood group</Label>
+                    <Input value={addForm.bloodGroup} onChange={(e) => setAddForm({...addForm, bloodGroup: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Student CNIC / B-form</Label>
+                    <Input value={addForm.studentCnic} onChange={(e) => setAddForm({...addForm, studentCnic: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Religion</Label>
+                    <Input value={addForm.religion} onChange={(e) => setAddForm({...addForm, religion: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Nationality</Label>
+                    <Input value={addForm.nationality} onChange={(e) => setAddForm({...addForm, nationality: e.target.value})} />
+                  </div>
+                </div>
+              )}
+              {singleTab === 'contact' && (
+                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '0.75rem', minWidth: 0, width: '100%' }}>
+                  <div className="space-y-1"><Label>Student phone</Label>
+                    <Input value={addForm.studentPhone} onChange={(e) => setAddForm({...addForm, studentPhone: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Student email</Label>
+                    <Input value={addForm.studentEmail} onChange={(e) => setAddForm({...addForm, studentEmail: e.target.value})} />
+                  </div>
+                  <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Address</Label>
+                    <Input value={addForm.address} onChange={(e) => setAddForm({...addForm, address: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>City</Label>
+                    <Input value={addForm.city} onChange={(e) => setAddForm({...addForm, city: e.target.value})} />
+                  </div>
+                </div>
+              )}
+              {singleTab === 'parent' && (
+                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '0.75rem', minWidth: 0, width: '100%' }}>
+                  <div className="space-y-1"><Label>Father name</Label>
+                    <Input value={addForm.fatherName} onChange={(e) => setAddForm({...addForm, fatherName: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Phone <span className="text-destructive">*</span></Label>
+                    <Input value={addForm.fatherPhone} onChange={(e) => setAddForm({...addForm, fatherPhone: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Father CNIC</Label>
+                    <Input value={addForm.fatherCnic} onChange={(e) => setAddForm({...addForm, fatherCnic: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Father occupation</Label>
+                    <Input value={addForm.fatherOccupation} onChange={(e) => setAddForm({...addForm, fatherOccupation: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Mother name</Label>
+                    <Input value={addForm.motherName} onChange={(e) => setAddForm({...addForm, motherName: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Mother phone</Label>
+                    <Input value={addForm.motherPhone} onChange={(e) => setAddForm({...addForm, motherPhone: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Mother CNIC</Label>
+                    <Input value={addForm.motherCnic} onChange={(e) => setAddForm({...addForm, motherCnic: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Mother occupation</Label>
+                    <Input value={addForm.motherOccupation} onChange={(e) => setAddForm({...addForm, motherOccupation: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Guardian name</Label>
+                    <Input value={addForm.guardianName} onChange={(e) => setAddForm({...addForm, guardianName: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Guardian phone</Label>
+                    <Input value={addForm.guardianPhone} onChange={(e) => setAddForm({...addForm, guardianPhone: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Guardian CNIC</Label>
+                    <Input value={addForm.guardianCnic} onChange={(e) => setAddForm({...addForm, guardianCnic: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Guardian relation</Label>
+                    <Input value={addForm.guardianRelation} onChange={(e) => setAddForm({...addForm, guardianRelation: e.target.value})} />
+                  </div>
+                  <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Parent email</Label>
+                    <Input value={addForm.parentEmail} onChange={(e) => setAddForm({...addForm, parentEmail: e.target.value})} />
+                  </div>
+                </div>
+              )}
+              {singleTab === 'academic' && (
+                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '0.75rem', minWidth: 0, width: '100%' }}>
+                  <div className="space-y-1"><Label>Study group</Label>
+                    <select className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm" value={addForm.studyGroup} onChange={(e) => setAddForm({...addForm, studyGroup: e.target.value})}>
+                      <option value="">None</option><option>A</option><option>B</option><option>C</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1"><Label>Admission date</Label>
+                    <Input type="date" value={addForm.admissionDate} onChange={(e) => setAddForm({...addForm, admissionDate: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Previous school</Label>
+                    <Input value={addForm.previousSchool} onChange={(e) => setAddForm({...addForm, previousSchool: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Student type</Label>
+                    <select className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm" value={addForm.studentType} onChange={(e) => setAddForm({...addForm, studentType: e.target.value})}>
+                      <option value="">-</option><option>Day scholar</option><option>Hosteller</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+              {singleTab === 'medical' && (
+                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '0.75rem', minWidth: 0, width: '100%' }}>
+                  <div className="space-y-1"><Label>Emergency contact name</Label>
+                    <Input value={addForm.emergencyContactName} onChange={(e) => setAddForm({...addForm, emergencyContactName: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Emergency phone</Label>
+                    <Input value={addForm.emergencyContactPhone} onChange={(e) => setAddForm({...addForm, emergencyContactPhone: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Emergency relation</Label>
+                    <Input value={addForm.emergencyContactRelation} onChange={(e) => setAddForm({...addForm, emergencyContactRelation: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label>Allergies</Label>
+                    <Input value={addForm.allergies} onChange={(e) => setAddForm({...addForm, allergies: e.target.value})} />
+                  </div>
+                  <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Medical notes</Label>
+                    <Input value={addForm.medicalNotes} onChange={(e) => setAddForm({...addForm, medicalNotes: e.target.value})} />
+                  </div>
+                  <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Photo URL</Label>
+                    <Input value={addForm.photoUrl} onChange={(e) => setAddForm({...addForm, photoUrl: e.target.value})} />
+                  </div>
+                  <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Remarks</Label>
+                    <Input value={addForm.remarks} onChange={(e) => setAddForm({...addForm, remarks: e.target.value})} />
+                  </div>
+                </div>
+              )}
               <DialogFooter>
                 <Button onClick={handleAddStudent} disabled={isAddingStudent || !addForm.class.trim() || !addForm.name.trim()}>
                   {isAddingStudent ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Users className="w-4 h-4 mr-2" />}
