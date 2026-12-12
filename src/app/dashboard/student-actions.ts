@@ -34,9 +34,41 @@ const rosterRowSchema = z.object({
   RegistrationNumber: z.string().optional().default(''),
   RollNumber: z.string().optional().default(''),
   Section: z.string().optional().default(''),
+  UrduName: z.string().optional().default(''),
+  Gender: z.string().optional().default(''),
+  DateOfBirth: z.string().optional().default(''),
+  BloodGroup: z.string().optional().default(''),
+  StudentCnic: z.string().optional().default(''),
+  Religion: z.string().optional().default(''),
+  Nationality: z.string().optional().default(''),
+  StudentPhone: z.string().optional().default(''),
+  StudentEmail: z.string().optional().default(''),
+  Address: z.string().optional().default(''),
+  City: z.string().optional().default(''),
   FatherName: z.string().optional().default(''),
   FatherPhone: z.string().optional().default(''),
   FatherCnic: z.string().optional().default(''),
+  FatherOccupation: z.string().optional().default(''),
+  MotherName: z.string().optional().default(''),
+  MotherPhone: z.string().optional().default(''),
+  MotherCnic: z.string().optional().default(''),
+  MotherOccupation: z.string().optional().default(''),
+  GuardianName: z.string().optional().default(''),
+  GuardianPhone: z.string().optional().default(''),
+  GuardianCnic: z.string().optional().default(''),
+  GuardianRelation: z.string().optional().default(''),
+  ParentEmail: z.string().optional().default(''),
+  StudyGroup: z.string().optional().default(''),
+  AdmissionDate: z.string().optional().default(''),
+  PreviousSchool: z.string().optional().default(''),
+  StudentType: z.string().optional().default(''),
+  EmergencyContactName: z.string().optional().default(''),
+  EmergencyContactPhone: z.string().optional().default(''),
+  EmergencyContactRelation: z.string().optional().default(''),
+  Allergies: z.string().optional().default(''),
+  MedicalNotes: z.string().optional().default(''),
+  PhotoUrl: z.string().optional().default(''),
+  Remarks: z.string().optional().default(''),
 })
 
 export async function uploadStudentRosterAction(formData: FormData) {
@@ -86,10 +118,42 @@ export async function uploadStudentRosterAction(formData: FormData) {
       const regNoKey = findKey(row, ['reg no', 'registration', 'reg. no', 'reg number'])
       const rollNoKey = findKey(row, ['roll no', 'roll number', 'r.no', 'class roll'])
       const sectionKey = findKey(row, ['section', 'sec'])
+      const urduNameKey = findKey(row, ['urdu name', 'urdu'])
+      const genderKey = findKey(row, ['gender', 'sex'])
+      const dobKey = findKey(row, ['date of birth', 'dob', 'birth date', 'birthday'])
+      const bloodGroupKey = findKey(row, ['blood group', 'blood'])
+      const studentCnicKey = findKey(row, ['student cnic', 'b-form', 'b form', 'student id card'])
+      const religionKey = findKey(row, ['religion'])
+      const nationalityKey = findKey(row, ['nationality'])
+      const studentPhoneKey = findKey(row, ['student phone', 'student mobile', 'student contact', 'student cell'])
+      const studentEmailKey = findKey(row, ['student email', 'student mail'])
+      const addressKey = findKey(row, ['address', 'home address'])
+      const cityKey = findKey(row, ['city'])
       const fatherNameKey = findKey(row, ['father name', "father's name", 'parent name'])
       const phoneValues = findAllMatchingValues(row, ['phone', 'contact', 'mobile', 'whatsapp', 'cell'])
       const mergedPhone = mergePhoneInputs(...phoneValues)
-      const fatherCnicKey = findKey(row, ['cnic', 'id card', 'father cnic', 'parent cnic'])
+      const fatherCnicKey = findKey(row, ['father cnic', 'parent cnic', 'father id card'])
+      const fatherOccupationKey = findKey(row, ['father occupation', 'father job', 'parent occupation'])
+      const motherNameKey = findKey(row, ['mother name', "mother's name"])
+      const motherPhoneKey = findKey(row, ['mother phone', 'mother mobile', 'mother contact'])
+      const motherCnicKey = findKey(row, ['mother cnic', 'mother id card'])
+      const motherOccupationKey = findKey(row, ['mother occupation', 'mother job'])
+      const guardianNameKey = findKey(row, ['guardian name'])
+      const guardianPhoneKey = findKey(row, ['guardian phone', 'guardian mobile', 'guardian contact'])
+      const guardianCnicKey = findKey(row, ['guardian cnic'])
+      const guardianRelationKey = findKey(row, ['guardian relation'])
+      const parentEmailKey = findKey(row, ['parent email', 'father email', 'mother email'])
+      const studyGroupKey = findKey(row, ['study group', 'group'])
+      const admissionDateKey = findKey(row, ['admission date', 'admitted on'])
+      const previousSchoolKey = findKey(row, ['previous school', 'last school'])
+      const studentTypeKey = findKey(row, ['student type', 'type'])
+      const emergencyNameKey = findKey(row, ['emergency contact name', 'emergency name'])
+      const emergencyPhoneKey = findKey(row, ['emergency phone', 'emergency contact phone', 'emergency mobile'])
+      const emergencyRelationKey = findKey(row, ['emergency relation'])
+      const allergiesKey = findKey(row, ['allergies', 'allergy'])
+      const medicalNotesKey = findKey(row, ['medical notes', 'medical', 'health notes'])
+      const photoUrlKey = findKey(row, ['photo url', 'photo', 'image url'])
+      const remarksKey = findKey(row, ['remarks', 'notes', 'comments'])
 
       const parsedRow = rosterRowSchema.safeParse({
         Name: nameKey ? String(row[nameKey]) : undefined,
@@ -97,21 +161,87 @@ export async function uploadStudentRosterAction(formData: FormData) {
         RegistrationNumber: regNoKey ? String(row[regNoKey]) : '',
         RollNumber: rollNoKey ? String(row[rollNoKey]) : '',
         Section: sectionKey ? String(row[sectionKey]) : '',
+        UrduName: urduNameKey ? String(row[urduNameKey]) : '',
+        Gender: genderKey ? String(row[genderKey]) : '',
+        DateOfBirth: dobKey ? String(row[dobKey]) : '',
+        BloodGroup: bloodGroupKey ? String(row[bloodGroupKey]) : '',
+        StudentCnic: studentCnicKey ? String(row[studentCnicKey]) : '',
+        Religion: religionKey ? String(row[religionKey]) : '',
+        Nationality: nationalityKey ? String(row[nationalityKey]) : '',
+        StudentPhone: studentPhoneKey ? String(row[studentPhoneKey]) : '',
+        StudentEmail: studentEmailKey ? String(row[studentEmailKey]) : '',
+        Address: addressKey ? String(row[addressKey]) : '',
+        City: cityKey ? String(row[cityKey]) : '',
         FatherName: fatherNameKey ? String(row[fatherNameKey]) : '',
         FatherPhone: mergedPhone || '',
         FatherCnic: fatherCnicKey ? String(row[fatherCnicKey]) : '',
+        FatherOccupation: fatherOccupationKey ? String(row[fatherOccupationKey]) : '',
+        MotherName: motherNameKey ? String(row[motherNameKey]) : '',
+        MotherPhone: motherPhoneKey ? String(row[motherPhoneKey]) : '',
+        MotherCnic: motherCnicKey ? String(row[motherCnicKey]) : '',
+        MotherOccupation: motherOccupationKey ? String(row[motherOccupationKey]) : '',
+        GuardianName: guardianNameKey ? String(row[guardianNameKey]) : '',
+        GuardianPhone: guardianPhoneKey ? String(row[guardianPhoneKey]) : '',
+        GuardianCnic: guardianCnicKey ? String(row[guardianCnicKey]) : '',
+        GuardianRelation: guardianRelationKey ? String(row[guardianRelationKey]) : '',
+        ParentEmail: parentEmailKey ? String(row[parentEmailKey]) : '',
+        StudyGroup: studyGroupKey ? String(row[studyGroupKey]) : '',
+        AdmissionDate: admissionDateKey ? String(row[admissionDateKey]) : '',
+        PreviousSchool: previousSchoolKey ? String(row[previousSchoolKey]) : '',
+        StudentType: studentTypeKey ? String(row[studentTypeKey]) : '',
+        EmergencyContactName: emergencyNameKey ? String(row[emergencyNameKey]) : '',
+        EmergencyContactPhone: emergencyPhoneKey ? String(row[emergencyPhoneKey]) : '',
+        EmergencyContactRelation: emergencyRelationKey ? String(row[emergencyRelationKey]) : '',
+        Allergies: allergiesKey ? String(row[allergiesKey]) : '',
+        MedicalNotes: medicalNotesKey ? String(row[medicalNotesKey]) : '',
+        PhotoUrl: photoUrlKey ? String(row[photoUrlKey]) : '',
+        Remarks: remarksKey ? String(row[remarksKey]) : '',
       })
 
       if (parsedRow.success && parsedRow.data.ClassName.trim()) {
+        const d = parsedRow.data
+        const parseDate = (v: string) => v && !isNaN(Date.parse(v)) ? new Date(v) : null
         validatedData.push({
-          name: parsedRow.data.Name.trim(),
-          className: parsedRow.data.ClassName.trim(),
-          registrationNumber: parsedRow.data.RegistrationNumber.trim() || null,
-          rollNumber: parsedRow.data.RollNumber.trim() || null,
-          section: parsedRow.data.Section.trim() || null,
-          fatherName: parsedRow.data.FatherName.trim() || null,
-          fatherPhone: parsedRow.data.FatherPhone.trim() || null,
-          fatherCnic: parsedRow.data.FatherCnic.trim() || null,
+          name: d.Name.trim(),
+          className: d.ClassName.trim(),
+          registrationNumber: d.RegistrationNumber.trim() || null,
+          rollNumber: d.RollNumber.trim() || null,
+          section: d.Section.trim() || null,
+          urduName: d.UrduName.trim() || null,
+          gender: d.Gender.trim() || null,
+          dateOfBirth: parseDate(d.DateOfBirth.trim()),
+          bloodGroup: d.BloodGroup.trim() || null,
+          studentCnic: d.StudentCnic.trim() || null,
+          religion: d.Religion.trim() || null,
+          nationality: d.Nationality.trim() || null,
+          studentPhone: d.StudentPhone.trim() || null,
+          studentEmail: d.StudentEmail.trim() || null,
+          address: d.Address.trim() || null,
+          city: d.City.trim() || null,
+          fatherName: d.FatherName.trim() || null,
+          fatherPhone: d.FatherPhone.trim() || null,
+          fatherCnic: d.FatherCnic.trim() || null,
+          fatherOccupation: d.FatherOccupation.trim() || null,
+          motherName: d.MotherName.trim() || null,
+          motherPhone: d.MotherPhone.trim() || null,
+          motherCnic: d.MotherCnic.trim() || null,
+          motherOccupation: d.MotherOccupation.trim() || null,
+          guardianName: d.GuardianName.trim() || null,
+          guardianPhone: d.GuardianPhone.trim() || null,
+          guardianCnic: d.GuardianCnic.trim() || null,
+          guardianRelation: d.GuardianRelation.trim() || null,
+          parentEmail: d.ParentEmail.trim() || null,
+          studyGroup: d.StudyGroup.trim() || null,
+          admissionDate: parseDate(d.AdmissionDate.trim()),
+          previousSchool: d.PreviousSchool.trim() || null,
+          studentType: d.StudentType.trim() || null,
+          emergencyContactName: d.EmergencyContactName.trim() || null,
+          emergencyContactPhone: d.EmergencyContactPhone.trim() || null,
+          emergencyContactRelation: d.EmergencyContactRelation.trim() || null,
+          allergies: d.Allergies.trim() || null,
+          medicalNotes: d.MedicalNotes.trim() || null,
+          photoUrl: d.PhotoUrl.trim() || null,
+          remarks: d.Remarks.trim() || null,
         })
       }
     }
@@ -192,6 +322,40 @@ export async function uploadStudentRosterAction(formData: FormData) {
           }
         }
 
+        const mergedData = {
+          urduName: data.urduName ?? existingStudent?.urduName ?? null,
+          gender: data.gender ?? existingStudent?.gender ?? null,
+          dateOfBirth: data.dateOfBirth ?? existingStudent?.dateOfBirth ?? null,
+          bloodGroup: data.bloodGroup ?? existingStudent?.bloodGroup ?? null,
+          studentCnic: data.studentCnic ?? existingStudent?.studentCnic ?? null,
+          religion: data.religion ?? existingStudent?.religion ?? null,
+          nationality: data.nationality ?? existingStudent?.nationality ?? null,
+          studentPhone: data.studentPhone ?? existingStudent?.studentPhone ?? null,
+          studentEmail: data.studentEmail ?? existingStudent?.studentEmail ?? null,
+          address: data.address ?? existingStudent?.address ?? null,
+          city: data.city ?? existingStudent?.city ?? null,
+          fatherOccupation: data.fatherOccupation ?? existingStudent?.fatherOccupation ?? null,
+          motherName: data.motherName ?? existingStudent?.motherName ?? null,
+          motherPhone: data.motherPhone ?? existingStudent?.motherPhone ?? null,
+          motherCnic: data.motherCnic ?? existingStudent?.motherCnic ?? null,
+          motherOccupation: data.motherOccupation ?? existingStudent?.motherOccupation ?? null,
+          guardianName: data.guardianName ?? existingStudent?.guardianName ?? null,
+          guardianPhone: data.guardianPhone ?? existingStudent?.guardianPhone ?? null,
+          guardianCnic: data.guardianCnic ?? existingStudent?.guardianCnic ?? null,
+          guardianRelation: data.guardianRelation ?? existingStudent?.guardianRelation ?? null,
+          parentEmail: data.parentEmail ?? existingStudent?.parentEmail ?? null,
+          studyGroup: data.studyGroup ?? existingStudent?.studyGroup ?? null,
+          admissionDate: data.admissionDate ?? existingStudent?.admissionDate ?? null,
+          previousSchool: data.previousSchool ?? existingStudent?.previousSchool ?? null,
+          studentType: data.studentType ?? existingStudent?.studentType ?? null,
+          emergencyContactName: data.emergencyContactName ?? existingStudent?.emergencyContactName ?? null,
+          emergencyContactPhone: data.emergencyContactPhone ?? existingStudent?.emergencyContactPhone ?? null,
+          emergencyContactRelation: data.emergencyContactRelation ?? existingStudent?.emergencyContactRelation ?? null,
+          allergies: data.allergies ?? existingStudent?.allergies ?? null,
+          medicalNotes: data.medicalNotes ?? existingStudent?.medicalNotes ?? null,
+          photoUrl: data.photoUrl ?? existingStudent?.photoUrl ?? null,
+          remarks: data.remarks ?? existingStudent?.remarks ?? null,
+        }
         if (existingStudent) {
           await tx.student.update({
             where: { id: existingStudent.id },
@@ -199,9 +363,11 @@ export async function uploadStudentRosterAction(formData: FormData) {
               name: data.name.length > existingStudent.name.length ? data.name : existingStudent.name,
               registrationNumber: data.registrationNumber || existingStudent.registrationNumber,
               rollNumber: data.rollNumber || existingStudent.rollNumber,
+              section: data.section || existingStudent.section,
               fatherName: data.fatherName || existingStudent.fatherName,
               fatherPhone: mergePhoneInputs(existingStudent.fatherPhone, data.fatherPhone) || data.fatherPhone || existingStudent.fatherPhone,
               fatherCnic: data.fatherCnic || existingStudent.fatherCnic,
+              ...mergedData,
             }
           })
         } else {
@@ -215,6 +381,7 @@ export async function uploadStudentRosterAction(formData: FormData) {
               fatherName: data.fatherName,
               fatherPhone: data.fatherPhone,
               fatherCnic: data.fatherCnic,
+              ...mergedData,
             }
           })
         }
@@ -296,6 +463,38 @@ export async function getStudentsBySchool(schoolId: string) {
       if (s.fatherPhone) existing.fatherPhone = mergePhoneInputs(existing.fatherPhone, s.fatherPhone)
       if (!existing.fatherCnic && s.fatherCnic) existing.fatherCnic = s.fatherCnic
       if (!existing.section && s.section) existing.section = s.section
+      if (!existing.urduName && s.urduName) existing.urduName = s.urduName
+      if (!existing.gender && s.gender) existing.gender = s.gender
+      if (!existing.dateOfBirth && s.dateOfBirth) existing.dateOfBirth = s.dateOfBirth
+      if (!existing.bloodGroup && s.bloodGroup) existing.bloodGroup = s.bloodGroup
+      if (!existing.studentCnic && s.studentCnic) existing.studentCnic = s.studentCnic
+      if (!existing.religion && s.religion) existing.religion = s.religion
+      if (!existing.nationality && s.nationality) existing.nationality = s.nationality
+      if (!existing.studentPhone && s.studentPhone) existing.studentPhone = s.studentPhone
+      if (!existing.studentEmail && s.studentEmail) existing.studentEmail = s.studentEmail
+      if (!existing.address && s.address) existing.address = s.address
+      if (!existing.city && s.city) existing.city = s.city
+      if (!existing.fatherOccupation && s.fatherOccupation) existing.fatherOccupation = s.fatherOccupation
+      if (!existing.motherName && s.motherName) existing.motherName = s.motherName
+      if (s.motherPhone) existing.motherPhone = mergePhoneInputs(existing.motherPhone, s.motherPhone)
+      if (!existing.motherCnic && s.motherCnic) existing.motherCnic = s.motherCnic
+      if (!existing.motherOccupation && s.motherOccupation) existing.motherOccupation = s.motherOccupation
+      if (!existing.guardianName && s.guardianName) existing.guardianName = s.guardianName
+      if (s.guardianPhone) existing.guardianPhone = mergePhoneInputs(existing.guardianPhone, s.guardianPhone)
+      if (!existing.guardianCnic && s.guardianCnic) existing.guardianCnic = s.guardianCnic
+      if (!existing.guardianRelation && s.guardianRelation) existing.guardianRelation = s.guardianRelation
+      if (!existing.parentEmail && s.parentEmail) existing.parentEmail = s.parentEmail
+      if (!existing.studyGroup && s.studyGroup) existing.studyGroup = s.studyGroup
+      if (!existing.admissionDate && s.admissionDate) existing.admissionDate = s.admissionDate
+      if (!existing.previousSchool && s.previousSchool) existing.previousSchool = s.previousSchool
+      if (!existing.studentType && s.studentType) existing.studentType = s.studentType
+      if (!existing.emergencyContactName && s.emergencyContactName) existing.emergencyContactName = s.emergencyContactName
+      if (s.emergencyContactPhone) existing.emergencyContactPhone = mergePhoneInputs(existing.emergencyContactPhone, s.emergencyContactPhone)
+      if (!existing.emergencyContactRelation && s.emergencyContactRelation) existing.emergencyContactRelation = s.emergencyContactRelation
+      if (!existing.allergies && s.allergies) existing.allergies = s.allergies
+      if (!existing.medicalNotes && s.medicalNotes) existing.medicalNotes = s.medicalNotes
+      if (!existing.photoUrl && s.photoUrl) existing.photoUrl = s.photoUrl
+      if (!existing.remarks && s.remarks) existing.remarks = s.remarks
     } else {
       map.set(key, { ...s })
     }
@@ -321,6 +520,36 @@ export async function editStudentAction(studentId: string, data: {
   fatherName: string
   fatherPhone: string
   fatherCnic: string
+  gender?: string
+  dateOfBirth?: string
+  bloodGroup?: string
+  studentCnic?: string
+  religion?: string
+  nationality?: string
+  studentPhone?: string
+  studentEmail?: string
+  address?: string
+  city?: string
+  fatherOccupation?: string
+  motherName?: string
+  motherPhone?: string
+  motherCnic?: string
+  motherOccupation?: string
+  guardianName?: string
+  guardianPhone?: string
+  guardianCnic?: string
+  guardianRelation?: string
+  parentEmail?: string
+  admissionDate?: string
+  previousSchool?: string
+  studentType?: string
+  emergencyContactName?: string
+  emergencyContactPhone?: string
+  emergencyContactRelation?: string
+  allergies?: string
+  medicalNotes?: string
+  photoUrl?: string
+  remarks?: string
 }) {
   try {
     if (!studentId || typeof studentId !== 'string' || studentId.length > 100) {
@@ -337,6 +566,38 @@ export async function editStudentAction(studentId: string, data: {
     const fatherCnic = typeof data.fatherCnic === 'string' ? data.fatherCnic.trim() : ''
     const rawStudyGroup = typeof data.studyGroup === 'string' ? data.studyGroup.trim().toUpperCase() : ''
     const studyGroup = rawStudyGroup === 'A' || rawStudyGroup === 'B' || rawStudyGroup === 'C' ? rawStudyGroup : null
+    const gender = typeof data.gender === 'string' ? data.gender.trim() : ''
+    const dateOfBirthRaw = typeof data.dateOfBirth === 'string' ? data.dateOfBirth.trim() : ''
+    const dateOfBirth = dateOfBirthRaw && !isNaN(Date.parse(dateOfBirthRaw)) ? new Date(dateOfBirthRaw) : null
+    const bloodGroup = typeof data.bloodGroup === 'string' ? data.bloodGroup.trim() : ''
+    const studentCnic = typeof data.studentCnic === 'string' ? data.studentCnic.trim() : ''
+    const religion = typeof data.religion === 'string' ? data.religion.trim() : ''
+    const nationality = typeof data.nationality === 'string' ? data.nationality.trim() : ''
+    const studentPhone = typeof data.studentPhone === 'string' ? data.studentPhone.trim() : ''
+    const studentEmail = typeof data.studentEmail === 'string' ? data.studentEmail.trim() : ''
+    const address = typeof data.address === 'string' ? data.address.trim() : ''
+    const city = typeof data.city === 'string' ? data.city.trim() : ''
+    const fatherOccupation = typeof data.fatherOccupation === 'string' ? data.fatherOccupation.trim() : ''
+    const motherName = typeof data.motherName === 'string' ? data.motherName.trim() : ''
+    const motherPhone = typeof data.motherPhone === 'string' ? data.motherPhone.trim() : ''
+    const motherCnic = typeof data.motherCnic === 'string' ? data.motherCnic.trim() : ''
+    const motherOccupation = typeof data.motherOccupation === 'string' ? data.motherOccupation.trim() : ''
+    const guardianName = typeof data.guardianName === 'string' ? data.guardianName.trim() : ''
+    const guardianPhone = typeof data.guardianPhone === 'string' ? data.guardianPhone.trim() : ''
+    const guardianCnic = typeof data.guardianCnic === 'string' ? data.guardianCnic.trim() : ''
+    const guardianRelation = typeof data.guardianRelation === 'string' ? data.guardianRelation.trim() : ''
+    const parentEmail = typeof data.parentEmail === 'string' ? data.parentEmail.trim() : ''
+    const admissionDateRaw = typeof data.admissionDate === 'string' ? data.admissionDate.trim() : ''
+    const admissionDate = admissionDateRaw && !isNaN(Date.parse(admissionDateRaw)) ? new Date(admissionDateRaw) : null
+    const previousSchool = typeof data.previousSchool === 'string' ? data.previousSchool.trim() : ''
+    const studentType = typeof data.studentType === 'string' ? data.studentType.trim() : ''
+    const emergencyContactName = typeof data.emergencyContactName === 'string' ? data.emergencyContactName.trim() : ''
+    const emergencyContactPhone = typeof data.emergencyContactPhone === 'string' ? data.emergencyContactPhone.trim() : ''
+    const emergencyContactRelation = typeof data.emergencyContactRelation === 'string' ? data.emergencyContactRelation.trim() : ''
+    const allergies = typeof data.allergies === 'string' ? data.allergies.trim() : ''
+    const medicalNotes = typeof data.medicalNotes === 'string' ? data.medicalNotes.trim() : ''
+    const photoUrl = typeof data.photoUrl === 'string' ? data.photoUrl.trim() : ''
+    const remarks = typeof data.remarks === 'string' ? data.remarks.trim() : ''
 
     if (!name || name.length > 100) {
       return { success: false, error: 'Student name is required and must not exceed 100 characters.' }
@@ -395,6 +656,36 @@ export async function editStudentAction(studentId: string, data: {
               fatherName: fatherName || null,
               fatherPhone: fatherPhone || null,
               fatherCnic: fatherCnic || null,
+              gender: gender || null,
+              dateOfBirth,
+              bloodGroup: bloodGroup || null,
+              studentCnic: studentCnic || null,
+              religion: religion || null,
+              nationality: nationality || null,
+              studentPhone: studentPhone || null,
+              studentEmail: studentEmail || null,
+              address: address || null,
+              city: city || null,
+              fatherOccupation: fatherOccupation || null,
+              motherName: motherName || null,
+              motherPhone: motherPhone || null,
+              motherCnic: motherCnic || null,
+              motherOccupation: motherOccupation || null,
+              guardianName: guardianName || null,
+              guardianPhone: guardianPhone || null,
+              guardianCnic: guardianCnic || null,
+              guardianRelation: guardianRelation || null,
+              parentEmail: parentEmail || null,
+              admissionDate,
+              previousSchool: previousSchool || null,
+              studentType: studentType || null,
+              emergencyContactName: emergencyContactName || null,
+              emergencyContactPhone: emergencyContactPhone || null,
+              emergencyContactRelation: emergencyContactRelation || null,
+              allergies: allergies || null,
+              medicalNotes: medicalNotes || null,
+              photoUrl: photoUrl || null,
+              remarks: remarks || null,
             }
           })
 
@@ -880,8 +1171,47 @@ export async function uploadContactsAction(formData: FormData, className: string
   }
 }
 
-export async function appendStudentToClassAction(className: string, name: string, rollNumber?: string, section?: string) {
-  if (!className || className.trim() === '' || !name || name.trim() === '') {
+export async function appendStudentToClassAction(className: string, data: {
+  name: string
+  rollNumber?: string
+  section?: string
+  urduName?: string
+  gender?: string
+  dateOfBirth?: string
+  bloodGroup?: string
+  studentCnic?: string
+  religion?: string
+  nationality?: string
+  studentPhone?: string
+  studentEmail?: string
+  address?: string
+  city?: string
+  fatherName?: string
+  fatherPhone?: string
+  fatherCnic?: string
+  fatherOccupation?: string
+  motherName?: string
+  motherPhone?: string
+  motherCnic?: string
+  motherOccupation?: string
+  guardianName?: string
+  guardianPhone?: string
+  guardianCnic?: string
+  guardianRelation?: string
+  parentEmail?: string
+  studyGroup?: string
+  admissionDate?: string
+  previousSchool?: string
+  studentType?: string
+  emergencyContactName?: string
+  emergencyContactPhone?: string
+  emergencyContactRelation?: string
+  allergies?: string
+  medicalNotes?: string
+  photoUrl?: string
+  remarks?: string
+}) {
+  if (!className || className.trim() === '' || !data?.name || data.name.trim() === '') {
     return { success: false, error: 'Class name and student name are required.' }
   }
 
@@ -895,17 +1225,53 @@ export async function appendStudentToClassAction(className: string, name: string
       create: { name: className.trim(), schoolId }
     })
 
+    const parseDate = (v?: string) => v && v.trim() && !isNaN(Date.parse(v)) ? new Date(v) : null
     await prisma.student.create({
       data: {
-        name: name.trim(),
-        rollNumber: rollNumber && rollNumber.trim() !== '' ? rollNumber.trim() : null,
-        section: section && section.trim() !== '' ? section.trim() : null,
+        name: data.name.trim(),
+        rollNumber: data.rollNumber && data.rollNumber.trim() !== '' ? data.rollNumber.trim() : null,
+        section: data.section && data.section.trim() !== '' ? data.section.trim() : null,
+        urduName: data.urduName?.trim() || null,
+        gender: data.gender?.trim() || null,
+        dateOfBirth: parseDate(data.dateOfBirth),
+        bloodGroup: data.bloodGroup?.trim() || null,
+        studentCnic: data.studentCnic?.trim() || null,
+        religion: data.religion?.trim() || null,
+        nationality: data.nationality?.trim() || null,
+        studentPhone: data.studentPhone?.trim() || null,
+        studentEmail: data.studentEmail?.trim() || null,
+        address: data.address?.trim() || null,
+        city: data.city?.trim() || null,
+        fatherName: data.fatherName?.trim() || null,
+        fatherPhone: data.fatherPhone?.trim() || null,
+        fatherCnic: data.fatherCnic?.trim() || null,
+        fatherOccupation: data.fatherOccupation?.trim() || null,
+        motherName: data.motherName?.trim() || null,
+        motherPhone: data.motherPhone?.trim() || null,
+        motherCnic: data.motherCnic?.trim() || null,
+        motherOccupation: data.motherOccupation?.trim() || null,
+        guardianName: data.guardianName?.trim() || null,
+        guardianPhone: data.guardianPhone?.trim() || null,
+        guardianCnic: data.guardianCnic?.trim() || null,
+        guardianRelation: data.guardianRelation?.trim() || null,
+        parentEmail: data.parentEmail?.trim() || null,
+        studyGroup: data.studyGroup?.trim() || null,
+        admissionDate: parseDate(data.admissionDate),
+        previousSchool: data.previousSchool?.trim() || null,
+        studentType: data.studentType?.trim() || null,
+        emergencyContactName: data.emergencyContactName?.trim() || null,
+        emergencyContactPhone: data.emergencyContactPhone?.trim() || null,
+        emergencyContactRelation: data.emergencyContactRelation?.trim() || null,
+        allergies: data.allergies?.trim() || null,
+        medicalNotes: data.medicalNotes?.trim() || null,
+        photoUrl: data.photoUrl?.trim() || null,
+        remarks: data.remarks?.trim() || null,
         classId: targetClass.id
       }
     })
 
     revalidatePath('/dashboard')
-    return { success: true, message: `Added ${name.trim()} to ${className.trim()}.` }
+    return { success: true, message: `Added ${data.name.trim()} to ${className.trim()}.` }
   } catch (error: any) {
     console.error('Append Student Error:', error)
     return { success: false, error: error.message || 'Failed to add student.' }

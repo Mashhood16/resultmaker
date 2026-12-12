@@ -77,13 +77,48 @@ model Student {
   rollNumber         String?
   name               String
   urduName           String?
+  // Personal info
+  gender             String?
+  dateOfBirth        DateTime?
+  bloodGroup         String?
+  studentCnic        String? // B-form / CNIC
+  religion           String?
+  nationality        String?
+  // Contact & address
+  studentPhone       String?
+  studentEmail       String?
+  address            String?
+  city               String?
+  // Parent / guardian
   fatherName         String?
   fatherPhone        String?
-  parentEmail        String?
   fatherCnic         String?
-  showInLeaderboard  Boolean         @default(false)
+  fatherOccupation   String?
+  motherName         String?
+  motherPhone        String?
+  motherCnic         String?
+  motherOccupation   String?
+  guardianName       String?
+  guardianPhone      String?
+  guardianCnic       String?
+  guardianRelation   String?
+  parentEmail        String?
+  // Academic
   section            String? // e.g., "A", "B"
   studyGroup         String? // e.g., "A" (Group A), "B" (Group B)
+  admissionDate      DateTime?
+  previousSchool     String?
+  studentType        String? // Day scholar / Hosteller
+  // Emergency & medical
+  emergencyContactName     String?
+  emergencyContactPhone    String?
+  emergencyContactRelation String?
+  allergies          String?
+  medicalNotes       String? @db.Text
+  // Other
+  photoUrl           String?
+  remarks            String? @db.Text
+  showInLeaderboard  Boolean         @default(false)
   classId            String
   class              Class           @relation(fields: [classId], references: [id])
   scores             Score[]

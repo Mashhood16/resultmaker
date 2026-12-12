@@ -41,7 +41,10 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
   // Editing
   const [editingStudent, setEditingStudent] = useState<StudentWithClass | null>(null)
   const [editForm, setEditForm] = useState({
-    name: '', urduName: '', registrationNumber: '', rollNumber: '', section: '', studyGroup: '', fatherName: '', fatherPhone: '', fatherCnic: ''
+    name: '', urduName: '', registrationNumber: '', rollNumber: '', section: '', studyGroup: '', fatherName: '', fatherPhone: '', fatherCnic: '',
+    gender: '', dateOfBirth: '', bloodGroup: '', studentCnic: '', religion: '', nationality: '', studentPhone: '', studentEmail: '', address: '', city: '',
+    fatherOccupation: '', motherName: '', motherPhone: '', motherCnic: '', motherOccupation: '', guardianName: '', guardianPhone: '', guardianCnic: '', guardianRelation: '', parentEmail: '',
+    admissionDate: '', previousSchool: '', studentType: '', emergencyContactName: '', emergencyContactPhone: '', emergencyContactRelation: '', allergies: '', medicalNotes: '', photoUrl: '', remarks: ''
   })
   const [isSavingEdit, setIsSavingEdit] = useState(false)
   const [isDeletingAll, setIsDeletingAll] = useState(false)
@@ -113,34 +116,30 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false)
   const [addTab, setAddTab] = useState<'single' | 'bulk'>('single')
-  const [addStep, setAddStep] = useState(1)
-  const [addClass, setAddClass] = useState('')
-  const [addSection, setAddSection] = useState('')
-  const [addName, setAddName] = useState('')
-  const [addRoll, setAddRoll] = useState('')
+  const emptyAddForm = {
+    class: '', section: '', name: '', rollNumber: '', urduName: '', gender: '', dateOfBirth: '', bloodGroup: '', studentCnic: '', religion: '', nationality: '', studentPhone: '', studentEmail: '', address: '', city: '', fatherName: '', fatherPhone: '', fatherCnic: '', fatherOccupation: '', motherName: '', motherPhone: '', motherCnic: '', motherOccupation: '', guardianName: '', guardianPhone: '', guardianCnic: '', guardianRelation: '', parentEmail: '', studyGroup: '', admissionDate: '', previousSchool: '', studentType: '', emergencyContactName: '', emergencyContactPhone: '', emergencyContactRelation: '', allergies: '', medicalNotes: '', photoUrl: '', remarks: ''
+  }
+  const [addForm, setAddForm] = useState(emptyAddForm)
   const [isAddingStudent, setIsAddingStudent] = useState(false)
 
   function openAddStudent() {
-    setAddClass(selectedClass.trim() || (filterClass !== 'all' ? filterClass : ''))
-    setAddSection('')
-    setAddName('')
-    setAddRoll('')
-    setAddStep(1)
+    setAddForm({ ...emptyAddForm, class: selectedClass.trim() || (filterClass !== 'all' ? filterClass : '') })
     setIsAddStudentOpen(true)
   }
 
   async function handleAddStudent() {
-    if (!addClass.trim()) {
+    if (!addForm.class.trim()) {
       toast.error('Class is required')
       return
     }
-    if (!addName.trim()) {
+    if (!addForm.name.trim()) {
       toast.error('Student name is required')
       return
     }
     setIsAddingStudent(true)
     try {
-      const result = await appendStudentToClassAction(addClass, addName, addRoll, addSection)
+      const { class: cls, ...rest } = addForm
+      const result = await appendStudentToClassAction(cls, rest)
       if (result.success) {
         toast.success(result.message)
         setIsAddStudentOpen(false)
@@ -189,7 +188,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
   function downloadTemplate() {
     const ws = xlsx.utils.json_to_sheet([
-      { 'Name': '', 'Class': '', 'Section': '', 'Registration Number': '', 'Roll Number': '', 'Father Name': '', 'Father Phone': '', 'Father CNIC': '' }
+      { 'Name': '', 'Class': '', 'Section': '', 'Registration Number': '', 'Roll Number': '', 'Urdu Name': '', 'Gender': '', 'Date of Birth': '', 'Blood Group': '', 'Student CNIC': '', 'Religion': '', 'Nationality': '', 'Student Phone': '', 'Student Email': '', 'Address': '', 'City': '', 'Father Name': '', 'Father Phone': '', 'Father CNIC': '', 'Father Occupation': '', 'Mother Name': '', 'Mother Phone': '', 'Mother CNIC': '', 'Mother Occupation': '', 'Guardian Name': '', 'Guardian Phone': '', 'Guardian CNIC': '', 'Guardian Relation': '', 'Parent Email': '', 'Study Group': '', 'Admission Date': '', 'Previous School': '', 'Student Type': '', 'Emergency Contact Name': '', 'Emergency Phone': '', 'Emergency Relation': '', 'Allergies': '', 'Medical Notes': '', 'Photo URL': '', 'Remarks': '' }
     ])
     const wb = xlsx.utils.book_new()
     xlsx.utils.book_append_sheet(wb, ws, 'Students')
@@ -340,6 +339,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
   function openEditModal(student: StudentWithClass) {
     setEditingStudent(student)
+    const fmt = (v: any) => (v == null ? '' : (v instanceof Date ? v.toISOString().slice(0, 10) : String(v)))
     setEditForm({
       name: student.name,
       urduName: student.urduName || '',
@@ -349,7 +349,37 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
       studyGroup: student.studyGroup || '',
       fatherName: student.fatherName || '',
       fatherPhone: student.fatherPhone || '',
-      fatherCnic: student.fatherCnic || ''
+      fatherCnic: student.fatherCnic || '',
+      gender: student.gender || '',
+      dateOfBirth: fmt(student.dateOfBirth),
+      bloodGroup: student.bloodGroup || '',
+      studentCnic: student.studentCnic || '',
+      religion: student.religion || '',
+      nationality: student.nationality || '',
+      studentPhone: student.studentPhone || '',
+      studentEmail: student.studentEmail || '',
+      address: student.address || '',
+      city: student.city || '',
+      fatherOccupation: student.fatherOccupation || '',
+      motherName: student.motherName || '',
+      motherPhone: student.motherPhone || '',
+      motherCnic: student.motherCnic || '',
+      motherOccupation: student.motherOccupation || '',
+      guardianName: student.guardianName || '',
+      guardianPhone: student.guardianPhone || '',
+      guardianCnic: student.guardianCnic || '',
+      guardianRelation: student.guardianRelation || '',
+      parentEmail: student.parentEmail || '',
+      admissionDate: fmt(student.admissionDate),
+      previousSchool: student.previousSchool || '',
+      studentType: student.studentType || '',
+      emergencyContactName: student.emergencyContactName || '',
+      emergencyContactPhone: student.emergencyContactPhone || '',
+      emergencyContactRelation: student.emergencyContactRelation || '',
+      allergies: student.allergies || '',
+      medicalNotes: student.medicalNotes || '',
+      photoUrl: student.photoUrl || '',
+      remarks: student.remarks || ''
     })
   }
 
@@ -691,7 +721,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
       {/* Edit Student Modal Overlay */}
       {editingStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in">
-          <Card className="w-full max-w-md bg-card border-border shadow-2xl">
+          <Card className="w-full max-w-2xl bg-card border-border shadow-2xl max-h-[90vh] overflow-y-auto">
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
               <CardTitle className="text-foreground text-lg">Edit Student</CardTitle>
               <Button variant="ghost" size="icon" onClick={() => setEditingStudent(null)} className="h-8 w-8 text-muted-foreground hover:text-foreground">
@@ -757,6 +787,125 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 <Label className="text-muted-foreground">Father&apos;s CNIC</Label>
                 <Input className="bg-card border-border text-foreground" value={editForm.fatherCnic} onChange={e => setEditForm({...editForm, fatherCnic: e.target.value})} />
               </div>
+
+              <div className="pt-2 border-t border-border">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Personal & contact</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Gender</Label>
+                    <select className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm" value={editForm.gender} onChange={e => setEditForm({...editForm, gender: e.target.value})}>
+                      <option value="">-</option><option>Male</option><option>Female</option><option>Other</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Date of birth</Label>
+                    <Input type="date" className="bg-card border-border text-foreground" value={editForm.dateOfBirth} onChange={e => setEditForm({...editForm, dateOfBirth: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Blood group</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.bloodGroup} onChange={e => setEditForm({...editForm, bloodGroup: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Student CNIC / B-form</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.studentCnic} onChange={e => setEditForm({...editForm, studentCnic: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Religion</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.religion} onChange={e => setEditForm({...editForm, religion: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Nationality</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.nationality} onChange={e => setEditForm({...editForm, nationality: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Student phone</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.studentPhone} onChange={e => setEditForm({...editForm, studentPhone: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Student email</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.studentEmail} onChange={e => setEditForm({...editForm, studentEmail: e.target.value})} />
+                  </div>
+                  <div className="space-y-1 col-span-2"><Label className="text-muted-foreground text-xs">Address</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.address} onChange={e => setEditForm({...editForm, address: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">City</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.city} onChange={e => setEditForm({...editForm, city: e.target.value})} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-border">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Parent / guardian</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Father occupation</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.fatherOccupation} onChange={e => setEditForm({...editForm, fatherOccupation: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Mother name</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.motherName} onChange={e => setEditForm({...editForm, motherName: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Mother phone</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.motherPhone} onChange={e => setEditForm({...editForm, motherPhone: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Mother CNIC</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.motherCnic} onChange={e => setEditForm({...editForm, motherCnic: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Mother occupation</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.motherOccupation} onChange={e => setEditForm({...editForm, motherOccupation: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Guardian name</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.guardianName} onChange={e => setEditForm({...editForm, guardianName: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Guardian phone</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.guardianPhone} onChange={e => setEditForm({...editForm, guardianPhone: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Guardian CNIC</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.guardianCnic} onChange={e => setEditForm({...editForm, guardianCnic: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Guardian relation</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.guardianRelation} onChange={e => setEditForm({...editForm, guardianRelation: e.target.value})} />
+                  </div>
+                  <div className="space-y-1 col-span-2"><Label className="text-muted-foreground text-xs">Parent email</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.parentEmail} onChange={e => setEditForm({...editForm, parentEmail: e.target.value})} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-border">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Academic</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Admission date</Label>
+                    <Input type="date" className="bg-card border-border text-foreground" value={editForm.admissionDate} onChange={e => setEditForm({...editForm, admissionDate: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Previous school</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.previousSchool} onChange={e => setEditForm({...editForm, previousSchool: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Student type</Label>
+                    <select className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm" value={editForm.studentType} onChange={e => setEditForm({...editForm, studentType: e.target.value})}>
+                      <option value="">-</option><option>Day scholar</option><option>Hosteller</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-border">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Emergency & medical</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Emergency contact name</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.emergencyContactName} onChange={e => setEditForm({...editForm, emergencyContactName: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Emergency phone</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.emergencyContactPhone} onChange={e => setEditForm({...editForm, emergencyContactPhone: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Emergency relation</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.emergencyContactRelation} onChange={e => setEditForm({...editForm, emergencyContactRelation: e.target.value})} />
+                  </div>
+                  <div className="space-y-1"><Label className="text-muted-foreground text-xs">Allergies</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.allergies} onChange={e => setEditForm({...editForm, allergies: e.target.value})} />
+                  </div>
+                  <div className="space-y-1 col-span-2"><Label className="text-muted-foreground text-xs">Medical notes</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.medicalNotes} onChange={e => setEditForm({...editForm, medicalNotes: e.target.value})} />
+                  </div>
+                  <div className="space-y-1 col-span-2"><Label className="text-muted-foreground text-xs">Photo URL</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.photoUrl} onChange={e => setEditForm({...editForm, photoUrl: e.target.value})} />
+                  </div>
+                  <div className="space-y-1 col-span-2"><Label className="text-muted-foreground text-xs">Remarks</Label>
+                    <Input className="bg-card border-border text-foreground" value={editForm.remarks} onChange={e => setEditForm({...editForm, remarks: e.target.value})} />
+                  </div>
+                </div>
+              </div>
+
               <Button className="w-full bg-primary hover:bg-primary/90 text-black font-bold mt-4" onClick={handleSaveEdit} disabled={isSavingEdit}>
                 {isSavingEdit ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Save Changes'}
               </Button>
@@ -799,7 +948,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
 
       <Dialog open={isAddStudentOpen} onOpenChange={setIsAddStudentOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Add Students</DialogTitle>
             <DialogDescription>
@@ -825,49 +974,147 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             </Button>
           </div>
           {addTab === 'single' ? (
-            <div className="space-y-4">
-              {addStep === 1 ? (
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label>Class</Label>
-                    <Select value={addClass} onValueChange={(v) => setAddClass(v ?? '')}>
-                      <SelectTrigger className="bg-background border-border text-foreground" aria-label="Class">
-                        <SelectValue placeholder="Select class" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-popover border-border text-foreground">
-                        {availableClasses.map(c => (
-                          <SelectItem key={c} value={c}>{c}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Section (optional)</Label>
-                    <Input value={addSection} onChange={(e) => setAddSection(e.target.value)} placeholder="e.g. A" />
-                  </div>
-                  <DialogFooter>
-                    <Button onClick={() => setAddStep(2)} disabled={!addClass.trim()}>Next</Button>
-                  </DialogFooter>
+            <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1 col-span-2"><Label>Class</Label>
+                  <Select value={addForm.class} onValueChange={(v) => setAddForm({...addForm, class: v ?? ''})}>
+                    <SelectTrigger className="bg-background border-border text-foreground" aria-label="Class">
+                      <SelectValue placeholder="Select class" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-popover border-border text-foreground">
+                      {availableClasses.map(c => (
+                        <SelectItem key={c} value={c}>{c}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label>Name</Label>
-                    <Input value={addName} onChange={(e) => setAddName(e.target.value)} placeholder="Student name" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Roll Number (optional)</Label>
-                    <Input value={addRoll} onChange={(e) => setAddRoll(e.target.value)} placeholder="Roll no." />
-                  </div>
-                  <DialogFooter className="gap-2">
-                    <Button variant="outline" onClick={() => setAddStep(1)}>Back</Button>
-                    <Button onClick={handleAddStudent} disabled={isAddingStudent || !addName.trim()}>
-                      {isAddingStudent ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Users className="w-4 h-4 mr-2" />}
-                      Add
-                    </Button>
-                  </DialogFooter>
+                <div className="space-y-1"><Label>Name</Label>
+                  <Input value={addForm.name} onChange={(e) => setAddForm({...addForm, name: e.target.value})} placeholder="Student name" />
                 </div>
-              )}
+                <div className="space-y-1"><Label>Roll Number (optional)</Label>
+                  <Input value={addForm.rollNumber} onChange={(e) => setAddForm({...addForm, rollNumber: e.target.value})} placeholder="Roll no." />
+                </div>
+                <div className="space-y-1"><Label>Section (optional)</Label>
+                  <Input value={addForm.section} onChange={(e) => setAddForm({...addForm, section: e.target.value})} placeholder="e.g. A" />
+                </div>
+                <div className="space-y-1"><Label>Urdu name</Label>
+                  <Input value={addForm.urduName} onChange={(e) => setAddForm({...addForm, urduName: e.target.value})} dir="rtl" />
+                </div>
+                <div className="space-y-1"><Label>Gender</Label>
+                  <select className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm" value={addForm.gender} onChange={(e) => setAddForm({...addForm, gender: e.target.value})}>
+                    <option value="">-</option><option>Male</option><option>Female</option><option>Other</option>
+                  </select>
+                </div>
+                <div className="space-y-1"><Label>Date of birth</Label>
+                  <Input type="date" value={addForm.dateOfBirth} onChange={(e) => setAddForm({...addForm, dateOfBirth: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Blood group</Label>
+                  <Input value={addForm.bloodGroup} onChange={(e) => setAddForm({...addForm, bloodGroup: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Student CNIC / B-form</Label>
+                  <Input value={addForm.studentCnic} onChange={(e) => setAddForm({...addForm, studentCnic: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Religion</Label>
+                  <Input value={addForm.religion} onChange={(e) => setAddForm({...addForm, religion: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Nationality</Label>
+                  <Input value={addForm.nationality} onChange={(e) => setAddForm({...addForm, nationality: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Student phone</Label>
+                  <Input value={addForm.studentPhone} onChange={(e) => setAddForm({...addForm, studentPhone: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Student email</Label>
+                  <Input value={addForm.studentEmail} onChange={(e) => setAddForm({...addForm, studentEmail: e.target.value})} />
+                </div>
+                <div className="space-y-1 col-span-2"><Label>Address</Label>
+                  <Input value={addForm.address} onChange={(e) => setAddForm({...addForm, address: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>City</Label>
+                  <Input value={addForm.city} onChange={(e) => setAddForm({...addForm, city: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Father name</Label>
+                  <Input value={addForm.fatherName} onChange={(e) => setAddForm({...addForm, fatherName: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Father phone</Label>
+                  <Input value={addForm.fatherPhone} onChange={(e) => setAddForm({...addForm, fatherPhone: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Father CNIC</Label>
+                  <Input value={addForm.fatherCnic} onChange={(e) => setAddForm({...addForm, fatherCnic: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Father occupation</Label>
+                  <Input value={addForm.fatherOccupation} onChange={(e) => setAddForm({...addForm, fatherOccupation: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Mother name</Label>
+                  <Input value={addForm.motherName} onChange={(e) => setAddForm({...addForm, motherName: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Mother phone</Label>
+                  <Input value={addForm.motherPhone} onChange={(e) => setAddForm({...addForm, motherPhone: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Mother CNIC</Label>
+                  <Input value={addForm.motherCnic} onChange={(e) => setAddForm({...addForm, motherCnic: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Mother occupation</Label>
+                  <Input value={addForm.motherOccupation} onChange={(e) => setAddForm({...addForm, motherOccupation: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Guardian name</Label>
+                  <Input value={addForm.guardianName} onChange={(e) => setAddForm({...addForm, guardianName: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Guardian phone</Label>
+                  <Input value={addForm.guardianPhone} onChange={(e) => setAddForm({...addForm, guardianPhone: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Guardian CNIC</Label>
+                  <Input value={addForm.guardianCnic} onChange={(e) => setAddForm({...addForm, guardianCnic: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Guardian relation</Label>
+                  <Input value={addForm.guardianRelation} onChange={(e) => setAddForm({...addForm, guardianRelation: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Parent email</Label>
+                  <Input value={addForm.parentEmail} onChange={(e) => setAddForm({...addForm, parentEmail: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Study group</Label>
+                  <select className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm" value={addForm.studyGroup} onChange={(e) => setAddForm({...addForm, studyGroup: e.target.value})}>
+                    <option value="">None</option><option>A</option><option>B</option><option>C</option>
+                  </select>
+                </div>
+                <div className="space-y-1"><Label>Admission date</Label>
+                  <Input type="date" value={addForm.admissionDate} onChange={(e) => setAddForm({...addForm, admissionDate: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Previous school</Label>
+                  <Input value={addForm.previousSchool} onChange={(e) => setAddForm({...addForm, previousSchool: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Student type</Label>
+                  <select className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm" value={addForm.studentType} onChange={(e) => setAddForm({...addForm, studentType: e.target.value})}>
+                    <option value="">-</option><option>Day scholar</option><option>Hosteller</option>
+                  </select>
+                </div>
+                <div className="space-y-1"><Label>Emergency contact name</Label>
+                  <Input value={addForm.emergencyContactName} onChange={(e) => setAddForm({...addForm, emergencyContactName: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Emergency phone</Label>
+                  <Input value={addForm.emergencyContactPhone} onChange={(e) => setAddForm({...addForm, emergencyContactPhone: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Emergency relation</Label>
+                  <Input value={addForm.emergencyContactRelation} onChange={(e) => setAddForm({...addForm, emergencyContactRelation: e.target.value})} />
+                </div>
+                <div className="space-y-1"><Label>Allergies</Label>
+                  <Input value={addForm.allergies} onChange={(e) => setAddForm({...addForm, allergies: e.target.value})} />
+                </div>
+                <div className="space-y-1 col-span-2"><Label>Medical notes</Label>
+                  <Input value={addForm.medicalNotes} onChange={(e) => setAddForm({...addForm, medicalNotes: e.target.value})} />
+                </div>
+                <div className="space-y-1 col-span-2"><Label>Photo URL</Label>
+                  <Input value={addForm.photoUrl} onChange={(e) => setAddForm({...addForm, photoUrl: e.target.value})} />
+                </div>
+                <div className="space-y-1 col-span-2"><Label>Remarks</Label>
+                  <Input value={addForm.remarks} onChange={(e) => setAddForm({...addForm, remarks: e.target.value})} />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button onClick={handleAddStudent} disabled={isAddingStudent || !addForm.class.trim() || !addForm.name.trim()}>
+                  {isAddingStudent ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Users className="w-4 h-4 mr-2" />}
+                  Add
+                </Button>
+              </DialogFooter>
             </div>
           ) : (
             <div className="space-y-4">
