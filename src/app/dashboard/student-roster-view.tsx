@@ -755,7 +755,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 <Label className="text-muted-foreground">Urdu Name</Label>
                 <Input className="bg-background border-border text-foreground" value={editForm.urduName} onChange={e => setEditForm({...editForm, urduName: e.target.value})} dir="rtl" />
               </div>
-              <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.75rem' }}>
+              <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)', gap: '0.75rem', minWidth: 0, width: '100%' }}>
                 <div className="space-y-2">
                   <Label className="text-muted-foreground">Roll Number</Label>
                   <Input className="bg-background border-border text-foreground" value={editForm.rollNumber} onChange={e => setEditForm({...editForm, rollNumber: e.target.value})} />
@@ -808,7 +808,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
               <div className="pt-2 border-t border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Personal & contact</p>
-                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '0.75rem', minWidth: 0, width: '100%' }}>
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Gender</Label>
                     <select className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm" value={editForm.gender} onChange={e => setEditForm({...editForm, gender: e.target.value})}>
                       <option value="">-</option><option>Male</option><option>Female</option><option>Other</option>
@@ -846,7 +846,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
               <div className="pt-2 border-t border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Parent / guardian</p>
-                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '0.75rem', minWidth: 0, width: '100%' }}>
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Father occupation</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.fatherOccupation} onChange={e => setEditForm({...editForm, fatherOccupation: e.target.value})} />
                   </div>
@@ -882,7 +882,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
               <div className="pt-2 border-t border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Academic</p>
-                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '0.75rem', minWidth: 0, width: '100%' }}>
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Admission date</Label>
                     <Input type="date" className="bg-card border-border text-foreground" value={editForm.admissionDate} onChange={e => setEditForm({...editForm, admissionDate: e.target.value})} />
                   </div>
@@ -899,7 +899,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
               <div className="pt-2 border-t border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Emergency & medical</p>
-                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '0.75rem', minWidth: 0, width: '100%' }}>
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Emergency contact name</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.emergencyContactName} onChange={e => setEditForm({...editForm, emergencyContactName: e.target.value})} />
                   </div>
@@ -1007,7 +1007,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                   </SelectContent>
                 </Select>
               </div>
-              <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+              <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '0.75rem', minWidth: 0, width: '100%' }}>
                 <div className="space-y-1"><Label>Name <span className="text-destructive">*</span></Label>
                   <Input value={addForm.name} onChange={(e) => setAddForm({...addForm, name: e.target.value})} placeholder="Student name" />
                 </div>
