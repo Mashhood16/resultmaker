@@ -993,21 +993,21 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
           </div>
           {addTab === 'single' ? (
             <div className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 [&>*]:min-w-0">
-                <div className="space-y-1 col-span-2"><Label>Class <span className="text-destructive">*</span></Label>
-                  <Select value={addForm.class} onValueChange={(v) => setAddForm({...addForm, class: v ?? ''})}>
-                    <SelectTrigger className="bg-background border-border text-foreground" aria-label="Class">
-                      <SelectValue placeholder="Select class">
-                        {addForm.class || 'Select class'}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent className="bg-popover border-border text-foreground">
-                      {availableClasses.map(c => (
-                        <SelectItem key={c} value={c}>{c}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+              <div className="space-y-1"><Label className="whitespace-nowrap">Class <span className="text-destructive">*</span></Label>
+                <Select value={addForm.class} onValueChange={(v) => setAddForm({...addForm, class: v ?? ''})}>
+                  <SelectTrigger className="bg-background border-border text-foreground w-full" aria-label="Class">
+                    <SelectValue placeholder="Select class">
+                      {addForm.class || 'Select class'}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent className="bg-popover border-border text-foreground">
+                    {availableClasses.map(c => (
+                      <SelectItem key={c} value={c}>{c}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="[&_label]:whitespace-nowrap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div className="space-y-1"><Label>Name <span className="text-destructive">*</span></Label>
                   <Input value={addForm.name} onChange={(e) => setAddForm({...addForm, name: e.target.value})} placeholder="Student name" />
                 </div>
@@ -1049,7 +1049,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 <div className="space-y-1"><Label>Student email</Label>
                   <Input value={addForm.studentEmail} onChange={(e) => setAddForm({...addForm, studentEmail: e.target.value})} />
                 </div>
-                <div className="space-y-1 col-span-2"><Label>Address</Label>
+                <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Address</Label>
                   <Input value={addForm.address} onChange={(e) => setAddForm({...addForm, address: e.target.value})} />
                 </div>
                 <div className="space-y-1"><Label>City</Label>
@@ -1122,13 +1122,13 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 <div className="space-y-1"><Label>Allergies</Label>
                   <Input value={addForm.allergies} onChange={(e) => setAddForm({...addForm, allergies: e.target.value})} />
                 </div>
-                <div className="space-y-1 col-span-2"><Label>Medical notes</Label>
+                <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Medical notes</Label>
                   <Input value={addForm.medicalNotes} onChange={(e) => setAddForm({...addForm, medicalNotes: e.target.value})} />
                 </div>
-                <div className="space-y-1 col-span-2"><Label>Photo URL</Label>
+                <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Photo URL</Label>
                   <Input value={addForm.photoUrl} onChange={(e) => setAddForm({...addForm, photoUrl: e.target.value})} />
                 </div>
-                <div className="space-y-1 col-span-2"><Label>Remarks</Label>
+                <div className="space-y-1" style={{ gridColumn: '1 / -1' }}><Label className="whitespace-nowrap">Remarks</Label>
                   <Input value={addForm.remarks} onChange={(e) => setAddForm({...addForm, remarks: e.target.value})} />
                 </div>
               </div>
