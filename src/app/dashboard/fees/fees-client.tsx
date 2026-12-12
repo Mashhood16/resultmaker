@@ -116,7 +116,7 @@ export function FeesClient({
       {invoices.length === 0 ? (
         <EmptyState icon={Receipt} title="No invoices for this class/month" description="Generate fees above to create invoices." />
       ) : (
-        <div className="bg-card/70 border border-border rounded-2xl overflow-hidden">
+        <div className="bg-card/70 border border-border rounded-2xl overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border text-xs uppercase text-muted-foreground bg-background/60">

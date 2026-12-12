@@ -362,6 +362,27 @@ export default async function LandingPage() {
         </div>
       </div>
 
+      {/* Social proof */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 border-t border-border bg-background/50 backdrop-blur-3xl">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">Loved by educators</h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">Hear from schools and teachers already using the platform.</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          {[
+            { name: 'Aisha Khan', role: 'Principal, City School', quote: 'Admissions, attendance and fees in one place saved us hours every week.' },
+            { name: 'Ali Raza', role: 'Math Teacher', quote: 'Uploading marks once and sharing results with parents is effortless now.' },
+            { name: 'Fatima Zahra', role: 'Parent', quote: 'I can see my child\'s marks and attendance anytime, even from work.' },
+          ].map((t, i) => (
+            <div key={i} className="bg-card border border-border rounded-3xl p-6">
+              <p className="text-sm text-muted-foreground leading-relaxed mb-4">“{t.quote}”</p>
+              <div className="font-bold text-foreground">{t.name}</div>
+              <div className="text-xs text-muted-foreground">{t.role}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Pricing */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 border-t border-border bg-background/50 backdrop-blur-3xl">
         <div className="text-center mb-16">

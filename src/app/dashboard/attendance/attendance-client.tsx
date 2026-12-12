@@ -19,6 +19,7 @@ import {
   markAttendanceByQrAction,
   sendAbsenteeAlertsAction,
   setManualAttendanceAction,
+  getMonthlyAttendanceSummaryAction,
 } from "./actions";
 
 interface AttendanceRow {
@@ -48,6 +49,8 @@ export function AttendanceClient({
   const [showQrCards, setShowQrCards] = useState(false);
   const [cameraActive, setCameraActive] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [exportMonth, setExportMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [exportingMonth, setExportingMonth] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -147,6 +150,30 @@ export function AttendanceClient({
     }
   }
 
+  async function exportMonthlyCsv() {
+    if (!selectedClassId) return;
+    setExportingMonth(true);
+    try {
+      const data = await getMonthlyAttendanceSummaryAction(selectedClassId, exportMonth);
+      const header = "Roll #,Name,Section,Present,Late,Absent,Total";
+      const body = data
+        .map((r) => `${r.rollNumber || ""},"${r.name}",${r.section || ""},${r.present},${r.late},${r.absent},${r.total}`)
+        .join("\n");
+      const csv = header + "\n" + body;
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Attendance_${exportMonth}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error("Failed to export monthly attendance.");
+    } finally {
+      setExportingMonth(false);
+    }
+  }
+
   const presentCount = rows.filter((r) => r.status === "PRESENT").length;
   const lateCount = rows.filter((r) => r.status === "LATE").length;
   const absentCount = rows.filter((r) => r.status === "ABSENT").length;
@@ -218,6 +245,21 @@ export function AttendanceClient({
           >
             <Send className="w-3.5 h-3.5" />
             Alert Absentees ({absentCount})
+          </button>
+
+          <input
+            type="month"
+            value={exportMonth}
+            onChange={(e) => setExportMonth(e.target.value)}
+            className="px-2.5 py-1.5 rounded-lg bg-background border border-border text-xs text-foreground"
+          />
+          <button
+            type="button"
+            disabled={exportingMonth}
+            onClick={exportMonthlyCsv}
+            className="px-3 py-1.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-semibold flex items-center gap-1.5"
+          >
+            {exportingMonth ? "Exporting..." : "Monthly CSV"}
           </button>
         </div>
       </div>

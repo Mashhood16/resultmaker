@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { addApplicantAction, updateApplicantStatusAction, deleteApplicantAction } from "./actions";
 import { Loader2, CheckCircle2, AlertCircle, Trash2, UserPlus } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import jsPDF from "jspdf";
 
 type Applicant = {
   id: string;
@@ -55,6 +56,21 @@ export function AdmissionsClient({ applicants }: { applicants: Applicant[] }) {
     });
   }
 
+  function downloadPdf(a: Applicant) {
+    const doc = new jsPDF();
+    doc.setFontSize(16);
+    doc.text("APPLICANT SUMMARY", 105, 20, { align: "center" });
+    doc.setFontSize(11);
+    doc.text(`Name: ${a.name}`, 20, 40);
+    doc.text(`Father Name: ${a.fatherName || "—"}`, 20, 50);
+    doc.text(`Phone: ${a.phone || "—"}`, 20, 60);
+    doc.text(`Class Applied: ${a.classApplied || "—"}`, 20, 70);
+    doc.text(`Status: ${a.status}`, 20, 80);
+    doc.text(`Notes: ${a.notes || "—"}`, 20, 90);
+    doc.text(`Generated: ${new Date().toLocaleDateString()}`, 20, 105);
+    doc.save(`Applicant_${a.name.replace(/\s+/g, "_")}.pdf`);
+  }
+
   const statusColor: Record<string, string> = {
     APPLIED: "bg-amber-500/15 text-amber-300",
     ENROLLED: "bg-emerald-500/15 text-emerald-300",
@@ -88,7 +104,7 @@ export function AdmissionsClient({ applicants }: { applicants: Applicant[] }) {
       {applicants.length === 0 ? (
         <EmptyState icon={UserPlus} title="No applicants yet" description="Add an applicant above to get started." />
       ) : (
-        <div className="bg-card/70 border border-border rounded-2xl overflow-hidden">
+        <div className="bg-card/70 border border-border rounded-2xl overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border text-xs uppercase text-muted-foreground bg-background/60">
@@ -116,7 +132,8 @@ export function AdmissionsClient({ applicants }: { applicants: Applicant[] }) {
                       <option value="REJECTED">Rejected</option>
                     </select>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="py-3 px-4 text-right space-x-3">
+                    <button onClick={() => downloadPdf(a)} className="text-xs text-indigo-400 hover:text-indigo-300">PDF</button>
                     <button onClick={() => handleDelete(a.id)} disabled={deleting === a.id} className="text-xs text-rose-400 hover:text-rose-300 disabled:opacity-50">
                       {deleting === a.id ? "..." : "Delete"}
                     </button>

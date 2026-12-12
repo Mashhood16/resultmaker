@@ -37,7 +37,7 @@ export default async function StaffPage() {
       {staff.length === 0 ? (
         <EmptyState icon={Users} title="No staff records yet" description="Add staff above to get started." />
       ) : (
-        <div className="bg-card/70 border border-border rounded-2xl overflow-hidden">
+        <div className="bg-card/70 border border-border rounded-2xl overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border text-xs uppercase text-muted-foreground bg-background/60">

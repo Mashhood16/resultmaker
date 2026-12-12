@@ -62,7 +62,7 @@ export function BranchesClient({ branches }: { branches: Branch[] }) {
       {branches.length === 0 ? (
         <EmptyState icon={Building2} title="No branches yet" description="Add a branch above to get started." />
       ) : (
-        <div className="bg-card/70 border border-border rounded-2xl overflow-hidden">
+        <div className="bg-card/70 border border-border rounded-2xl overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border text-xs uppercase text-muted-foreground bg-background/60">

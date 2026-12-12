@@ -264,3 +264,44 @@ export async function sendAbsenteeAlertsAction(classId: string, dateStr: string)
   revalidatePath("/dashboard/uploads");
   return { success: true, queued };
 }
+
+export async function getMonthlyAttendanceSummaryAction(classId: string, month: string) {
+  const { session, role, schoolId } = await getAuthorizedSchoolContext();
+  if (role === "teacher" && !session.user.classIds?.includes(classId)) {
+    throw new Error("Forbidden: No access to this class.");
+  }
+  if (!/^\d{4}-\d{2}$/.test(month)) throw new Error("Invalid month.");
+  const [y, m] = month.split("-").map(Number);
+  const start = new Date(Date.UTC(y, m - 1, 1));
+  const end = new Date(Date.UTC(y, m, 1));
+
+  const students = await prisma.student.findMany({
+    where: { classId, class: { schoolId } },
+    orderBy: [{ rollNumber: "asc" }, { name: "asc" }],
+    select: { id: true, name: true, rollNumber: true, section: true },
+  });
+
+  const records = await prisma.attendanceRecord.findMany({
+    where: { classId, schoolId, date: { gte: start, lt: end } },
+    select: { studentId: true, status: true },
+  });
+
+  const counts: Record<string, { p: number; l: number; a: number }> = {};
+  for (const s of students) counts[s.id] = { p: 0, l: 0, a: 0 };
+  for (const r of records) {
+    if (!counts[r.studentId]) continue;
+    if (r.status === "PRESENT") counts[r.studentId].p++;
+    else if (r.status === "LATE") counts[r.studentId].l++;
+    else if (r.status === "ABSENT") counts[r.studentId].a++;
+  }
+
+  return students.map((s) => ({
+    name: s.name,
+    rollNumber: s.rollNumber,
+    section: s.section,
+    present: counts[s.id].p,
+    late: counts[s.id].l,
+    absent: counts[s.id].a,
+    total: counts[s.id].p + counts[s.id].l + counts[s.id].a,
+  }));
+}

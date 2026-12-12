@@ -255,10 +255,21 @@ export function MaterialsClient({
                   )}
                   {mat.description && <p className="text-sm text-foreground line-clamp-2 mt-2">{mat.description}</p>}
                 </div>
-                <div className="mt-4 pt-4 border-t flex justify-end">
-                  <a href={mat.fileUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-500 hover:underline">
-                    View Resource
-                  </a>
+                <div className="mt-4 pt-4 border-t flex items-center justify-between gap-2">
+                  {mat.fileType?.startsWith('image/') && (
+                    <img src={mat.fileUrl} alt={mat.title} className="w-16 h-16 object-cover rounded-lg border border-border" />
+                  )}
+                  {mat.fileType === 'application/pdf' && (
+                    <iframe src={mat.fileUrl} title={mat.title} className="w-24 h-16 rounded-lg border border-border" />
+                  )}
+                  <div className="flex items-center gap-3 ml-auto">
+                    <a href={mat.fileUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-500 hover:underline">
+                      View
+                    </a>
+                    <a href={mat.fileUrl} download className="text-sm text-emerald-500 hover:underline">
+                      Download
+                    </a>
+                  </div>
                 </div>
               </CardContent>
             </Card>

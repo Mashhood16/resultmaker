@@ -63,7 +63,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: { mo
         <EmptyState icon={Wallet} title={`No payroll records for ${month}`} description="Generate payroll above to create draft records." />
       ) : (
         <>
-          <div className="bg-card/70 border border-border rounded-2xl overflow-hidden">
+          <div className="bg-card/70 border border-border rounded-2xl overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs uppercase text-muted-foreground bg-background/60">
