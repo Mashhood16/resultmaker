@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Label } from '@/components/ui/label'
-import { UploadCloud, Trash2, Search, Loader2, Users, Pencil, Layers, X, Eye, EyeOff, Download, ListOrdered, Info } from 'lucide-react'
+import { UploadCloud, Trash2, Search, Loader2, Users, Pencil, Layers, X, Eye, EyeOff, Download, ListOrdered, Info, FileText } from 'lucide-react'
 import { uploadStudentRosterAction, deleteStudentAction, editStudentAction, bulkMoveStudentsAction, toggleStudentVisibilityAction, bulkToggleVisibilityAction, setStudentStudyGroupAction, bulkSetStudyGroupAction, deleteAllStudentsInClassAction, uploadSpecificClassRosterAction, renumberClassAction, appendStudentToClassAction } from './student-actions'
 import { toast } from 'sonner'
 import { Student, Class } from '@prisma/client'
@@ -145,7 +145,8 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
 
      const [isAddStudentOpen, setIsAddStudentOpen] = useState(false)
    const [isExportOpen, setIsExportOpen] = useState(false)
-   const [exportMode, setExportMode] = useState<'combined' | 'detailed'>('combined')
+       const [exportMode, setExportMode] = useState<'combined' | 'detailed'>('combined')
+    const [admissionFormMode, setAdmissionFormMode] = useState(false)
    const [exportPreset, setExportPreset] = useState<'basic' | 'all' | 'custom'>('basic')
    const [exportFields, setExportFields] = useState<string[]>(['name', 'rollNumber', 'class', 'section', 'studentPhone', 'fatherName', 'fatherPhone'])
    const [exportClasses, setExportClasses] = useState<string[]>([])
@@ -631,6 +632,66 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
     }
   }
 
+  const handleGenerateAdmissionForm = async () => {
+    setIsExporting(true)
+    const toastId = toast.loading('Generating admission form...')
+    try {
+      const blankStudent: any = { id: 'admission-blank', name: '', class: { name: '' }, section: '', rollNumber: '', registrationNumber: '' }
+      setAdmissionFormMode(true)
+      setExportMode('detailed')
+      setExportIncludeEmpty(true)
+      setExportReportFields(EXPORT_FIELDS.map(f => f.key))
+      setExportReportStudents([blankStudent])
+      await document.fonts.ready
+      const waitForEl = async (selector: string, timeout = 5000) => {
+        const start = Date.now()
+        while (Date.now() - start < timeout) {
+          if (document.querySelector(selector)) return true
+          await new Promise(r => setTimeout(r, 50))
+        }
+        return false
+      }
+      const found = await waitForEl('#roster-card-0')
+      if (!found) throw new Error('Admission form did not render in time')
+
+      const JsPDFConstructor = typeof jsPDF === 'function' ? jsPDF : (window as any).jspdf?.jsPDF || (jsPDF as any).jsPDF
+      if (!JsPDFConstructor) throw new Error('jsPDF is not loaded correctly')
+
+      toast.loading('Capturing form...', { id: toastId })
+      const pdf = new JsPDFConstructor('p', 'pt', 'a4')
+      const pdfWidth = pdf.internal.pageSize.getWidth()
+      const pdfHeight = pdf.internal.pageSize.getHeight()
+      const bgHex = '#ffffff'
+      const margin = 24
+      const el = document.getElementById('roster-card-0')!
+      const imgData = await toJpeg(el, { pixelRatio: 1, quality: 0.85, backgroundColor: bgHex, cacheBust: true })
+      const elRect = el.getBoundingClientRect()
+      const cssWidth = elRect.width || el.scrollWidth || 900
+      const cssHeight = elRect.height || el.scrollHeight
+      const imgHeight = (cssHeight * pdfWidth) / cssWidth
+      const availH = pdfHeight - margin * 2
+      pdf.setFillColor(bgHex)
+      pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
+      if (imgHeight <= availH) {
+        pdf.addImage(imgData, 'JPEG', 0, margin, pdfWidth, imgHeight)
+      } else {
+        const scale = availH / imgHeight
+        const w = pdfWidth * scale
+        const x = (pdfWidth - w) / 2
+        pdf.addImage(imgData, 'JPEG', x, margin, w, availH)
+      }
+      pdf.save('Admission_Form.pdf')
+      toast.success('Generated admission form!', { id: toastId })
+    } catch (e: any) {
+      console.error(e)
+      toast.error(`Failed: ${e?.message || e}`, { id: toastId, duration: 5000 })
+    } finally {
+      setIsExporting(false)
+      setExportReportStudents(null)
+      setAdmissionFormMode(false)
+    }
+  }
+
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-700 w-full relative">
       
@@ -734,6 +795,14 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
           >
             <Download className="w-4 h-4 mr-2" />
             Export PDF
+          </Button>
+          <Button
+            variant="outline"
+            onClick={handleGenerateAdmissionForm}
+            className="font-bold whitespace-nowrap h-10"
+          >
+            <FileText className="w-4 h-4 mr-2" />
+            Admission Form
           </Button>
         </div>
       </div>
@@ -1652,20 +1721,29 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                     )}
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontSize: 13, fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>{school?.name || 'SCHOOL'}</div>
-                      <div style={{ fontSize: 9, color: '#475569', textTransform: 'uppercase', letterSpacing: 2, marginTop: 2, fontWeight: 600 }}>Student Details Form</div>
+                      <div style={{ fontSize: 9, color: '#475569', textTransform: 'uppercase', letterSpacing: 2, marginTop: 2, fontWeight: 600 }}>{admissionFormMode ? 'Admission Form' : 'Student Details Form'}</div>
                     </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, textAlign: 'right' }}>
-                    {s.photoUrl && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={s.photoUrl} alt="student" crossOrigin="anonymous" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} style={{ height: 64, width: 52, objectFit: 'cover', borderRadius: 6, border: '1px solid #cbd5e1', flexShrink: 0 }} />
-                    )}
-                    <div>
-                      <div style={{ fontSize: 18, fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>{s.name}</div>
-                      <div style={{ fontSize: 11, color: '#475569', fontWeight: 600, marginTop: 3 }}>
-                        {[(s as any).class?.name ? `Class ${(s as any).class?.name}` : null, (s as any).section ? `Section ${(s as any).section}` : null, (s as any).rollNumber ? `Roll No. ${(s as any).rollNumber}` : null].filter(Boolean).join('   |   ')}
+                    {admissionFormMode ? (
+                      <div style={{ textAlign: 'right' }}>
+                        <div style={{ fontSize: 18, fontWeight: 800, color: '#0f172a', lineHeight: 1.1, borderBottom: '1px solid #94a3b8', minWidth: 160, paddingBottom: 2, marginLeft: 'auto' }}>&nbsp;</div>
+                        <div style={{ fontSize: 11, color: '#475569', fontWeight: 600, marginTop: 6, borderBottom: '1px solid #cbd5e1', minWidth: 200, paddingBottom: 2, marginLeft: 'auto' }}>&nbsp;</div>
                       </div>
-                    </div>
+                    ) : (
+                      <>
+                        {s.photoUrl && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={s.photoUrl} alt="student" crossOrigin="anonymous" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} style={{ height: 64, width: 52, objectFit: 'cover', borderRadius: 6, border: '1px solid #cbd5e1', flexShrink: 0 }} />
+                        )}
+                        <div>
+                          <div style={{ fontSize: 18, fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>{s.name}</div>
+                          <div style={{ fontSize: 11, color: '#475569', fontWeight: 600, marginTop: 3 }}>
+                            {[(s as any).class?.name ? `Class ${(s as any).class?.name}` : null, (s as any).section ? `Section ${(s as any).section}` : null, (s as any).rollNumber ? `Roll No. ${(s as any).rollNumber}` : null].filter(Boolean).join('   |   ')}
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
                 {EXPORT_SECTIONS.map(section => {
@@ -1695,11 +1773,11 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                                 {row.map(({ k, v }, ci) => {
                                   const label = EXPORT_FIELDS.find(f => f.key === k)?.label || k
                                   const isEmpty = v == null
-                                  const display = isEmpty ? '[ - ]' : v
+                                  const display = admissionFormMode ? '' : (isEmpty ? '[ - ]' : v)
                                   return (
                                     <Fragment key={k}>
                                       <div style={{ padding: '6px 10px', background: '#f1f5f9', fontWeight: 700, fontSize: 10, color: '#1e293b', textTransform: 'uppercase', borderRight: '1px solid #cbd5e1', display: 'flex', alignItems: 'center' }}>{label}</div>
-                                      <div style={{ padding: '6px 10px', fontSize: 12, color: isEmpty ? '#94a3b8' : '#0f172a', fontStyle: isEmpty ? 'italic' : 'normal', borderRight: (row.length === 2 && ci === 0) ? '1px solid #cbd5e1' : 'none' }}>{display}</div>
+                                      <div style={{ padding: '6px 10px', fontSize: 12, color: isEmpty ? '#94a3b8' : '#0f172a', fontStyle: isEmpty ? 'italic' : 'normal', borderRight: (row.length === 2 && ci === 0) ? '1px solid #cbd5e1' : 'none', borderBottom: admissionFormMode ? '1px solid #94a3b8' : 'none', minHeight: 22 }}>{display || '\u00A0'}</div>
                                     </Fragment>
                                   )
                                 })}
