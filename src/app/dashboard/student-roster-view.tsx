@@ -744,7 +744,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             </CardHeader>
             <CardContent className="pt-6 space-y-4">
               <div className="space-y-2">
-                <Label className="text-muted-foreground">Student Name</Label>
+                <Label className="text-muted-foreground">Student Name <span className="text-destructive">*</span></Label>
                 <Input className="bg-background border-border text-foreground" value={editForm.name} onChange={e => setEditForm({...editForm, name: e.target.value})} />
               </div>
               <div className="space-y-2">
@@ -784,7 +784,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
               </div>
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Label className="text-muted-foreground">Parent Contact Numbers</Label>
+                  <Label className="text-muted-foreground">Parent Contact Numbers <span className="text-destructive">*</span></Label>
                   <span className="text-[10px] text-primary font-medium">Multiple allowed</span>
                 </div>
                 <Input 
