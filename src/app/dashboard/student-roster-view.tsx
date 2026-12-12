@@ -1515,7 +1515,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, borderBottom: '2px solid #cbd5e1', paddingBottom: 12, marginBottom: 16 }}>
             {school?.logoUrl && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={school.logoUrl} alt="logo" style={{ height: 56, width: 56, objectFit: 'contain' }} />
+              <img src={school.logoUrl} alt="logo" crossOrigin="anonymous" style={{ height: 56, width: 56, objectFit: 'contain' }} />
             )}
             <div>
               <div style={{ fontSize: 20, fontWeight: 700, color: '#1e293b' }}>{school?.name || 'SCHOOL'}</div>
