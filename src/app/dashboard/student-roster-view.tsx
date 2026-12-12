@@ -519,15 +519,6 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             onChange={handleFileUpload}
             disabled={isUploading}
           />
-          <div className="flex items-end">
-            <DownloadTemplateModal
-              actionType="roster"
-              classes={availableClasses.map(name => ({ id: name, name }))}
-              selectedClassName={selectedClass.trim() || (filterClass !== 'all' ? filterClass : undefined)}
-              variant="outline"
-              buttonText="Template"
-            />
-          </div>
           <Button
             onClick={() => { setAddTab('single'); openAddStudent(); }}
             className="font-bold whitespace-nowrap h-10 bg-primary text-primary-foreground hover:bg-primary/90"
