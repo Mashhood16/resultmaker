@@ -136,7 +136,7 @@ export function StudentDetailsModal({
           </DialogHeader>
 
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-xs font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
                 <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                 {isCopies ? 'Copy Checking History by Date' : 'Test Breakdown'}

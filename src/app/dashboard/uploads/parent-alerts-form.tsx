@@ -464,7 +464,7 @@ export function ParentAlertsForm({
 
           {/* Step 2: Two-Column Builder (Column 1: Work Not Done | Column 2: Required Action) */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">2</span>
                 <label className="text-sm font-bold uppercase tracking-wider text-foreground">
@@ -659,7 +659,7 @@ export function ParentAlertsForm({
 
                 {/* Crucial Toggle: Ask Parents to Come to School & Meet Me */}
                 <div className="p-3.5 rounded-2xl border border-rose-500/30 bg-rose-500/5 space-y-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-2">
                         <Users className="w-4 h-4 text-rose-600 dark:text-rose-400" />

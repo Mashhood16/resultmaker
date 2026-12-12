@@ -515,7 +515,7 @@ export function DownloadTemplateModal({
           <div className="space-y-4 py-3">
             {/* Class selection dropdown */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <Label htmlFor="template-class-select" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Select Class / Grade
                 </Label>

@@ -314,7 +314,7 @@ export function AttendanceClient({
       {/* Printable QR Cards */}
       {showQrCards && (
         <div className="bg-card/70 border border-border rounded-2xl p-5 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-foreground">Student QR ID Badges</h3>
             <button
               type="button"

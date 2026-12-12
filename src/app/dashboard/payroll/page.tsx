@@ -29,12 +29,12 @@ export default async function PayrollPage({ searchParams }: { searchParams: { mo
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Payroll System</h1>
           <p className="text-muted-foreground text-sm mt-1">Generate monthly payroll for staff.</p>
         </div>
-        <form method="get" className="flex items-center gap-2">
+        <form method="get" className="flex flex-wrap items-center gap-2">
           <input type="month" name="month" defaultValue={month} className="px-3 py-2 rounded-xl bg-card border border-border text-foreground text-sm" />
           <button type="submit" className="px-3 py-2 rounded-xl bg-accent hover:bg-accent/80 text-foreground text-sm font-medium">View</button>
         </form>

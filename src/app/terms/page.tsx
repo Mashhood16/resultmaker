@@ -11,7 +11,7 @@ export default function TermsPage() {
   return (
     <main className="min-h-screen bg-background text-foreground p-6 md:p-12">
       <div className="max-w-3xl mx-auto space-y-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
               <FileText className="w-5 h-5 text-primary" />

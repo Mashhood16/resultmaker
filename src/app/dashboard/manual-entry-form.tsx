@@ -292,7 +292,7 @@ export function ManualEntryForm({
 
             {/* Low Marks Remedial / Revision Task Section */}
             <div className="p-5 rounded-2xl border border-amber-500/30 bg-amber-500/5 space-y-4 shadow-sm">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-amber-500" />
                   <div>
@@ -442,7 +442,7 @@ export function ManualEntryForm({
 
                   {/* Ask Parents to Visit School Toggle */}
                   <div className="p-3 rounded-xl border border-rose-500/25 bg-rose-500/5 space-y-1.5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="space-y-0.5">
                         <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                           <Users className="w-3.5 h-3.5 text-rose-500" />

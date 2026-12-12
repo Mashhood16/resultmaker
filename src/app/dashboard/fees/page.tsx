@@ -28,12 +28,12 @@ export default async function FeesPage({ searchParams }: { searchParams: { class
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Fees & Invoices</h1>
           <p className="text-muted-foreground text-sm mt-1">Generate and track student fees.</p>
         </div>
-        <form method="get" className="flex items-center gap-2">
+        <form method="get" className="flex flex-wrap items-center gap-2">
           <select name="classId" defaultValue={selectedClass} className="px-3 py-2 rounded-xl bg-card border border-border text-foreground text-sm">
             {classes.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>

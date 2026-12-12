@@ -38,7 +38,7 @@ export function SenderModeToggle({
 
   return (
     <div className="p-3 rounded-xl border border-border bg-muted/30 space-y-2">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-bold uppercase tracking-wider text-foreground">
           WhatsApp Sign-off Name
         </span>

@@ -742,7 +742,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 <Input className="bg-background border-border text-foreground" value={editForm.fatherName} onChange={e => setEditForm({...editForm, fatherName: e.target.value})} />
               </div>
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <Label className="text-muted-foreground">Parent Contact Numbers</Label>
                   <span className="text-[10px] text-primary font-medium">Multiple allowed</span>
                 </div>

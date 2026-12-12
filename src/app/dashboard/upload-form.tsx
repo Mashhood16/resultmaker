@@ -128,7 +128,7 @@ export function UploadForm({
 
             {/* Different Total Marks by Group (Group A / Group B) */}
             <div className="p-4 rounded-2xl border border-indigo-500/30 bg-indigo-500/5 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-foreground block">
                     Group A / B / C Total Marks
@@ -202,7 +202,7 @@ export function UploadForm({
 
             {/* Low Marks Remedial / Revision Task Section */}
             <div className="p-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-amber-500" />
                   <span className="text-xs font-bold uppercase tracking-wider text-foreground">
@@ -353,7 +353,7 @@ export function UploadForm({
 
                   {/* Ask Parents to Visit School Toggle */}
                   <div className="p-2.5 rounded-xl border border-rose-500/25 bg-rose-500/5 space-y-1.5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="space-y-0.5">
                         <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                           <Users className="w-3.5 h-3.5 text-rose-500" />

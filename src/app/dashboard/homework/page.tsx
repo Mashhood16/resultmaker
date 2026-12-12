@@ -38,7 +38,7 @@ export default async function HomeworkPage() {
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Homework Management</h1>
           <p className="text-muted-foreground text-sm mt-1">Assign and track homework by class and subject.</p>
