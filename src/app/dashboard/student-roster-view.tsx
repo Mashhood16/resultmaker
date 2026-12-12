@@ -396,8 +396,9 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-700 w-full relative">
       
       {/* Top Action Bar */}
-      <div className="flex flex-row flex-nowrap gap-3 overflow-x-auto items-end bg-card/60 p-4 rounded-xl border border-border">
-        <div className="relative shrink-0 w-48 sm:w-64">
+      <div className="flex flex-col gap-3 bg-card/60 p-4 rounded-xl border border-border">
+        <div className="flex flex-col gap-3 w-full items-end flex-wrap">
+          <div className="relative w-full">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
               placeholder="Search by name, roll no, or reg no..." 
@@ -494,11 +495,12 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
           <Button 
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploading}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold whitespace-nowrap h-10 hidden lg:flex"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold whitespace-nowrap h-10 flex"
           >
             {isUploading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <UploadCloud className="w-4 h-4 mr-2" />}
             Upload Master
           </Button>
+        </div>
       </div>
 
       {selectedIds.size > 0 && (
