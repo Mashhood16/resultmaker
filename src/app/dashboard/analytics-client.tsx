@@ -100,11 +100,11 @@ export function AnalyticsClient({ scores, classes }: { scores: ScoreData[], clas
 
   return (
     <div className="flex flex-col gap-4 mb-10">
-      <div className="flex flex-row flex-wrap justify-between items-center gap-4">
-        <div className="space-y-1">
+      <div className="flex flex-row flex-nowrap gap-3 overflow-x-auto items-end">
+        <div className="space-y-1 shrink-0">
           <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Class</label>
           <Select value={selectedClass} onValueChange={(v) => setSelectedClass(v ?? '')}>
-            <SelectTrigger className="w-full sm:w-[180px]">
+            <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="All Classes" />
           </SelectTrigger>
           <SelectContent>
@@ -117,10 +117,10 @@ export function AnalyticsClient({ scores, classes }: { scores: ScoreData[], clas
         </div>
 
         {availableSubjects.length > 0 && (
-          <div className="space-y-1">
+          <div className="space-y-1 shrink-0">
             <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Subject</label>
             <Select value={selectedSubject} onValueChange={(v) => setSelectedSubject(v ?? '')}>
-              <SelectTrigger className="w-full sm:w-[180px]">
+              <SelectTrigger className="w-[180px]">
               <SelectValue placeholder="Filter by subject" />
             </SelectTrigger>
             <SelectContent>

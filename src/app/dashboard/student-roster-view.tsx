@@ -396,9 +396,8 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-700 w-full relative">
       
       {/* Top Action Bar */}
-      <div className="flex flex-row flex-wrap gap-4 justify-between items-center bg-card/60 p-4 rounded-xl border border-border">
-        <div className="flex flex-row flex-wrap gap-3 w-full md:w-auto items-center">
-          <div className="relative max-w-sm w-full md:w-64">
+      <div className="flex flex-row flex-nowrap gap-3 overflow-x-auto items-end bg-card/60 p-4 rounded-xl border border-border">
+        <div className="relative shrink-0 w-48 sm:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
               placeholder="Search by name, roll no, or reg no..." 
@@ -408,7 +407,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             />
           </div>
           
-          <div className="w-40 space-y-1">
+          <div className="w-40 space-y-1 shrink-0">
             <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Class</label>
             <Select value={filterClass} onValueChange={(v) => setFilterClass(v ?? '')}>
               <SelectTrigger className="bg-background border-border text-foreground" aria-label="Filter by class">
@@ -423,7 +422,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             </Select>
           </div>
 
-          <div className="w-36 space-y-1">
+          <div className="w-36 space-y-1 shrink-0">
             <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Group</label>
             <Select value={filterGroup} onValueChange={(v) => setFilterGroup(v as any)}>
               <SelectTrigger className="bg-background border-border text-foreground" aria-label="Filter by group">
@@ -461,10 +460,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
               </Button>
             </div>
           )}
-        </div>
-
-        <div className="flex flex-row flex-wrap gap-3 w-full md:w-auto items-center">
-          <div className="space-y-1">
+          <div className="space-y-1 shrink-0">
             <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Class name</label>
             <Input 
               placeholder="Class (e.g., Class 6)" 
@@ -503,7 +499,6 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             {isUploading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <UploadCloud className="w-4 h-4 mr-2" />}
             Upload Master
           </Button>
-        </div>
       </div>
 
       {selectedIds.size > 0 && (
