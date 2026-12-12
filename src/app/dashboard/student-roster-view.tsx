@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Label } from '@/components/ui/label'
 import { UploadCloud, Trash2, Search, Loader2, Users, Pencil, Layers, X, Eye, EyeOff, Download, ListOrdered } from 'lucide-react'
 import { uploadStudentRosterAction, deleteStudentAction, editStudentAction, bulkMoveStudentsAction, toggleStudentVisibilityAction, bulkToggleVisibilityAction, setStudentStudyGroupAction, bulkSetStudyGroupAction, deleteAllStudentsInClassAction, uploadSpecificClassRosterAction, renumberClassAction, appendStudentToClassAction } from './student-actions'
@@ -111,6 +112,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
   }
 
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false)
+  const [addTab, setAddTab] = useState<'single' | 'bulk'>('single')
   const [addStep, setAddStep] = useState(1)
   const [addClass, setAddClass] = useState('')
   const [addSection, setAddSection] = useState('')
@@ -452,7 +454,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 title="Renumber all students in this class sequentially (1, 2, 3...) closing any gaps from departed students"
               >
                 {isRenumbering ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ListOrdered className="w-4 h-4 mr-2" />}
-                Renumber (1, 2, 3...)
+                Renumber
               </Button>
               <Button
                 variant="destructive"
@@ -468,21 +470,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
         </div>
 
         {/* Actions row */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
-          <div className="space-y-1 w-full sm:w-48 shrink-0">
-            <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Upload class (optional)</label>
-            <Select value={selectedClass || 'auto'} onValueChange={(v) => setSelectedClass(v === 'auto' ? '' : (v ?? ''))}>
-              <SelectTrigger className="bg-background border-border text-foreground" aria-label="Class for upload">
-                <SelectValue placeholder="Auto from file" />
-              </SelectTrigger>
-              <SelectContent className="bg-popover border-border text-foreground">
-                <SelectItem value="auto">Auto from file</SelectItem>
-                {availableClasses.map(c => (
-                  <SelectItem key={c} value={c}>{c}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="flex flex-wrap gap-3 items-end">
           <input
             type="file"
             accept=".xlsx, .xls, .csv"
@@ -501,19 +489,11 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             />
           </div>
           <Button
-            onClick={openAddStudent}
+            onClick={() => { setAddTab('single'); openAddStudent(); }}
             className="font-bold whitespace-nowrap h-10 bg-primary text-primary-foreground hover:bg-primary/90"
           >
             <Users className="w-4 h-4 mr-2" />
-            Add Student
-          </Button>
-          <Button
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isUploading}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold whitespace-nowrap h-10 flex"
-          >
-            {isUploading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <UploadCloud className="w-4 h-4 mr-2" />}
-            Upload Master
+            Add Students
           </Button>
         </div>
       </div>
@@ -821,44 +801,95 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
       <Dialog open={isAddStudentOpen} onOpenChange={setIsAddStudentOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Add Student</DialogTitle>
+            <DialogTitle>Add Students</DialogTitle>
             <DialogDescription>
-              {addStep === 1 ? 'Select class and section first.' : 'Enter student details.'}
+              Add one student or upload a roster file.
             </DialogDescription>
           </DialogHeader>
-          {addStep === 1 ? (
-            <div className="space-y-4">
+          <Tabs value={addTab} onValueChange={(v) => setAddTab(v as 'single' | 'bulk')}>
+            <TabsList className="w-full">
+              <TabsTrigger value="single" className="flex-1">Single student</TabsTrigger>
+              <TabsTrigger value="bulk" className="flex-1">Bulk upload</TabsTrigger>
+            </TabsList>
+            <TabsContent value="single" className="space-y-4 pt-4">
+              {addStep === 1 ? (
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Class</Label>
+                    <Select value={addClass} onValueChange={(v) => setAddClass(v ?? '')}>
+                      <SelectTrigger className="bg-background border-border text-foreground" aria-label="Class">
+                        <SelectValue placeholder="Select class" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-popover border-border text-foreground">
+                        {availableClasses.map(c => (
+                          <SelectItem key={c} value={c}>{c}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Section (optional)</Label>
+                    <Input value={addSection} onChange={(e) => setAddSection(e.target.value)} placeholder="e.g. A" />
+                  </div>
+                  <DialogFooter>
+                    <Button onClick={() => setAddStep(2)} disabled={!addClass.trim()}>Next</Button>
+                  </DialogFooter>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Name</Label>
+                    <Input value={addName} onChange={(e) => setAddName(e.target.value)} placeholder="Student name" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Roll Number (optional)</Label>
+                    <Input value={addRoll} onChange={(e) => setAddRoll(e.target.value)} placeholder="Roll no." />
+                  </div>
+                  <DialogFooter className="gap-2">
+                    <Button variant="outline" onClick={() => setAddStep(1)}>Back</Button>
+                    <Button onClick={handleAddStudent} disabled={isAddingStudent || !addName.trim()}>
+                      {isAddingStudent ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Users className="w-4 h-4 mr-2" />}
+                      Add
+                    </Button>
+                  </DialogFooter>
+                </div>
+              )}
+            </TabsContent>
+            <TabsContent value="bulk" className="space-y-4 pt-4">
               <div className="space-y-2">
-                <Label>Class</Label>
-                <Input value={addClass} onChange={(e) => setAddClass(e.target.value)} placeholder="e.g. Class 6" />
+                <Label>Class (optional, uses file&apos;s Class column if empty)</Label>
+                <Select value={selectedClass || 'auto'} onValueChange={(v) => setSelectedClass(v === 'auto' ? '' : (v ?? ''))}>
+                  <SelectTrigger className="bg-background border-border text-foreground" aria-label="Class for upload">
+                    <SelectValue placeholder="Auto from file" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-popover border-border text-foreground">
+                    <SelectItem value="auto">Auto from file</SelectItem>
+                    {availableClasses.map(c => (
+                      <SelectItem key={c} value={c}>{c}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
-              <div className="space-y-2">
-                <Label>Section (optional)</Label>
-                <Input value={addSection} onChange={(e) => setAddSection(e.target.value)} placeholder="e.g. A" />
-              </div>
-              <DialogFooter>
-                <Button onClick={() => setAddStep(2)} disabled={!addClass.trim()}>Next</Button>
-              </DialogFooter>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label>Name</Label>
-                <Input value={addName} onChange={(e) => setAddName(e.target.value)} placeholder="Student name" />
-              </div>
-              <div className="space-y-2">
-                <Label>Roll Number (optional)</Label>
-                <Input value={addRoll} onChange={(e) => setAddRoll(e.target.value)} placeholder="Roll no." />
-              </div>
-              <DialogFooter className="gap-2">
-                <Button variant="outline" onClick={() => setAddStep(1)}>Back</Button>
-                <Button onClick={handleAddStudent} disabled={isAddingStudent || !addName.trim()}>
-                  {isAddingStudent ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Users className="w-4 h-4 mr-2" />}
-                  Add
+              <div className="flex items-center gap-2">
+                <Button
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploading}
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold whitespace-nowrap h-10 flex"
+                >
+                  {isUploading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <UploadCloud className="w-4 h-4 mr-2" />}
+                  Upload File
                 </Button>
-              </DialogFooter>
-            </div>
-          )}
+                <DownloadTemplateModal
+                  actionType="roster"
+                  classes={availableClasses.map(name => ({ id: name, name }))}
+                  selectedClassName={selectedClass.trim() || (filterClass !== 'all' ? filterClass : undefined)}
+                  variant="outline"
+                  buttonText="Template"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">Accepts .xlsx, .xls, .csv</p>
+            </TabsContent>
+          </Tabs>
         </DialogContent>
       </Dialog>
     </div>
