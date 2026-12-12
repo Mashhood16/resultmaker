@@ -453,7 +453,9 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Class</label>
             <Select value={filterClass} onValueChange={(v) => setFilterClass(v ?? '')}>
               <SelectTrigger className="bg-background border-border text-foreground" aria-label="Filter by class">
-                <SelectValue placeholder="All Classes" />
+                <SelectValue placeholder="All Classes">
+                  {filterClass === 'all' ? 'All Classes' : filterClass}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent className="bg-popover border-border text-foreground">
                 <SelectItem value="all">All Classes</SelectItem>
@@ -468,7 +470,9 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Group</label>
             <Select value={filterGroup} onValueChange={(v) => setFilterGroup(v as any)}>
               <SelectTrigger className="bg-background border-border text-foreground" aria-label="Filter by group">
-                <SelectValue placeholder="All Groups" />
+                <SelectValue placeholder="All Groups">
+                  {filterGroup === 'all' ? 'All Groups' : filterGroup === 'none' ? 'No Group' : `Group ${filterGroup}`}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent className="bg-popover border-border text-foreground">
                 <SelectItem value="all">All Groups</SelectItem>
@@ -993,7 +997,9 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 <div className="space-y-1 col-span-2"><Label>Class <span className="text-destructive">*</span></Label>
                   <Select value={addForm.class} onValueChange={(v) => setAddForm({...addForm, class: v ?? ''})}>
                     <SelectTrigger className="bg-background border-border text-foreground" aria-label="Class">
-                      <SelectValue placeholder="Select class" />
+                      <SelectValue placeholder="Select class">
+                        {addForm.class || 'Select class'}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent className="bg-popover border-border text-foreground">
                       {availableClasses.map(c => (
@@ -1139,7 +1145,9 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 <Label>Class (optional, uses file&apos;s Class column if empty)</Label>
                 <Select value={selectedClass || 'auto'} onValueChange={(v) => setSelectedClass(v === 'auto' ? '' : (v ?? ''))}>
                   <SelectTrigger className="bg-background border-border text-foreground" aria-label="Class for upload">
-                    <SelectValue placeholder="Auto from file" />
+                    <SelectValue placeholder="Auto from file">
+                      {selectedClass === '' ? 'Auto from file' : selectedClass === 'auto' ? 'Auto from file' : selectedClass}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent className="bg-popover border-border text-foreground">
                     <SelectItem value="auto">Auto from file</SelectItem>

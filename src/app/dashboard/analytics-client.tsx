@@ -105,7 +105,9 @@ export function AnalyticsClient({ scores, classes }: { scores: ScoreData[], clas
           <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Class</label>
           <Select value={selectedClass} onValueChange={(v) => setSelectedClass(v ?? '')}>
             <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="All Classes" />
+            <SelectValue placeholder="All Classes">
+              {selectedClass === 'all' ? 'All Classes' : (classes.find(c => c.id === selectedClass)?.name || 'All Classes')}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Classes</SelectItem>
@@ -121,7 +123,9 @@ export function AnalyticsClient({ scores, classes }: { scores: ScoreData[], clas
             <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Subject</label>
             <Select value={selectedSubject} onValueChange={(v) => setSelectedSubject(v ?? '')}>
               <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Filter by subject" />
+              <SelectValue placeholder="Filter by subject">
+                {selectedSubject === 'all' ? 'All Subjects' : selectedSubject}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Subjects</SelectItem>

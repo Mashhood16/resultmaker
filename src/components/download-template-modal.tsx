@@ -589,7 +589,9 @@ export function DownloadTemplateModal({
 
               <Select value={selectedClass} onValueChange={(v) => setSelectedClass(v ?? '')}>
                 <SelectTrigger id="template-class-select" className="w-full h-11 rounded-xl bg-background border-border text-foreground">
-                  <SelectValue placeholder="Choose a class to prefill..." />
+                  <SelectValue placeholder="Choose a class to prefill...">
+                    {selectedClass === '__blank__' ? 'Blank Template (Empty / No students)' : selectedClass === '__all__' ? 'All Classes (Full School Roster)' : (selectedClass || 'Choose a class to prefill...')}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent className="bg-popover border-border text-foreground max-h-60">
                   {classList.map((c) => (

@@ -170,7 +170,7 @@ export function MaterialsClient({
               <div className="space-y-2">
                 <Label>Class</Label>
                 <Select value={selectedClass} onValueChange={(v) => { setSelectedClass(v ?? ''); setSelectedSubject('general') }}>
-                  <SelectTrigger><SelectValue placeholder="Select Class" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder="Select Class">{classes.find(c => c.id === selectedClass)?.name || 'Select Class'}</SelectValue></SelectTrigger>
                   <SelectContent>
                     {classes.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                   </SelectContent>
@@ -179,7 +179,7 @@ export function MaterialsClient({
               <div className="space-y-2">
                 <Label>Subject (Optional)</Label>
                 <Select value={selectedSubject} onValueChange={(v) => setSelectedSubject(v ?? '')} disabled={!selectedClass}>
-                  <SelectTrigger><SelectValue placeholder="Select Subject" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder="Select Subject">{selectedSubject === 'general' ? '-- General Class Material --' : (subjects.find(s => s.id === selectedSubject)?.name || 'Select Subject')}</SelectValue></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="general">-- General Class Material --</SelectItem>
                     {allowedSubjectsForClass.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}

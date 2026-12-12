@@ -70,7 +70,9 @@ export function UploadContactsForm({ classes }: { classes: { id: string, name: s
               <Label htmlFor="className" className="text-muted-foreground font-semibold text-xs uppercase tracking-wider">Select Class</Label>
               <Select value={selectedClass} onValueChange={(v) => setSelectedClass(v ?? '')}>
                 <SelectTrigger className="bg-transparent border-border text-foreground focus-visible:ring-green-500/50 focus-visible:border-green-500 transition-all rounded-xl h-12 px-4 shadow-inner">
-                  <SelectValue placeholder="Select a class..." />
+                  <SelectValue placeholder="Select a class...">
+                    {selectedClass || 'Select a class...'}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent className="bg-popover border-border text-foreground max-h-60">
                   {classes.map(c => (
