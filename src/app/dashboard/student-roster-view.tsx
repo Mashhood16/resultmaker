@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Label } from '@/components/ui/label'
-import { UploadCloud, Trash2, Search, Loader2, Users, Pencil, Layers, X, Eye, EyeOff, Download, ListOrdered } from 'lucide-react'
+import { UploadCloud, Trash2, Search, Loader2, Users, Pencil, Layers, X, Eye, EyeOff, Download, ListOrdered, Info } from 'lucide-react'
 import { uploadStudentRosterAction, deleteStudentAction, editStudentAction, bulkMoveStudentsAction, toggleStudentVisibilityAction, bulkToggleVisibilityAction, setStudentStudyGroupAction, bulkSetStudyGroupAction, deleteAllStudentsInClassAction, uploadSpecificClassRosterAction, renumberClassAction, appendStudentToClassAction } from './student-actions'
 import { toast } from 'sonner'
 import { Student, Class } from '@prisma/client'
@@ -40,6 +40,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
   // Editing
   const [editingStudent, setEditingStudent] = useState<StudentWithClass | null>(null)
+  const [viewingStudent, setViewingStudent] = useState<StudentWithClass | null>(null)
   const [editForm, setEditForm] = useState({
     name: '', urduName: '', registrationNumber: '', rollNumber: '', section: '', studyGroup: '', fatherName: '', fatherPhone: '', fatherCnic: '',
     gender: '', dateOfBirth: '', bloodGroup: '', studentCnic: '', religion: '', nationality: '', studentPhone: '', studentEmail: '', address: '', city: '',
@@ -117,7 +118,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false)
   const [addTab, setAddTab] = useState<'single' | 'bulk'>('single')
   const emptyAddForm = {
-    class: '', section: '', name: '', rollNumber: '', urduName: '', gender: '', dateOfBirth: '', bloodGroup: '', studentCnic: '', religion: '', nationality: '', studentPhone: '', studentEmail: '', address: '', city: '', fatherName: '', fatherPhone: '', fatherCnic: '', fatherOccupation: '', motherName: '', motherPhone: '', motherCnic: '', motherOccupation: '', guardianName: '', guardianPhone: '', guardianCnic: '', guardianRelation: '', parentEmail: '', studyGroup: '', admissionDate: '', previousSchool: '', studentType: '', emergencyContactName: '', emergencyContactPhone: '', emergencyContactRelation: '', allergies: '', medicalNotes: '', photoUrl: '', remarks: ''
+    class: '', section: '', name: '', rollNumber: '', registrationNumber: '', urduName: '', gender: '', dateOfBirth: '', bloodGroup: '', studentCnic: '', religion: '', nationality: '', studentPhone: '', studentEmail: '', address: '', city: '', fatherName: '', fatherPhone: '', fatherCnic: '', fatherOccupation: '', motherName: '', motherPhone: '', motherCnic: '', motherOccupation: '', guardianName: '', guardianPhone: '', guardianCnic: '', guardianRelation: '', parentEmail: '', studyGroup: '', admissionDate: '', previousSchool: '', studentType: '', emergencyContactName: '', emergencyContactPhone: '', emergencyContactRelation: '', allergies: '', medicalNotes: '', photoUrl: '', remarks: ''
   }
   const [addForm, setAddForm] = useState(emptyAddForm)
   const [isAddingStudent, setIsAddingStudent] = useState(false)
@@ -134,6 +135,10 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
     }
     if (!addForm.name.trim()) {
       toast.error('Student name is required')
+      return
+    }
+    if (!addForm.fatherPhone.trim()) {
+      toast.error('Phone number is required')
       return
     }
     setIsAddingStudent(true)
@@ -500,7 +505,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
         </div>
 
         {/* Actions row */}
-        <div className="flex flex-row gap-2 items-center">
+        <div className="flex flex-wrap gap-2 items-center">
           <input
             type="file"
             accept=".xlsx, .xls, .csv"
@@ -604,7 +609,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <Table className="min-w-[900px]">
+            <Table className="min-w-[640px]">
               <TableHeader className="bg-background/40">
                 <TableRow className="border-border hover:bg-transparent">
                   <TableHead className="w-12 text-center">
@@ -618,7 +623,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                   <TableHead className="text-muted-foreground">Reg No.</TableHead>
                   <TableHead className="text-muted-foreground">Roll No.</TableHead>
                   <TableHead className="text-muted-foreground font-bold">Name</TableHead>
-                  <TableHead className="text-muted-foreground font-bold">Urdu Name</TableHead>
+                  <TableHead className="text-muted-foreground font-bold hidden md:table-cell">Urdu Name</TableHead>
                   <TableHead className="text-muted-foreground">Class</TableHead>
                   <TableHead className="text-muted-foreground text-center">Group</TableHead>
                   <TableHead className="text-muted-foreground text-center">Leaderboard</TableHead>
@@ -648,7 +653,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                       <TableCell className="text-muted-foreground font-mono text-xs">{student.registrationNumber || '-'}</TableCell>
                       <TableCell className="text-muted-foreground font-mono">{student.rollNumber || '-'}</TableCell>
                       <TableCell className="font-semibold text-foreground">{student.name}</TableCell>
-                      <TableCell className="font-semibold text-foreground" dir="rtl">{student.urduName || '-'}</TableCell>
+                      <TableCell className="font-semibold text-foreground hidden md:table-cell" dir="rtl">{student.urduName || '-'}</TableCell>
                       <TableCell className="text-muted-foreground">
                         <span className="bg-muted px-2 py-1 rounded text-xs">{student.class.name}</span>
                       </TableCell>
@@ -691,8 +696,17 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                       <TableCell className="text-muted-foreground font-mono text-xs">{student.fatherPhone || '-'}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-1">
-                          <Button 
-                            variant="ghost" 
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setViewingStudent(student)}
+                            className="text-muted-foreground hover:text-primary hover:bg-primary/10 h-8 w-8"
+                            title="View all details"
+                          >
+                            <Info className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
                             size="icon"
                             onClick={() => openEditModal(student)}
                             className="text-muted-foreground hover:text-primary hover:bg-primary/10 h-8 w-8"
@@ -761,7 +775,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-muted-foreground">Registration Number</Label>
+                <Label className="text-muted-foreground">Registration Number <span className="text-destructive">*</span></Label>
                 <Input className="bg-background border-border text-foreground" value={editForm.registrationNumber} onChange={e => setEditForm({...editForm, registrationNumber: e.target.value})} />
               </div>
               <div className="space-y-2">
@@ -790,7 +804,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
               <div className="pt-2 border-t border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Personal & contact</p>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Gender</Label>
                     <select className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm" value={editForm.gender} onChange={e => setEditForm({...editForm, gender: e.target.value})}>
                       <option value="">-</option><option>Male</option><option>Female</option><option>Other</option>
@@ -828,7 +842,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
               <div className="pt-2 border-t border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Parent / guardian</p>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Father occupation</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.fatherOccupation} onChange={e => setEditForm({...editForm, fatherOccupation: e.target.value})} />
                   </div>
@@ -864,7 +878,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
               <div className="pt-2 border-t border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Academic</p>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Admission date</Label>
                     <Input type="date" className="bg-card border-border text-foreground" value={editForm.admissionDate} onChange={e => setEditForm({...editForm, admissionDate: e.target.value})} />
                   </div>
@@ -881,7 +895,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
               <div className="pt-2 border-t border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Emergency & medical</p>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Emergency contact name</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.emergencyContactName} onChange={e => setEditForm({...editForm, emergencyContactName: e.target.value})} />
                   </div>
@@ -948,7 +962,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
 
       <Dialog open={isAddStudentOpen} onOpenChange={setIsAddStudentOpen}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-2xl max-w-[calc(100vw-1.5rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden">
           <DialogHeader>
             <DialogTitle>Add Students</DialogTitle>
             <DialogDescription>
@@ -975,8 +989,8 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
           </div>
           {addTab === 'single' ? (
             <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1 col-span-2"><Label>Class</Label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1 col-span-2"><Label>Class <span className="text-destructive">*</span></Label>
                   <Select value={addForm.class} onValueChange={(v) => setAddForm({...addForm, class: v ?? ''})}>
                     <SelectTrigger className="bg-background border-border text-foreground" aria-label="Class">
                       <SelectValue placeholder="Select class" />
@@ -988,11 +1002,14 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-1"><Label>Name</Label>
+                <div className="space-y-1"><Label>Name <span className="text-destructive">*</span></Label>
                   <Input value={addForm.name} onChange={(e) => setAddForm({...addForm, name: e.target.value})} placeholder="Student name" />
                 </div>
-                <div className="space-y-1"><Label>Roll Number (optional)</Label>
-                  <Input value={addForm.rollNumber} onChange={(e) => setAddForm({...addForm, rollNumber: e.target.value})} placeholder="Roll no." />
+                <div className="space-y-1"><Label>Roll Number (auto)</Label>
+                  <Input value={addForm.rollNumber} onChange={(e) => setAddForm({...addForm, rollNumber: e.target.value})} placeholder="Auto if empty" />
+                </div>
+                <div className="space-y-1"><Label>Registration Number <span className="text-destructive">*</span></Label>
+                  <Input value={addForm.registrationNumber} onChange={(e) => setAddForm({...addForm, registrationNumber: e.target.value})} placeholder="Reg no." />
                 </div>
                 <div className="space-y-1"><Label>Section (optional)</Label>
                   <Input value={addForm.section} onChange={(e) => setAddForm({...addForm, section: e.target.value})} placeholder="e.g. A" />
@@ -1035,7 +1052,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 <div className="space-y-1"><Label>Father name</Label>
                   <Input value={addForm.fatherName} onChange={(e) => setAddForm({...addForm, fatherName: e.target.value})} />
                 </div>
-                <div className="space-y-1"><Label>Father phone</Label>
+                <div className="space-y-1"><Label>Phone <span className="text-destructive">*</span></Label>
                   <Input value={addForm.fatherPhone} onChange={(e) => setAddForm({...addForm, fatherPhone: e.target.value})} />
                 </div>
                 <div className="space-y-1"><Label>Father CNIC</Label>
@@ -1154,6 +1171,71 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Student details modal */}
+      {viewingStudent && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in">
+          <Card className="w-full max-w-2xl bg-card border-border shadow-2xl max-h-[90vh] overflow-y-auto">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+              <CardTitle className="text-foreground text-lg">{viewingStudent.name}</CardTitle>
+              <Button variant="ghost" size="icon" onClick={() => setViewingStudent(null)} className="h-8 w-8 text-muted-foreground hover:text-foreground">
+                <X className="h-4 w-4" />
+              </Button>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <div className="grid grid-cols-1 sm:grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                {[
+                  ['Registration No.', viewingStudent.registrationNumber],
+                  ['Roll No.', viewingStudent.rollNumber],
+                  ['Class', viewingStudent.class?.name],
+                  ['Section', viewingStudent.section],
+                  ['Urdu Name', viewingStudent.urduName],
+                  ['Gender', viewingStudent.gender],
+                  ['Date of Birth', viewingStudent.dateOfBirth ? new Date(viewingStudent.dateOfBirth).toLocaleDateString() : null],
+                  ['Blood Group', viewingStudent.bloodGroup],
+                  ['Student CNIC / B-form', viewingStudent.studentCnic],
+                  ['Religion', viewingStudent.religion],
+                  ['Nationality', viewingStudent.nationality],
+                  ['Student Phone', viewingStudent.studentPhone],
+                  ['Student Email', viewingStudent.studentEmail],
+                  ['Address', viewingStudent.address],
+                  ['City', viewingStudent.city],
+                  ['Father Name', viewingStudent.fatherName],
+                  ['Father Phone', viewingStudent.fatherPhone],
+                  ['Father CNIC', viewingStudent.fatherCnic],
+                  ['Father Occupation', viewingStudent.fatherOccupation],
+                  ['Mother Name', viewingStudent.motherName],
+                  ['Mother Phone', viewingStudent.motherPhone],
+                  ['Mother CNIC', viewingStudent.motherCnic],
+                  ['Mother Occupation', viewingStudent.motherOccupation],
+                  ['Guardian Name', viewingStudent.guardianName],
+                  ['Guardian Phone', viewingStudent.guardianPhone],
+                  ['Guardian CNIC', viewingStudent.guardianCnic],
+                  ['Guardian Relation', viewingStudent.guardianRelation],
+                  ['Parent Email', viewingStudent.parentEmail],
+                  ['Study Group', viewingStudent.studyGroup],
+                  ['Admission Date', viewingStudent.admissionDate ? new Date(viewingStudent.admissionDate).toLocaleDateString() : null],
+                  ['Previous School', viewingStudent.previousSchool],
+                  ['Student Type', viewingStudent.studentType],
+                  ['Emergency Contact', viewingStudent.emergencyContactName],
+                  ['Emergency Phone', viewingStudent.emergencyContactPhone],
+                  ['Emergency Relation', viewingStudent.emergencyContactRelation],
+                  ['Allergies', viewingStudent.allergies],
+                  ['Medical Notes', viewingStudent.medicalNotes],
+                  ['Photo URL', viewingStudent.photoUrl],
+                  ['Remarks', viewingStudent.remarks],
+                ].map(([label, value]) => (
+                  <div key={label} className="space-y-0.5">
+                    <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{label}</div>
+                    <div className="text-foreground break-words">{value || '-'}</div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
     </div>
   )
 }

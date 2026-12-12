@@ -269,6 +269,7 @@ export async function uploadStudentRosterAction(formData: FormData) {
     await prisma.$transaction(async (tx) => {
       // cache classes
       const classCache = new Map<string, any>()
+      const counterCache = new Map<string, { nextRoll: number; nextReg: number }>()
 
       for (const data of validatedData) {
         let classRecord = classCache.get(data.className)
@@ -279,6 +280,31 @@ export async function uploadStudentRosterAction(formData: FormData) {
             create: { name: data.className, schoolId }
           })
           classCache.set(data.className, classRecord)
+        }
+        if (!counterCache.has(classRecord.id)) {
+          const ex = await tx.student.findMany({ where: { classId: classRecord.id }, select: { rollNumber: true, registrationNumber: true } })
+          let maxRoll = 0, maxReg = 0
+          for (const s of ex) {
+            const rn = parseInt(s.rollNumber || '', 10)
+            if (!isNaN(rn) && rn > maxRoll) maxRoll = rn
+            const m = (s.registrationNumber || '').match(/(\d+)/)
+            if (m) { const n = parseInt(m[1], 10); if (n > maxReg) maxReg = n }
+          }
+          counterCache.set(classRecord.id, { nextRoll: maxRoll + 1, nextReg: maxReg + 1 })
+        }
+
+        const counter = counterCache.get(classRecord.id)!
+        if (!data.rollNumber) {
+          data.rollNumber = String(counter.nextRoll++)
+        } else {
+          const rn = parseInt(data.rollNumber, 10)
+          if (!isNaN(rn) && rn >= counter.nextRoll) counter.nextRoll = rn + 1
+        }
+        if (!data.registrationNumber) {
+          data.registrationNumber = `REG-${String(counter.nextReg++).padStart(4, '0')}`
+        } else {
+          const m = String(data.registrationNumber).match(/(\d+)/)
+          if (m) { const n = parseInt(m[1], 10); if (n >= counter.nextReg) counter.nextReg = n + 1 }
         }
 
         let existingStudent = null
@@ -1174,6 +1200,7 @@ export async function uploadContactsAction(formData: FormData, className: string
 export async function appendStudentToClassAction(className: string, data: {
   name: string
   rollNumber?: string
+  registrationNumber?: string
   section?: string
   urduName?: string
   gender?: string
@@ -1226,10 +1253,25 @@ export async function appendStudentToClassAction(className: string, data: {
     })
 
     const parseDate = (v?: string) => v && v.trim() && !isNaN(Date.parse(v)) ? new Date(v) : null
+
+    // Auto-generate roll number and registration number if missing
+    const existingStudents = await prisma.student.findMany({ where: { classId: targetClass.id }, select: { rollNumber: true, registrationNumber: true } })
+    let maxRoll = 0
+    let maxReg = 0
+    for (const s of existingStudents) {
+      const rn = parseInt(s.rollNumber || '', 10)
+      if (!isNaN(rn) && rn > maxRoll) maxRoll = rn
+      const m = (s.registrationNumber || '').match(/(\d+)/)
+      if (m) { const n = parseInt(m[1], 10); if (n > maxReg) maxReg = n }
+    }
+    const finalRollNumber = data.rollNumber && data.rollNumber.trim() !== '' ? data.rollNumber.trim() : String(maxRoll + 1)
+    const finalRegistrationNumber = data.registrationNumber && data.registrationNumber.trim() !== '' ? data.registrationNumber.trim() : `REG-${String(maxReg + 1).padStart(4, '0')}`
+
     await prisma.student.create({
       data: {
         name: data.name.trim(),
-        rollNumber: data.rollNumber && data.rollNumber.trim() !== '' ? data.rollNumber.trim() : null,
+        rollNumber: finalRollNumber,
+        registrationNumber: finalRegistrationNumber,
         section: data.section && data.section.trim() !== '' ? data.section.trim() : null,
         urduName: data.urduName?.trim() || null,
         gender: data.gender?.trim() || null,
