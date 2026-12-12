@@ -16,6 +16,8 @@ import { Student, Class } from '@prisma/client'
 import * as xlsx from 'xlsx'
 import { DownloadTemplateModal } from '@/components/download-template-modal'
 import { EXPORT_FIELDS, BASIC_EXPORT_KEYS } from '@/lib/student-export-fields'
+import jsPDF from 'jspdf'
+import { toPng } from 'html-to-image'
 import { compareRollNumbers } from '@/lib/sort-utils'
 
 type StudentWithClass = Student & { class: Class }
@@ -126,6 +128,11 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
    const [exportSection, setExportSection] = useState('')
    const [exportRolls, setExportRolls] = useState('')
    const [exportStudentId, setExportStudentId] = useState('')
+   const [isExporting, setIsExporting] = useState(false)
+   const [exportReportStudents, setExportReportStudents] = useState<StudentWithClass[] | null>(null)
+   const [exportReportFields, setExportReportFields] = useState<string[]>([])
+   const [exportReportMode, setExportReportMode] = useState<'combined' | 'detailed'>('combined')
+   const exportReportRef = useRef<HTMLDivElement>(null)
   const [addTab, setAddTab] = useState<'single' | 'bulk'>('single')
   const [singleTab, setSingleTab] = useState<'basic' | 'contact' | 'parent' | 'academic' | 'medical'>('basic')
   const emptyAddForm = {
@@ -437,6 +444,142 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
     } finally {
       setIsPromoting(false)
       setIsPromoteModalOpen(false)
+    }
+  }
+
+  const handleExportPDF = async () => {
+    setIsExportOpen(false)
+    setIsExporting(true)
+    const toastId = toast.loading('Generating PDF...')
+    try {
+      const keys = exportPreset === 'basic' ? BASIC_EXPORT_KEYS : exportPreset === 'all' ? EXPORT_FIELDS.map(f => f.key) : exportFields
+      // Filter students
+      let list = [...students]
+      if (exportStudentId) list = list.filter(s => s.id === exportStudentId)
+      if (exportClasses.length) list = list.filter(s => exportClasses.includes(s.class.name))
+      if (exportSection.trim()) list = list.filter(s => (s.section || '') === exportSection.trim())
+      if (exportRolls.trim()) {
+        const rolls = exportRolls.split(',').map(x => x.trim()).filter(Boolean)
+        list = list.filter(s => rolls.includes(s.rollNumber || ''))
+      }
+      if (list.length === 0) throw new Error('No students match the selected filters')
+
+      setExportReportFields(keys)
+      setExportReportMode(exportMode)
+      setExportReportStudents(list)
+      // Wait for hidden DOM to render
+      await new Promise(resolve => setTimeout(resolve, 600))
+
+      const JsPDFConstructor = typeof jsPDF === 'function' ? jsPDF : (window as any).jspdf?.jsPDF || (jsPDF as any).jsPDF
+      if (!JsPDFConstructor) throw new Error('jsPDF is not loaded correctly')
+
+      toast.loading('Capturing report...', { id: toastId })
+      const pdf = new JsPDFConstructor('p', 'pt', 'a4')
+      const pdfWidth = pdf.internal.pageSize.getWidth()
+      const pdfHeight = pdf.internal.pageSize.getHeight()
+      const bgHex = '#ffffff'
+
+      const captureAndAddTable = async () => {
+        const el = document.getElementById('roster-export-combined')
+        if (!el) return
+        const pixelRatio = 2
+        const imgData = await toPng(el, { pixelRatio, backgroundColor: bgHex, cacheBust: true })
+        const elRect = el.getBoundingClientRect()
+        const cssWidth = elRect.width || el.scrollWidth || 900
+        const cssHeight = elRect.height || el.scrollHeight
+        const pageMaxCssHeight = (pdfHeight * cssWidth) / pdfWidth
+        if (cssHeight <= pageMaxCssHeight) {
+          pdf.setFillColor(bgHex)
+          pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
+          const imgHeight = (cssHeight * pdfWidth) / cssWidth
+          pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, imgHeight)
+          return
+        }
+        const rowElements = Array.from(el.querySelectorAll('tbody tr'))
+        const rowBounds = rowElements.map((tr) => {
+          const r = tr.getBoundingClientRect()
+          return { top: r.top - elRect.top, bottom: r.bottom - elRect.top }
+        })
+        const slices: Array<{ startY: number; endY: number }> = []
+        let sliceStart = 0
+        while (sliceStart < cssHeight - 1) {
+          const maxEnd = sliceStart + pageMaxCssHeight
+          if (maxEnd >= cssHeight) {
+            slices.push({ startY: sliceStart, endY: cssHeight })
+            break
+          }
+          let safeEnd = sliceStart
+          for (const row of rowBounds) {
+            if (row.bottom <= maxEnd && row.bottom > safeEnd) safeEnd = row.bottom
+          }
+          if (safeEnd <= sliceStart) safeEnd = maxEnd
+          slices.push({ startY: sliceStart, endY: safeEnd })
+          sliceStart = safeEnd
+        }
+        const loadedImg = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const img = new Image()
+          img.onload = () => resolve(img)
+          img.onerror = reject
+          img.src = imgData
+        })
+        const scaleY = loadedImg.naturalHeight / cssHeight
+        for (let idx = 0; idx < slices.length; idx++) {
+          const { startY, endY } = slices[idx]
+          const sliceCssHeight = endY - startY
+          if (sliceCssHeight <= 0) continue
+          const srcY = Math.round(startY * scaleY)
+          const srcH = Math.min(loadedImg.naturalHeight - srcY, Math.max(1, Math.round(sliceCssHeight * scaleY)))
+          const sliceCanvas = document.createElement('canvas')
+          sliceCanvas.width = loadedImg.naturalWidth
+          sliceCanvas.height = srcH
+          const ctx = sliceCanvas.getContext('2d')
+          if (!ctx) continue
+          ctx.fillStyle = bgHex
+          ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height)
+          ctx.drawImage(loadedImg, 0, srcY, loadedImg.naturalWidth, srcH, 0, 0, loadedImg.naturalWidth, srcH)
+          if (idx > 0) pdf.addPage()
+          pdf.setFillColor(bgHex)
+          pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
+          const pdfSliceHeight = (sliceCssHeight * pdfWidth) / cssWidth
+          pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', 0, 0, pdfWidth, pdfSliceHeight)
+        }
+      }
+
+      if (exportReportMode === 'combined') {
+        pdf.setFillColor(bgHex)
+        pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
+        await captureAndAddTable()
+      } else {
+        for (let i = 0; i < list.length; i++) {
+          if (i > 0) pdf.addPage()
+          const el = document.getElementById(`roster-card-${i}`)
+          if (!el) continue
+          const imgData = await toPng(el, { pixelRatio: 2, backgroundColor: bgHex, cacheBust: true })
+          const elRect = el.getBoundingClientRect()
+          const cssWidth = elRect.width || el.scrollWidth || 400
+          const cssHeight = elRect.height || el.scrollHeight
+          const imgHeight = (cssHeight * pdfWidth) / cssWidth
+          pdf.setFillColor(bgHex)
+          pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
+          if (imgHeight <= pdfHeight) {
+            pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, imgHeight)
+          } else {
+            const scale = pdfHeight / imgHeight
+            const w = pdfWidth * scale
+            const x = (pdfWidth - w) / 2
+            pdf.addImage(imgData, 'PNG', x, 0, w, pdfHeight)
+          }
+        }
+      }
+
+      pdf.save('Student_Roster.pdf')
+      toast.success('Exported student roster PDF!', { id: toastId })
+    } catch (e: any) {
+      console.error(e)
+      toast.error(`Export failed: ${e?.message || e}`, { id: toastId, duration: 5000 })
+    } finally {
+      setIsExporting(false)
+      setExportReportStudents(null)
     }
   }
 
@@ -1287,18 +1430,8 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
             </div>
           </div>
           <DialogFooter>
-            <Button onClick={() => {
-              const keys = exportPreset === 'basic' ? BASIC_EXPORT_KEYS : exportPreset === 'all' ? EXPORT_FIELDS.map(f => f.key) : exportFields
-              const params = new URLSearchParams()
-              params.set('mode', exportMode)
-              params.set('fields', keys.join(','))
-              if (exportClasses.length) params.set('classes', exportClasses.join(','))
-              if (exportSection.trim()) params.set('section', exportSection.trim())
-              if (exportRolls.trim()) params.set('rolls', exportRolls.trim())
-              if (exportStudentId) params.set('studentId', exportStudentId)
-              window.open(`/pdf/student-roster?${params.toString()}`, '_blank')
-              setIsExportOpen(false)
-            }}>
+            <Button onClick={handleExportPDF} disabled={isExporting}>
+              {isExporting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
               Generate PDF
             </Button>
           </DialogFooter>
@@ -1370,6 +1503,88 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
               </div>
             </CardContent>
           </Card>
+        </div>
+      )}
+
+      {/* Hidden export report for client-side PDF capture */}
+      {exportReportStudents && (
+        <div
+          ref={exportReportRef}
+          style={{ position: 'fixed', left: '-10000px', top: 0, width: 900, background: '#ffffff', padding: 24, fontFamily: 'Inter, sans-serif' }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, borderBottom: '2px solid #cbd5e1', paddingBottom: 12, marginBottom: 16 }}>
+            {school?.logoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={school.logoUrl} alt="logo" style={{ height: 56, width: 56, objectFit: 'contain' }} />
+            )}
+            <div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: '#1e293b' }}>{school?.name || 'SCHOOL'}</div>
+              <div style={{ fontSize: 12, color: '#64748b', textTransform: 'uppercase', letterSpacing: 2 }}>Student Roster</div>
+            </div>
+          </div>
+
+          {exportReportMode === 'combined' ? (
+            <div id="roster-export-combined">
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10 }}>
+                <thead>
+                  <tr>
+                    {exportReportFields.map(k => (
+                      <th key={k} style={{ border: '1px solid #cbd5e1', padding: '4px 6px', background: '#e2e8f0', fontWeight: 700, textTransform: 'uppercase', textAlign: 'left' }}>
+                        {EXPORT_FIELDS.find(f => f.key === k)?.label || k}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {exportReportStudents.map(s => (
+                    <tr key={s.id}>
+                      {exportReportFields.map(k => (
+                        <td key={k} style={{ border: '1px solid #cbd5e1', padding: '4px 6px' }}>
+                          {(() => {
+                            const v = (s as any)[k]
+                            if (v == null) return '-'
+                            if (k === 'dateOfBirth' || k === 'admissionDate') {
+                              try { return new Date(v).toLocaleDateString() } catch { return String(v) }
+                            }
+                            if (k === 'class') return (s as any).class?.name || String(v)
+                            return String(v)
+                          })()}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            exportReportStudents.map((s, idx) => (
+              <div
+                key={s.id}
+                id={`roster-card-${idx}`}
+                style={{ border: '1px solid #cbd5e1', borderRadius: 8, padding: 16, marginBottom: 16 }}
+              >
+                <div style={{ fontSize: 18, fontWeight: 700, color: '#1e293b', marginBottom: 8 }}>{s.name}</div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 16px', fontSize: 12 }}>
+                  {exportReportFields.map(k => (
+                    <div key={k} style={{ display: 'flex', gap: 6 }}>
+                      <span style={{ fontWeight: 600, color: '#64748b', fontSize: 10, textTransform: 'uppercase' }}>{EXPORT_FIELDS.find(f => f.key === k)?.label || k}:</span>
+                      <span style={{ color: '#1e293b' }}>
+                        {(() => {
+                          const v = (s as any)[k]
+                          if (v == null) return '-'
+                          if (k === 'dateOfBirth' || k === 'admissionDate') {
+                            try { return new Date(v).toLocaleDateString() } catch { return String(v) }
+                          }
+                          if (k === 'class') return (s as any).class?.name || String(v)
+                          return String(v)
+                        })()}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))
+          )}
         </div>
       )}
 
