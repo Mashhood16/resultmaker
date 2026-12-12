@@ -396,18 +396,22 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-700 w-full relative">
       
       {/* Top Action Bar */}
-      <div className="flex flex-col gap-3 bg-card/60 p-4 rounded-xl border border-border">
-        <div className="flex flex-col gap-3 w-full items-end flex-wrap">
-          <div className="relative w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input 
-              placeholder="Search by name, roll no, or reg no..." 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 bg-background border-border text-foreground"
-            />
+      <div className="bg-card/60 p-4 rounded-xl border border-border space-y-4">
+        {/* Filters row */}
+        <div className="flex flex-wrap gap-3 items-end">
+          <div className="relative flex-1 min-w-[200px]">
+            <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1">Search</label>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                placeholder="Search by name, roll no, or reg no..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 bg-background border-border text-foreground"
+              />
+            </div>
           </div>
-          
+
           <div className="w-40 space-y-1 shrink-0">
             <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Class</label>
             <Select value={filterClass} onValueChange={(v) => setFilterClass(v ?? '')}>
@@ -439,8 +443,8 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             </Select>
           </div>
           {filterClass !== 'all' && (
-            <div className="flex items-center gap-2">
-              <Button 
+            <div className="flex items-end gap-2">
+              <Button
                 variant="outline"
                 onClick={handleRenumberClass}
                 disabled={isRenumbering || isDeletingAll}
@@ -450,7 +454,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 {isRenumbering ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ListOrdered className="w-4 h-4 mr-2" />}
                 Renumber (1, 2, 3...)
               </Button>
-              <Button 
+              <Button
                 variant="destructive"
                 onClick={handleDeleteAllInClass}
                 disabled={isDeletingAll || isRenumbering}
@@ -461,13 +465,17 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
               </Button>
             </div>
           )}
-          <div className="space-y-1 shrink-0">
+        </div>
+
+        {/* Actions row */}
+        <div className="flex flex-wrap gap-3 items-end">
+          <div className="space-y-1 w-full sm:w-48 shrink-0">
             <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Class name</label>
-            <Input 
-              placeholder="Class (e.g., Class 6)" 
+            <Input
+              placeholder="Class (e.g., Class 6)"
               value={selectedClass}
               onChange={(e) => setSelectedClass(e.target.value)}
-              className="bg-background border-border text-foreground w-full sm:w-40"
+              className="bg-background border-border text-foreground"
             />
           </div>
           <input
@@ -478,13 +486,15 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             onChange={handleFileUpload}
             disabled={isUploading}
           />
-          <DownloadTemplateModal 
-            actionType="roster"
-            classes={availableClasses.map(name => ({ id: name, name }))}
-            selectedClassName={selectedClass.trim() || (filterClass !== 'all' ? filterClass : undefined)}
-            variant="outline"
-            buttonText="Template"
-          />
+          <div className="flex items-end">
+            <DownloadTemplateModal
+              actionType="roster"
+              classes={availableClasses.map(name => ({ id: name, name }))}
+              selectedClassName={selectedClass.trim() || (filterClass !== 'all' ? filterClass : undefined)}
+              variant="outline"
+              buttonText="Template"
+            />
+          </div>
           <Button
             onClick={openAddStudent}
             className="font-bold whitespace-nowrap h-10 bg-primary text-primary-foreground hover:bg-primary/90"
@@ -492,7 +502,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             <Users className="w-4 h-4 mr-2" />
             Add Student
           </Button>
-          <Button 
+          <Button
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploading}
             className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold whitespace-nowrap h-10 flex"
