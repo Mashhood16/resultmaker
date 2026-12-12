@@ -63,7 +63,8 @@ export default async function StudentRosterPDFPage({ searchParams }: { searchPar
       <style dangerouslySetInnerHTML={{ __html: `
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
         @media print {
-          @page { margin: 10mm; size: A4 portrait; }
+          @page { margin: 0; size: A4 portrait; }
+          @media print { .print-container { padding: 12mm; } }
           body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: white !important; }
           .no-print { display: none !important; }
           .page-break { page-break-after: always; }
@@ -120,7 +121,7 @@ export default async function StudentRosterPDFPage({ searchParams }: { searchPar
         )}
 
         {isDetailed && students.map((s: any, idx: number) => (
-          <div key={s.id} className={idx > 0 ? 'page-break mt-6' : ''}>
+          <div key={s.id} style={{ pageBreakAfter: idx < students.length - 1 ? 'always' : 'auto', breakAfter: idx < students.length - 1 ? 'page' : 'auto' }}>
             <div className="border border-slate-300 rounded-lg p-4">
               <h2 className="text-lg font-bold text-slate-800 mb-2">{s.name}</h2>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
