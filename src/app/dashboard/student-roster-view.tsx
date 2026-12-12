@@ -398,8 +398,8 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
       {/* Top Action Bar */}
       <div className="bg-card/60 p-4 rounded-xl border border-border space-y-4">
         {/* Filters row */}
-        <div className="flex flex-wrap gap-3 items-end">
-          <div className="relative flex-1 min-w-[200px]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+          <div className="relative col-span-2 sm:col-span-2">
             <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1">Search</label>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -412,7 +412,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             </div>
           </div>
 
-          <div className="w-40 space-y-1 shrink-0">
+          <div className="space-y-1">
             <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Class</label>
             <Select value={filterClass} onValueChange={(v) => setFilterClass(v ?? '')}>
               <SelectTrigger className="bg-background border-border text-foreground" aria-label="Filter by class">
@@ -427,7 +427,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             </Select>
           </div>
 
-          <div className="w-36 space-y-1 shrink-0">
+          <div className="space-y-1">
             <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Group</label>
             <Select value={filterGroup} onValueChange={(v) => setFilterGroup(v as any)}>
               <SelectTrigger className="bg-background border-border text-foreground" aria-label="Filter by group">
@@ -443,7 +443,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             </Select>
           </div>
           {filterClass !== 'all' && (
-            <div className="flex items-end gap-2">
+            <div className="flex items-end gap-2 col-span-2 sm:col-span-2">
               <Button
                 variant="outline"
                 onClick={handleRenumberClass}
@@ -468,15 +468,20 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
         </div>
 
         {/* Actions row */}
-        <div className="flex flex-wrap gap-3 items-end">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
           <div className="space-y-1 w-full sm:w-48 shrink-0">
-            <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Class name</label>
-            <Input
-              placeholder="Class (e.g., Class 6)"
-              value={selectedClass}
-              onChange={(e) => setSelectedClass(e.target.value)}
-              className="bg-background border-border text-foreground"
-            />
+            <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Upload class (optional)</label>
+            <Select value={selectedClass || 'auto'} onValueChange={(v) => setSelectedClass(v === 'auto' ? '' : (v ?? ''))}>
+              <SelectTrigger className="bg-background border-border text-foreground" aria-label="Class for upload">
+                <SelectValue placeholder="Auto from file" />
+              </SelectTrigger>
+              <SelectContent className="bg-popover border-border text-foreground">
+                <SelectItem value="auto">Auto from file</SelectItem>
+                {availableClasses.map(c => (
+                  <SelectItem key={c} value={c}>{c}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <input
             type="file"
