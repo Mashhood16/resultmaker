@@ -76,9 +76,9 @@ export default async function StudentRosterPDFPage({ searchParams }: { searchPar
 
       <div className="p-4 bg-zinc-900 border-b border-zinc-800 no-print flex justify-between items-center sticky top-0 z-10 shadow-sm w-full text-white">
         <p className="font-medium">Student Roster Export — {students.length} students</p>
-        <button className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded-lg font-bold transition-colors">
+        <a href="javascript:window.print()" className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded-lg font-bold transition-colors cursor-pointer">
           Print / Save as PDF
-        </button>
+        </a>
       </div>
 
       <div className="print-container w-full max-w-4xl mx-auto my-6 bg-white p-6 shadow-2xl">
@@ -135,7 +135,7 @@ export default async function StudentRosterPDFPage({ searchParams }: { searchPar
           </div>
         ))}
       </div>
-      <script dangerouslySetInnerHTML={{ __html: `const b=document.querySelector('button');if(b)b.onclick=()=>window.print();` }} />
+
     </div>
   )
 }
