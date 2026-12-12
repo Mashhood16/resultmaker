@@ -131,7 +131,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
    const [isExporting, setIsExporting] = useState(false)
    const [exportReportStudents, setExportReportStudents] = useState<StudentWithClass[] | null>(null)
    const [exportReportFields, setExportReportFields] = useState<string[]>([])
-   const [exportReportMode, setExportReportMode] = useState<'combined' | 'detailed'>('combined')
+   
    const exportReportRef = useRef<HTMLDivElement>(null)
   const [addTab, setAddTab] = useState<'single' | 'bulk'>('single')
   const [singleTab, setSingleTab] = useState<'basic' | 'contact' | 'parent' | 'academic' | 'medical'>('basic')
@@ -465,10 +465,20 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
       if (list.length === 0) throw new Error('No students match the selected filters')
 
       setExportReportFields(keys)
-      setExportReportMode(exportMode)
       setExportReportStudents(list)
       // Wait for hidden DOM to render
-      await new Promise(resolve => setTimeout(resolve, 600))
+      await document.fonts.ready
+      const waitForEl = async (selector: string, timeout = 5000) => {
+        const start = Date.now()
+        while (Date.now() - start < timeout) {
+          if (document.querySelector(selector)) return true
+          await new Promise(r => setTimeout(r, 50))
+        }
+        return false
+      }
+      const selector = exportMode === 'combined' ? '#roster-export-combined' : '#roster-card-0'
+      const found = await waitForEl(selector)
+      if (!found) throw new Error('Export report did not render in time')
 
       const JsPDFConstructor = typeof jsPDF === 'function' ? jsPDF : (window as any).jspdf?.jsPDF || (jsPDF as any).jsPDF
       if (!JsPDFConstructor) throw new Error('jsPDF is not loaded correctly')
@@ -1522,7 +1532,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
             </div>
           </div>
 
-          {exportReportMode === 'combined' ? (
+          {exportMode === 'combined' ? (
             <div id="roster-export-combined">
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10 }}>
                 <thead>
