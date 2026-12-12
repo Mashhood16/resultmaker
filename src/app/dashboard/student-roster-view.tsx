@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useMemo } from 'react'
+import { useState, useRef, useMemo, Fragment } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -499,7 +499,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
 
       // Capture school header once; reuse on every page for branding.
       const headerEl = document.getElementById('roster-export-header')!
-      const headerImg = await toJpeg(headerEl, { pixelRatio: 1.2, quality: 0.9, backgroundColor: bgHex, cacheBust: true })
+      const headerImg = await toJpeg(headerEl, { pixelRatio: 1, quality: 0.85, backgroundColor: bgHex, cacheBust: true })
       const headerRect = headerEl.getBoundingClientRect()
       const headerCssW = headerRect.width || headerEl.scrollWidth || 900
       const headerCssH = headerRect.height || headerEl.scrollHeight
@@ -507,7 +507,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
 
       if (exportMode === 'combined') {
         const tableEl = document.getElementById('roster-export-combined')!
-        const tableImg = await toJpeg(tableEl, { pixelRatio: 1.2, quality: 0.85, backgroundColor: bgHex, cacheBust: true })
+        const tableImg = await toJpeg(tableEl, { pixelRatio: 1, quality: 0.8, backgroundColor: bgHex, cacheBust: true })
         const tableRect = tableEl.getBoundingClientRect()
         const cssWidth = tableRect.width || tableEl.scrollWidth || 900
         const cssHeight = tableRect.height || tableEl.scrollHeight
@@ -566,7 +566,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
         const cardImages = await Promise.all(list.map(async (_, i) => {
           const el = document.getElementById(`roster-card-${i}`)
           if (!el) return ''
-          return await toJpeg(el, { pixelRatio: 1.2, quality: 0.85, backgroundColor: bgHex, cacheBust: true })
+          return await toJpeg(el, { pixelRatio: 1, quality: 0.8, backgroundColor: bgHex, cacheBust: true })
         }))
         for (let i = 0; i < list.length; i++) {
           if (i > 0) pdf.addPage()
@@ -1535,14 +1535,14 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
           ref={exportReportRef}
           style={{ position: 'fixed', left: '-10000px', top: 0, width: 900, background: '#ffffff', padding: 24, fontFamily: 'Inter, sans-serif' }}
         >
-          <div id="roster-export-header" style={{ display: 'flex', alignItems: 'center', gap: 12, borderBottom: '2px solid #cbd5e1', paddingBottom: 12, marginBottom: 16 }}>
+          <div id="roster-export-header" style={{ display: 'flex', alignItems: 'center', gap: 16, borderBottom: '2px solid #1e293b', paddingBottom: 12, marginBottom: 16 }}>
             {school?.logoUrl && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={school.logoUrl} alt="logo" crossOrigin="anonymous" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} style={{ height: 56, width: 56, objectFit: 'contain' }} />
+              <img src={school.logoUrl} alt="logo" crossOrigin="anonymous" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} style={{ height: 64, width: 64, objectFit: 'contain', borderRadius: '50%', border: '2px solid #cbd5e1' }} />
             )}
-            <div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: '#1e293b' }}>{school?.name || 'SCHOOL'}</div>
-              <div style={{ fontSize: 12, color: '#64748b', textTransform: 'uppercase', letterSpacing: 2 }}>{exportMode === 'detailed' ? 'Student Details' : 'Student Roster'}</div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>{school?.name || 'SCHOOL'}</div>
+              <div style={{ fontSize: 12, color: '#475569', textTransform: 'uppercase', letterSpacing: 3, marginTop: 2, fontWeight: 600 }}>{exportMode === 'detailed' ? 'Student Details Form' : 'Student Roster'}</div>
             </div>
           </div>
 
@@ -1590,16 +1590,20 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                 if (k === 'class') return (s as any).class?.name || String(v)
                 return String(v)
               }
+              const isLong = (k: string) => LONG_EXPORT_FIELDS.has(k)
               return (
               <div
                 key={s.id}
                 id={`roster-card-${idx}`}
-                style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: 20, marginBottom: 16, background: '#ffffff', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}
+                style={{ border: '1px solid #94a3b8', borderRadius: 6, padding: 16, marginBottom: 16, background: '#ffffff' }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, paddingBottom: 10, borderBottom: '2px solid #3b82f6' }}>
-                  <div style={{ fontSize: 18, fontWeight: 700, color: '#0f172a' }}>{s.name}</div>
-                  <div style={{ fontSize: 11, color: '#475569', fontWeight: 600 }}>
-                    {[(s as any).class?.name, (s as any).section ? `Section ${(s as any).section}` : null, (s as any).rollNumber ? `Roll ${(s as any).rollNumber}` : null].filter(Boolean).join('  •  ')}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, paddingBottom: 10, borderBottom: '2px solid #1e293b' }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: 2 }}>Student Details Form</div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: 18, fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>{s.name}</div>
+                    <div style={{ fontSize: 11, color: '#475569', fontWeight: 600, marginTop: 3 }}>
+                      {[(s as any).class?.name ? `Class ${(s as any).class?.name}` : null, (s as any).section ? `Section ${(s as any).section}` : null, (s as any).rollNumber ? `Roll No. ${(s as any).rollNumber}` : null].filter(Boolean).join('   |   ')}
+                    </div>
                   </div>
                 </div>
                 {EXPORT_SECTIONS.map(section => {
@@ -1607,26 +1611,81 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                     .filter(k => exportReportFields.includes(k) && k !== 'name')
                     .map(k => ({ k, v: valOf(k) }))
                     .filter(f => exportIncludeEmpty || f.v != null)
-                  if (fields.length === 0) return null
+                  const isOther = section.title === 'Other'
+                  if (fields.length === 0 && !isOther) return null
+                  if (isOther && !exportIncludeEmpty && fields.length === 0 && !exportReportFields.some(k => section.keys.includes(k))) return null
+                  // build rows: pair short fields, long fields on own row
+                  const rows: { k: string; v: string | null }[][] = []
+                  let i = 0
+                  while (i < fields.length) {
+                    if (isLong(fields[i].k)) { rows.push([fields[i]]); i++; continue }
+                    if (i + 1 < fields.length && !isLong(fields[i + 1].k)) { rows.push([fields[i], fields[i + 1]]); i += 2; continue }
+                    rows.push([fields[i]]); i++
+                  }
                   return (
                     <div key={section.title} style={{ marginBottom: 12 }}>
-                      <div style={{ fontSize: 10, fontWeight: 700, color: '#ffffff', background: '#334155', padding: '5px 10px', borderRadius: 4, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>{section.title}</div>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', border: '1px solid #e2e8f0', borderRadius: 6, overflow: 'hidden' }}>
-                        {fields.map(({ k, v }, i) => {
-                          const label = EXPORT_FIELDS.find(f => f.key === k)?.label || k
-                          const long = LONG_EXPORT_FIELDS.has(k)
-                          const isEmpty = v == null
-                          return (
-                            <div key={k} style={{ gridColumn: long ? '1 / -1' : 'auto', padding: '7px 10px', borderBottom: '1px solid #f1f5f9', borderRight: (!long && i % 2 === 0) ? '1px solid #f1f5f9' : 'none', background: isEmpty ? '#f8fafc' : '#ffffff' }}>
-                              <div style={{ fontSize: 8.5, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 2 }}>{label}</div>
-                              <div style={{ fontSize: 12, color: isEmpty ? '#94a3b8' : '#0f172a', fontWeight: isEmpty ? 400 : 500, fontStyle: isEmpty ? 'italic' : 'normal' }}>{isEmpty ? '—' : v}</div>
+                      <div style={{ fontSize: 11, fontWeight: 700, color: '#ffffff', background: '#374151', padding: '6px 10px', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 0 }}>{section.title.toUpperCase()}</div>
+                      {isOther ? (
+                        <div style={{ display: 'flex', border: '1px solid #94a3b8', borderTop: 'none' }}>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            {rows.map((row, ri) => {
+                              const cols = row.length === 2 ? '150px 1fr 150px 1fr' : '150px 1fr'
+                              return (
+                                <div key={ri} style={{ display: 'grid', gridTemplateColumns: cols, borderBottom: ri < rows.length - 1 ? '1px solid #cbd5e1' : 'none' }}>
+                                  {row.map(({ k, v }, ci) => {
+                                    const label = EXPORT_FIELDS.find(f => f.key === k)?.label || k
+                                    const isEmpty = v == null
+                                    const display = isEmpty ? '[ - ]' : v
+                                    return (
+                                      <Fragment key={k}>
+                                        <div style={{ padding: '6px 10px', background: '#f1f5f9', fontWeight: 700, fontSize: 10, color: '#1e293b', textTransform: 'uppercase', borderRight: '1px solid #cbd5e1', display: 'flex', alignItems: 'center' }}>{label}</div>
+                                        <div style={{ padding: '6px 10px', fontSize: 12, color: isEmpty ? '#94a3b8' : '#0f172a', fontStyle: isEmpty ? 'italic' : 'normal', borderRight: (row.length === 2 && ci === 0) ? '1px solid #cbd5e1' : 'none' }}>{display}</div>
+                                      </Fragment>
+                                    )
+                                  })}
+                                </div>
+                              )
+                            })}
+                          </div>
+                          <div style={{ width: 150, borderLeft: '1px solid #94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 10 }}>
+                            <div style={{ border: '2px dotted #94a3b8', width: 120, height: 150, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontSize: 9, color: '#64748b', fontWeight: 700, textTransform: 'uppercase', lineHeight: 1.3, padding: 4 }}>
+                              Affix<br />Passport<br />Size Photo<br />Here
                             </div>
-                          )
-                        })}
-                      </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div style={{ border: '1px solid #94a3b8', borderTop: 'none' }}>
+                          {rows.map((row, ri) => {
+                            const cols = row.length === 2 ? '150px 1fr 150px 1fr' : '150px 1fr'
+                            return (
+                              <div key={ri} style={{ display: 'grid', gridTemplateColumns: cols, borderBottom: ri < rows.length - 1 ? '1px solid #cbd5e1' : 'none' }}>
+                                {row.map(({ k, v }, ci) => {
+                                  const label = EXPORT_FIELDS.find(f => f.key === k)?.label || k
+                                  const isEmpty = v == null
+                                  const display = isEmpty ? '[ - ]' : v
+                                  return (
+                                    <Fragment key={k}>
+                                      <div style={{ padding: '6px 10px', background: '#f1f5f9', fontWeight: 700, fontSize: 10, color: '#1e293b', textTransform: 'uppercase', borderRight: '1px solid #cbd5e1', display: 'flex', alignItems: 'center' }}>{label}</div>
+                                      <div style={{ padding: '6px 10px', fontSize: 12, color: isEmpty ? '#94a3b8' : '#0f172a', fontStyle: isEmpty ? 'italic' : 'normal', borderRight: (row.length === 2 && ci === 0) ? '1px solid #cbd5e1' : 'none' }}>{display}</div>
+                                    </Fragment>
+                                  )
+                                })}
+                              </div>
+                            )
+                          })}
+                        </div>
+                      )}
                     </div>
                   )
                 })}
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 18, paddingTop: 12, borderTop: '1px solid #cbd5e1', gap: 12 }}>
+                  {['Parent/Guardian Signature', 'Class Teacher Signature', 'Principal / Head Office Stamp'].map(label => (
+                    <div key={label} style={{ flex: 1 }}>
+                      <div style={{ fontSize: 9, color: '#475569', fontWeight: 600, marginBottom: 4, textTransform: 'uppercase' }}>{label}:</div>
+                      <div style={{ borderBottom: '1px solid #1e293b', height: 26 }}></div>
+                    </div>
+                  ))}
+                </div>
               </div>
               )
             })
