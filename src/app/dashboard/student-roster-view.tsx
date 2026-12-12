@@ -396,12 +396,12 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-700 w-full relative">
       
       {/* Top Action Bar */}
-      <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center bg-card/60 p-4 rounded-xl border border-border">
-        <div className="flex gap-4 w-full md:w-auto items-center flex-wrap">
+      <div className="flex flex-row flex-wrap gap-4 justify-between items-center bg-card/60 p-4 rounded-xl border border-border">
+        <div className="flex flex-row flex-wrap gap-3 w-full md:w-auto items-center">
           <div className="relative max-w-sm w-full md:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
-              placeholder="Search students..." 
+              placeholder="Search by name, roll no, or reg no..." 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 bg-background border-border text-foreground"
@@ -410,7 +410,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
           
           <div className="w-40">
             <Select value={filterClass} onValueChange={(v) => setFilterClass(v ?? '')}>
-              <SelectTrigger className="bg-background border-border text-foreground">
+              <SelectTrigger className="bg-background border-border text-foreground" aria-label="Filter by class">
                 <SelectValue placeholder="All Classes" />
               </SelectTrigger>
               <SelectContent className="bg-popover border-border text-foreground">
@@ -424,7 +424,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
           <div className="w-36">
             <Select value={filterGroup} onValueChange={(v) => setFilterGroup(v as any)}>
-              <SelectTrigger className="bg-background border-border text-foreground">
+              <SelectTrigger className="bg-background border-border text-foreground" aria-label="Filter by group">
                 <SelectValue placeholder="All Groups" />
               </SelectTrigger>
               <SelectContent className="bg-popover border-border text-foreground">
@@ -461,7 +461,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
           )}
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto items-stretch sm:items-center">
+        <div className="flex flex-row flex-wrap gap-3 w-full md:w-auto items-center">
           <Input 
             placeholder="Class (e.g., Class 6)" 
             value={selectedClass}

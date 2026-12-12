@@ -602,9 +602,9 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
       {/* Leaderboard Table */}
       <Card className="bg-card border-border max-w-6xl mx-auto overflow-hidden shadow-2xl backdrop-blur-2xl rounded-3xl">
         <CardContent className="p-0">
-          <div className="p-6 border-b border-border bg-background/20 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 flex-wrap">
+          <div className="p-6 border-b border-border bg-background/20 flex flex-row flex-wrap items-center justify-between gap-4">
 
-            <div className="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-3 min-w-0">
+            <div className="flex flex-1 flex-row flex-wrap items-center gap-3 min-w-0">
               <div className="flex-1 max-w-md relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                   <Search className="w-5 h-5 text-muted-foreground group-focus-within:text-primary transition-colors" />

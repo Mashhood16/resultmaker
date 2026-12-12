@@ -100,7 +100,7 @@ export function AnalyticsClient({ scores, classes }: { scores: ScoreData[], clas
 
   return (
     <div className="flex flex-col gap-4 mb-10">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-row flex-wrap justify-between items-center gap-4">
         <Select value={selectedClass} onValueChange={(v) => setSelectedClass(v ?? '')}>
           <SelectTrigger className="w-full sm:w-[180px]">
             <SelectValue placeholder="All Classes" />
