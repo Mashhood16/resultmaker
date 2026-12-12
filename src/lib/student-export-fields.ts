@@ -54,7 +54,7 @@ export function fieldLabel(key: string): string {
 export const EXPORT_SECTIONS: { title: string; keys: string[] }[] = [
   { title: 'Basic Information', keys: ['registrationNumber', 'rollNumber', 'name', 'urduName', 'class', 'section', 'studyGroup', 'gender', 'dateOfBirth', 'bloodGroup', 'studentCnic', 'religion', 'nationality'] },
   { title: 'Contact', keys: ['studentPhone', 'studentEmail', 'address', 'city'] },
-  { title: 'Father & Mother', keys: ['fatherName', 'fatherPhone', 'fatherCnic', 'fatherOccupation', 'motherName', 'motherPhone', 'motherCnic', 'motherOccupation'] },
+  { title: 'Parents', keys: ['fatherName', 'fatherPhone', 'fatherCnic', 'fatherOccupation', 'motherName', 'motherPhone', 'motherCnic', 'motherOccupation'] },
   { title: 'Guardian', keys: ['guardianName', 'guardianPhone', 'guardianCnic', 'guardianRelation', 'parentEmail'] },
   { title: 'Academic', keys: ['admissionDate', 'previousSchool', 'studentType'] },
   { title: 'Emergency & Medical', keys: ['emergencyContactName', 'emergencyContactPhone', 'emergencyContactRelation', 'allergies', 'medicalNotes'] },
