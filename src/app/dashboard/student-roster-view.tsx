@@ -15,7 +15,7 @@ import { toast } from 'sonner'
 import { Student, Class } from '@prisma/client'
 import * as xlsx from 'xlsx'
 import { DownloadTemplateModal } from '@/components/download-template-modal'
-import { EXPORT_FIELDS, BASIC_EXPORT_KEYS } from '@/lib/student-export-fields'
+import { EXPORT_FIELDS, BASIC_EXPORT_KEYS, EXPORT_SECTIONS, LONG_EXPORT_FIELDS } from '@/lib/student-export-fields'
 import jsPDF from 'jspdf'
 import { toPng, toJpeg } from 'html-to-image'
 import { compareRollNumbers } from '@/lib/sort-utils'
@@ -131,6 +131,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
    const [isExporting, setIsExporting] = useState(false)
    const [exportReportStudents, setExportReportStudents] = useState<StudentWithClass[] | null>(null)
    const [exportReportFields, setExportReportFields] = useState<string[]>([])
+   const [exportIncludeEmpty, setExportIncludeEmpty] = useState(false)
    
    const exportReportRef = useRef<HTMLDivElement>(null)
   const [addTab, setAddTab] = useState<'single' | 'bulk'>('single')
@@ -1415,6 +1416,10 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                 </div>
               )}
             </div>
+            <div className="flex items-center gap-2">
+              <input type="checkbox" id="export-include-empty" checked={exportIncludeEmpty} onChange={(e) => setExportIncludeEmpty(e.target.checked)} />
+              <Label htmlFor="export-include-empty" className="text-xs cursor-pointer">Include empty fields (detailed mode)</Label>
+            </div>
             <div className="space-y-1">
               <Label className="text-xs font-semibold uppercase text-muted-foreground">Classes (leave empty for all)</Label>
               <div className="flex flex-wrap gap-1">
@@ -1537,7 +1542,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
             )}
             <div>
               <div style={{ fontSize: 20, fontWeight: 700, color: '#1e293b' }}>{school?.name || 'SCHOOL'}</div>
-              <div style={{ fontSize: 12, color: '#64748b', textTransform: 'uppercase', letterSpacing: 2 }}>Student Roster</div>
+              <div style={{ fontSize: 12, color: '#64748b', textTransform: 'uppercase', letterSpacing: 2 }}>{exportMode === 'detailed' ? 'Student Details' : 'Student Roster'}</div>
             </div>
           </div>
 
@@ -1575,33 +1580,56 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
               </table>
             </div>
           ) : (
-            exportReportStudents.map((s, idx) => (
+            exportReportStudents.map((s, idx) => {
+              const valOf = (k: string) => {
+                const v = (s as any)[k]
+                if (v == null || v === '') return null
+                if (k === 'dateOfBirth' || k === 'admissionDate') {
+                  try { return new Date(v).toLocaleDateString() } catch { return String(v) }
+                }
+                if (k === 'class') return (s as any).class?.name || String(v)
+                return String(v)
+              }
+              return (
               <div
                 key={s.id}
                 id={`roster-card-${idx}`}
-                style={{ border: '1px solid #cbd5e1', borderRadius: 8, padding: 16, marginBottom: 16, background: '#ffffff' }}
+                style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: 20, marginBottom: 16, background: '#ffffff', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}
               >
-                <div style={{ fontSize: 16, fontWeight: 700, color: '#1e293b', marginBottom: 10, paddingBottom: 6, borderBottom: '1px solid #cbd5e1' }}>{s.name}</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', border: '1px solid #cbd5e1', borderRadius: 4, overflow: 'hidden' }}>
-                  {exportReportFields.map(k => (
-                    <div key={k} style={{ padding: '6px 8px', borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}>
-                      <div style={{ fontSize: 9, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: 2 }}>{EXPORT_FIELDS.find(f => f.key === k)?.label || k}</div>
-                      <div style={{ fontSize: 12, color: '#1e293b' }}>
-                        {(() => {
-                          const v = (s as any)[k]
-                          if (v == null) return '-'
-                          if (k === 'dateOfBirth' || k === 'admissionDate') {
-                            try { return new Date(v).toLocaleDateString() } catch { return String(v) }
-                          }
-                          if (k === 'class') return (s as any).class?.name || String(v)
-                          return String(v)
-                        })()}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, paddingBottom: 10, borderBottom: '2px solid #3b82f6' }}>
+                  <div style={{ fontSize: 18, fontWeight: 700, color: '#0f172a' }}>{s.name}</div>
+                  <div style={{ fontSize: 11, color: '#475569', fontWeight: 600 }}>
+                    {[(s as any).class?.name, (s as any).section ? `Section ${(s as any).section}` : null, (s as any).rollNumber ? `Roll ${(s as any).rollNumber}` : null].filter(Boolean).join('  •  ')}
+                  </div>
+                </div>
+                {EXPORT_SECTIONS.map(section => {
+                  const fields = section.keys
+                    .filter(k => exportReportFields.includes(k) && k !== 'name')
+                    .map(k => ({ k, v: valOf(k) }))
+                    .filter(f => exportIncludeEmpty || f.v != null)
+                  if (fields.length === 0) return null
+                  return (
+                    <div key={section.title} style={{ marginBottom: 12 }}>
+                      <div style={{ fontSize: 10, fontWeight: 700, color: '#ffffff', background: '#334155', padding: '5px 10px', borderRadius: 4, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>{section.title}</div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', border: '1px solid #e2e8f0', borderRadius: 6, overflow: 'hidden' }}>
+                        {fields.map(({ k, v }, i) => {
+                          const label = EXPORT_FIELDS.find(f => f.key === k)?.label || k
+                          const long = LONG_EXPORT_FIELDS.has(k)
+                          const isEmpty = v == null
+                          return (
+                            <div key={k} style={{ gridColumn: long ? '1 / -1' : 'auto', padding: '7px 10px', borderBottom: '1px solid #f1f5f9', borderRight: (!long && i % 2 === 0) ? '1px solid #f1f5f9' : 'none', background: isEmpty ? '#f8fafc' : '#ffffff' }}>
+                              <div style={{ fontSize: 8.5, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 2 }}>{label}</div>
+                              <div style={{ fontSize: 12, color: isEmpty ? '#94a3b8' : '#0f172a', fontWeight: isEmpty ? 400 : 500, fontStyle: isEmpty ? 'italic' : 'normal' }}>{isEmpty ? '—' : v}</div>
+                            </div>
+                          )
+                        })}
                       </div>
                     </div>
-                  ))}
-                </div>
+                  )
+                })}
               </div>
-            ))
+              )
+            })
           )}
         </div>
       )}

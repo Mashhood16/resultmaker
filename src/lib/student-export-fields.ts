@@ -53,6 +53,18 @@ export function fieldLabel(key: string): string {
   return EXPORT_FIELDS.find(f => f.key === key)?.label || key
 }
 
+export const EXPORT_SECTIONS: { title: string; keys: string[] }[] = [
+  { title: 'Basic Information', keys: ['registrationNumber', 'rollNumber', 'name', 'urduName', 'class', 'section', 'studyGroup', 'gender', 'dateOfBirth', 'bloodGroup', 'studentCnic', 'religion', 'nationality'] },
+  { title: 'Contact', keys: ['studentPhone', 'studentEmail', 'address', 'city'] },
+  { title: 'Father & Mother', keys: ['fatherName', 'fatherPhone', 'fatherCnic', 'fatherOccupation', 'motherName', 'motherPhone', 'motherCnic', 'motherOccupation'] },
+  { title: 'Guardian', keys: ['guardianName', 'guardianPhone', 'guardianCnic', 'guardianRelation', 'parentEmail'] },
+  { title: 'Academic', keys: ['admissionDate', 'previousSchool', 'studentType'] },
+  { title: 'Emergency & Medical', keys: ['emergencyContactName', 'emergencyContactPhone', 'emergencyContactRelation', 'allergies', 'medicalNotes'] },
+  { title: 'Other', keys: ['photoUrl', 'remarks'] },
+]
+
+export const LONG_EXPORT_FIELDS = new Set(['address', 'studentEmail', 'parentEmail', 'previousSchool', 'allergies', 'medicalNotes', 'photoUrl', 'remarks', 'fatherOccupation', 'motherOccupation'])
+
 export function fieldValue(student: any, key: string): string {
   const v = student[key]
   if (v == null) return '-'
