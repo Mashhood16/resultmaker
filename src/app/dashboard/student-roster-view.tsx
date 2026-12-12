@@ -755,7 +755,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
                 <Label className="text-muted-foreground">Urdu Name</Label>
                 <Input className="bg-background border-border text-foreground" value={editForm.urduName} onChange={e => setEditForm({...editForm, urduName: e.target.value})} dir="rtl" />
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 [&>*]:min-w-0">
                 <div className="space-y-2">
                   <Label className="text-muted-foreground">Roll Number</Label>
                   <Input className="bg-background border-border text-foreground" value={editForm.rollNumber} onChange={e => setEditForm({...editForm, rollNumber: e.target.value})} />
@@ -808,7 +808,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
               <div className="pt-2 border-t border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Personal & contact</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 [&>*]:min-w-0">
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Gender</Label>
                     <select className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm" value={editForm.gender} onChange={e => setEditForm({...editForm, gender: e.target.value})}>
                       <option value="">-</option><option>Male</option><option>Female</option><option>Other</option>
@@ -846,7 +846,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
               <div className="pt-2 border-t border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Parent / guardian</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 [&>*]:min-w-0">
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Father occupation</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.fatherOccupation} onChange={e => setEditForm({...editForm, fatherOccupation: e.target.value})} />
                   </div>
@@ -882,7 +882,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
               <div className="pt-2 border-t border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Academic</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 [&>*]:min-w-0">
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Admission date</Label>
                     <Input type="date" className="bg-card border-border text-foreground" value={editForm.admissionDate} onChange={e => setEditForm({...editForm, admissionDate: e.target.value})} />
                   </div>
@@ -899,7 +899,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
 
               <div className="pt-2 border-t border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Emergency & medical</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 [&>*]:min-w-0">
                   <div className="space-y-1"><Label className="text-muted-foreground text-xs">Emergency contact name</Label>
                     <Input className="bg-card border-border text-foreground" value={editForm.emergencyContactName} onChange={e => setEditForm({...editForm, emergencyContactName: e.target.value})} />
                   </div>
@@ -993,7 +993,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
           </div>
           {addTab === 'single' ? (
             <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 [&>*]:min-w-0">
                 <div className="space-y-1 col-span-2"><Label>Class <span className="text-destructive">*</span></Label>
                   <Select value={addForm.class} onValueChange={(v) => setAddForm({...addForm, class: v ?? ''})}>
                     <SelectTrigger className="bg-background border-border text-foreground" aria-label="Class">
@@ -1191,7 +1191,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
               </Button>
             </CardHeader>
             <CardContent className="pt-6">
-              <div className="grid grid-cols-1 sm:grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 [&>*]:min-w-0 text-sm">
                 {[
                   ['Registration No.', viewingStudent.registrationNumber],
                   ['Roll No.', viewingStudent.rollNumber],
