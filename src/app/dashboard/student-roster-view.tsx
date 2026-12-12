@@ -476,8 +476,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
         }
         return false
       }
-      const selector = exportMode === 'combined' ? '#roster-export-combined' : '#roster-card-0'
-      const found = await waitForEl(selector)
+      const found = await waitForEl('#roster-export-header')
       if (!found) throw new Error('Export report did not render in time')
 
       const JsPDFConstructor = typeof jsPDF === 'function' ? jsPDF : (window as any).jspdf?.jsPDF || (jsPDF as any).jsPDF
@@ -488,32 +487,44 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
       const pdfWidth = pdf.internal.pageSize.getWidth()
       const pdfHeight = pdf.internal.pageSize.getHeight()
       const bgHex = '#ffffff'
+      const margin = 24
 
-      const captureAndAddTable = async () => {
-        const el = document.getElementById('roster-export-combined')
-        if (!el) return
-        const pixelRatio = 2
-        const imgData = await toPng(el, { pixelRatio, backgroundColor: bgHex, cacheBust: true })
-        const elRect = el.getBoundingClientRect()
-        const cssWidth = elRect.width || el.scrollWidth || 900
-        const cssHeight = elRect.height || el.scrollHeight
-        const pageMaxCssHeight = (pdfHeight * cssWidth) / pdfWidth
-        if (cssHeight <= pageMaxCssHeight) {
-          pdf.setFillColor(bgHex)
-          pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
-          const imgHeight = (cssHeight * pdfWidth) / cssWidth
-          pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, imgHeight)
-          return
-        }
-        const rowElements = Array.from(el.querySelectorAll('tbody tr'))
+      const loadImage = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => {
+        const img = new Image()
+        img.onload = () => resolve(img)
+        img.onerror = reject
+        img.src = src
+      })
+
+      // Capture school header once; reuse on every page for branding.
+      const headerEl = document.getElementById('roster-export-header')!
+      const headerImg = await toPng(headerEl, { pixelRatio: 2, backgroundColor: bgHex, cacheBust: true })
+      const headerRect = headerEl.getBoundingClientRect()
+      const headerCssW = headerRect.width || headerEl.scrollWidth || 900
+      const headerCssH = headerRect.height || headerEl.scrollHeight
+      const headerPdfH = (headerCssH * pdfWidth) / headerCssW
+
+      if (exportMode === 'combined') {
+        const tableEl = document.getElementById('roster-export-combined')!
+        const tableImg = await toPng(tableEl, { pixelRatio: 2, backgroundColor: bgHex, cacheBust: true })
+        const tableRect = tableEl.getBoundingClientRect()
+        const cssWidth = tableRect.width || tableEl.scrollWidth || 900
+        const cssHeight = tableRect.height || tableEl.scrollHeight
+        const loadedImg = await loadImage(tableImg)
+        const scaleY = loadedImg.naturalHeight / cssHeight
+
+        const availPdfH = pdfHeight - headerPdfH - margin * 2 - 8
+        const pageMaxCssH = (availPdfH * cssWidth) / pdfWidth
+
+        const rowElements = Array.from(tableEl.querySelectorAll('tbody tr'))
         const rowBounds = rowElements.map((tr) => {
           const r = tr.getBoundingClientRect()
-          return { top: r.top - elRect.top, bottom: r.bottom - elRect.top }
+          return { top: r.top - tableRect.top, bottom: r.bottom - tableRect.top }
         })
         const slices: Array<{ startY: number; endY: number }> = []
         let sliceStart = 0
         while (sliceStart < cssHeight - 1) {
-          const maxEnd = sliceStart + pageMaxCssHeight
+          const maxEnd = sliceStart + pageMaxCssH
           if (maxEnd >= cssHeight) {
             slices.push({ startY: sliceStart, endY: cssHeight })
             break
@@ -526,59 +537,78 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
           slices.push({ startY: sliceStart, endY: safeEnd })
           sliceStart = safeEnd
         }
-        const loadedImg = await new Promise<HTMLImageElement>((resolve, reject) => {
-          const img = new Image()
-          img.onload = () => resolve(img)
-          img.onerror = reject
-          img.src = imgData
-        })
-        const scaleY = loadedImg.naturalHeight / cssHeight
+
         for (let idx = 0; idx < slices.length; idx++) {
+          if (idx > 0) pdf.addPage()
+          pdf.setFillColor(bgHex)
+          pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
+          pdf.addImage(headerImg, 'PNG', 0, margin, pdfWidth, headerPdfH)
           const { startY, endY } = slices[idx]
-          const sliceCssHeight = endY - startY
-          if (sliceCssHeight <= 0) continue
+          const sliceCssH = endY - startY
+          if (sliceCssH <= 0) continue
           const srcY = Math.round(startY * scaleY)
-          const srcH = Math.min(loadedImg.naturalHeight - srcY, Math.max(1, Math.round(sliceCssHeight * scaleY)))
+          const srcH = Math.min(loadedImg.naturalHeight - srcY, Math.max(1, Math.round(sliceCssH * scaleY)))
           const sliceCanvas = document.createElement('canvas')
           sliceCanvas.width = loadedImg.naturalWidth
           sliceCanvas.height = srcH
           const ctx = sliceCanvas.getContext('2d')
-          if (!ctx) continue
-          ctx.fillStyle = bgHex
-          ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height)
-          ctx.drawImage(loadedImg, 0, srcY, loadedImg.naturalWidth, srcH, 0, 0, loadedImg.naturalWidth, srcH)
-          if (idx > 0) pdf.addPage()
-          pdf.setFillColor(bgHex)
-          pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
-          const pdfSliceHeight = (sliceCssHeight * pdfWidth) / cssWidth
-          pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', 0, 0, pdfWidth, pdfSliceHeight)
+          if (ctx) {
+            ctx.fillStyle = bgHex
+            ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height)
+            ctx.drawImage(loadedImg, 0, srcY, loadedImg.naturalWidth, srcH, 0, 0, loadedImg.naturalWidth, srcH)
+          }
+          const pdfSliceH = (sliceCssH * pdfWidth) / cssWidth
+          pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', 0, margin + headerPdfH + 8, pdfWidth, pdfSliceH)
         }
-      }
-
-      if (exportMode === 'combined') {
-        pdf.setFillColor(bgHex)
-        pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
-        await captureAndAddTable()
       } else {
+        // Capture the whole report container once, then crop each student card.
+        const containerEl = exportReportRef.current!
+        const containerImg = await toPng(containerEl, { pixelRatio: 2, backgroundColor: bgHex, cacheBust: true })
+        const containerRect = containerEl.getBoundingClientRect()
+        const containerCssW = containerRect.width || containerEl.scrollWidth || 900
+        const containerCssH = containerRect.height || containerEl.scrollHeight
+        const loadedContainer = await loadImage(containerImg)
+        const scaleX = loadedContainer.naturalWidth / containerCssW
+        const scaleY = loadedContainer.naturalHeight / containerCssH
+
         for (let i = 0; i < list.length; i++) {
           if (i > 0) pdf.addPage()
-          const el = document.getElementById(`roster-card-${i}`)
-          if (!el) continue
-          const imgData = await toPng(el, { pixelRatio: 2, backgroundColor: bgHex, cacheBust: true })
-          const elRect = el.getBoundingClientRect()
-          const cssWidth = elRect.width || el.scrollWidth || 400
-          const cssHeight = elRect.height || el.scrollHeight
-          const imgHeight = (cssHeight * pdfWidth) / cssWidth
           pdf.setFillColor(bgHex)
           pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
-          if (imgHeight <= pdfHeight) {
-            pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, imgHeight)
-          } else {
-            const scale = pdfHeight / imgHeight
-            const w = pdfWidth * scale
-            const x = (pdfWidth - w) / 2
-            pdf.addImage(imgData, 'PNG', x, 0, w, pdfHeight)
+          pdf.addImage(headerImg, 'PNG', 0, margin, pdfWidth, headerPdfH)
+
+          const cardEl = document.getElementById(`roster-card-${i}`)
+          if (!cardEl) continue
+          const cardRect = cardEl.getBoundingClientRect()
+          const relLeft = cardRect.left - containerRect.left
+          const relTop = cardRect.top - containerRect.top
+          const relW = cardRect.width
+          const relH = cardRect.height
+          const srcX = Math.round(relLeft * scaleX)
+          const srcY = Math.round(relTop * scaleY)
+          const srcW = Math.max(1, Math.round(relW * scaleX))
+          const srcH = Math.max(1, Math.round(relH * scaleY))
+          const cropCanvas = document.createElement('canvas')
+          cropCanvas.width = srcW
+          cropCanvas.height = srcH
+          const ctx = cropCanvas.getContext('2d')
+          if (ctx) {
+            ctx.fillStyle = bgHex
+            ctx.fillRect(0, 0, srcW, srcH)
+            ctx.drawImage(loadedContainer, srcX, srcY, srcW, srcH, 0, 0, srcW, srcH)
           }
+          const cardPdfW = pdfWidth
+          const cardPdfH = (relH * pdfWidth) / relW
+          const availH = pdfHeight - headerPdfH - margin * 2 - 8
+          let finalW = cardPdfW
+          let finalH = cardPdfH
+          if (finalH > availH) {
+            const s = availH / finalH
+            finalW = cardPdfW * s
+            finalH = availH
+          }
+          const x = (pdfWidth - finalW) / 2
+          pdf.addImage(cropCanvas.toDataURL('image/png'), 'PNG', x, margin + headerPdfH + 8, finalW, finalH)
         }
       }
 
@@ -1521,7 +1551,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
           ref={exportReportRef}
           style={{ position: 'fixed', left: '-10000px', top: 0, width: 900, background: '#ffffff', padding: 24, fontFamily: 'Inter, sans-serif' }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, borderBottom: '2px solid #cbd5e1', paddingBottom: 12, marginBottom: 16 }}>
+          <div id="roster-export-header" style={{ display: 'flex', alignItems: 'center', gap: 12, borderBottom: '2px solid #cbd5e1', paddingBottom: 12, marginBottom: 16 }}>
             {school?.logoUrl && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={school.logoUrl} alt="logo" crossOrigin="anonymous" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} style={{ height: 56, width: 56, objectFit: 'contain' }} />
@@ -1570,14 +1600,14 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
               <div
                 key={s.id}
                 id={`roster-card-${idx}`}
-                style={{ border: '1px solid #cbd5e1', borderRadius: 8, padding: 16, marginBottom: 16 }}
+                style={{ border: '1px solid #cbd5e1', borderRadius: 8, padding: 16, marginBottom: 16, background: '#ffffff' }}
               >
-                <div style={{ fontSize: 18, fontWeight: 700, color: '#1e293b', marginBottom: 8 }}>{s.name}</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 16px', fontSize: 12 }}>
+                <div style={{ fontSize: 16, fontWeight: 700, color: '#1e293b', marginBottom: 10, paddingBottom: 6, borderBottom: '1px solid #cbd5e1' }}>{s.name}</div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', border: '1px solid #cbd5e1', borderRadius: 4, overflow: 'hidden' }}>
                   {exportReportFields.map(k => (
-                    <div key={k} style={{ display: 'flex', gap: 6 }}>
-                      <span style={{ fontWeight: 600, color: '#64748b', fontSize: 10, textTransform: 'uppercase' }}>{EXPORT_FIELDS.find(f => f.key === k)?.label || k}:</span>
-                      <span style={{ color: '#1e293b' }}>
+                    <div key={k} style={{ padding: '6px 8px', borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}>
+                      <div style={{ fontSize: 9, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: 2 }}>{EXPORT_FIELDS.find(f => f.key === k)?.label || k}</div>
+                      <div style={{ fontSize: 12, color: '#1e293b' }}>
                         {(() => {
                           const v = (s as any)[k]
                           if (v == null) return '-'
@@ -1587,7 +1617,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
                           if (k === 'class') return (s as any).class?.name || String(v)
                           return String(v)
                         })()}
-                      </span>
+                      </div>
                     </div>
                   ))}
                 </div>
