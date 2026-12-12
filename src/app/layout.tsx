@@ -51,6 +51,7 @@ export default async function RootLayout({
   const session = await auth();
   let avatarUrl: string | null = null;
   let schoolBranding: SchoolNavbarBranding | null = null;
+  let disabledFeatures: string[] = [];
 
   const role = session?.user?.role;
   const schoolId =
@@ -76,7 +77,7 @@ export default async function RootLayout({
     async (sid: string) => {
       const s = await prisma.school.findUnique({
         where: { id: sid },
-        select: { name: true, logoUrl: true, primaryColor: true, secondaryColor: true },
+        select: { name: true, logoUrl: true, primaryColor: true, secondaryColor: true, disabledFeatures: true },
       }).catch(() => null);
       return s;
     },
@@ -97,6 +98,11 @@ export default async function RootLayout({
         primaryColor: s.primaryColor,
         secondaryColor: s.secondaryColor,
       };
+      try {
+        disabledFeatures = s.disabledFeatures ? JSON.parse(s.disabledFeatures) : [];
+      } catch {
+        disabledFeatures = [];
+      }
       if (role === "school") {
         avatarUrl = s.logoUrl || null;
       }
@@ -137,7 +143,7 @@ export default async function RootLayout({
           <style id="school-whitelabel-theme" dangerouslySetInnerHTML={{ __html: themeOverrideCss }} />
         )}
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <Navbar session={session} avatarUrl={avatarUrl} schoolBranding={schoolBranding} />
+          <Navbar session={session} avatarUrl={avatarUrl} schoolBranding={schoolBranding} disabledFeatures={disabledFeatures} />
           {children}
           <Toaster theme="system" />
           <Analytics />

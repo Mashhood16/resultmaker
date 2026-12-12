@@ -261,7 +261,7 @@ export function TermResultWizard({ role }: { role?: string }) {
 
               {subjectsRequired.length > 0 && (
                 <div className="space-y-4 pt-4 border-t border-border">
-                  <div className="flex justify-between items-center">
+                  <div className="flex flex-wrap justify-between items-center gap-2">
                     <Label className="text-muted-foreground font-semibold uppercase tracking-wider text-xs">Total Marks Per Subject</Label>
                     <Dialog open={isAddSubjectOpen} onOpenChange={setIsAddSubjectOpen}>
                       <DialogTrigger className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-primary/50 text-primary hover:bg-primary/20 h-8 px-3">
@@ -415,7 +415,7 @@ export function TermResultWizard({ role }: { role?: string }) {
 
                       return (
                         <div key={subject} className={`p-4 rounded-xl border transition-all ${isUploaded ? 'bg-primary/5 border-primary/20' : 'bg-card border-border'}`}>
-                          <div className="flex justify-between items-center mb-4">
+                          <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
                             <div className="flex items-center gap-2 font-semibold text-foreground">
                               <BookOpen className="w-4 h-4 text-primary" />
                               {subject}
@@ -567,7 +567,7 @@ export function TermResultWizard({ role }: { role?: string }) {
           )}
         </CardContent>
 
-        <CardFooter className="px-8 py-6 border-t border-border bg-background/20 flex justify-between">
+        <CardFooter className="px-8 py-6 border-t border-border bg-background/20 flex flex-wrap justify-between gap-2">
           <Button 
             variant="ghost" 
             onClick={resetWizard}

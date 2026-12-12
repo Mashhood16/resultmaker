@@ -38,10 +38,12 @@ export function Navbar({
   session,
   avatarUrl = null,
   schoolBranding = null,
+  disabledFeatures = [],
 }: {
   session: Session | null
   avatarUrl?: string | null
   schoolBranding?: SchoolNavbarBranding | null
+  disabledFeatures?: string[]
 }) {
   const pathname = usePathname()
   const router = useRouter()
@@ -143,18 +145,24 @@ export function Navbar({
                     <span>Dashboard</span>
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem onClick={() => router.push('/dashboard/materials')} className="flex items-center gap-2 cursor-pointer">
-                  <BookOpen className="w-4 h-4 text-sky-400" />
-                  <span>Study Materials</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => router.push('/dashboard/templates')} className="flex items-center gap-2 cursor-pointer">
-                  <MessageSquareCode className="w-4 h-4 text-emerald-400" />
-                  <span>Message Templates</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => router.push('/dashboard/users')} className="flex items-center gap-2 cursor-pointer">
-                  <Settings className="w-4 h-4 text-amber-400" />
-                  <span>Manage Users</span>
-                </DropdownMenuItem>
+                {!disabledFeatures.includes('materials') && (
+                  <DropdownMenuItem onClick={() => router.push('/dashboard/materials')} className="flex items-center gap-2 cursor-pointer">
+                    <BookOpen className="w-4 h-4 text-sky-400" />
+                    <span>Study Materials</span>
+                  </DropdownMenuItem>
+                )}
+                {!disabledFeatures.includes('templates') && (
+                  <DropdownMenuItem onClick={() => router.push('/dashboard/templates')} className="flex items-center gap-2 cursor-pointer">
+                    <MessageSquareCode className="w-4 h-4 text-emerald-400" />
+                    <span>Message Templates</span>
+                  </DropdownMenuItem>
+                )}
+                {!disabledFeatures.includes('users') && (
+                  <DropdownMenuItem onClick={() => router.push('/dashboard/users')} className="flex items-center gap-2 cursor-pointer">
+                    <Settings className="w-4 h-4 text-amber-400" />
+                    <span>Manage Users</span>
+                  </DropdownMenuItem>
+                )}
                 {role === 'school' && (
                   <DropdownMenuItem onClick={() => router.push('/dashboard/settings')} className="flex items-center gap-2 cursor-pointer">
                     <Building2 className="w-4 h-4 text-indigo-400" />

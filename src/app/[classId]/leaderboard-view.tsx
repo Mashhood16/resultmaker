@@ -602,9 +602,9 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
       {/* Leaderboard Table */}
       <Card className="bg-card border-border max-w-6xl mx-auto overflow-hidden shadow-2xl backdrop-blur-2xl rounded-3xl">
         <CardContent className="p-0">
-          <div className="p-6 border-b border-border bg-background/20 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+          <div className="p-6 border-b border-border bg-background/20 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 flex-wrap">
 
-            <div className="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-3 min-w-0">
               <div className="flex-1 max-w-md relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                   <Search className="w-5 h-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
@@ -648,9 +648,13 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                 </Select>
               )}
 
-              {/* Monthly / Yearly Export Buttons */}
-              {availableMonths.length > 0 && (
-                <div className="flex flex-wrap gap-2 shrink-0 ml-auto">
+          </div>
+
+          {/* Action buttons group */}
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 shrink-0 w-full sm:w-auto">
+            {/* Monthly / Yearly Export Buttons */}
+            {availableMonths.length > 0 && (
+              <div className="flex flex-wrap gap-2">
                   {selectedMonthFilter !== 'all' && !isOverallView && top3Students.length > 0 && (
                     <MonthlyCertificate 
                       monthName={selectedMonthFilter} 
@@ -688,17 +692,15 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                   />
                 </div>
               )}
-            </div>
-            
+
             {selectedStudents.size > 0 && (
-              <div className="flex gap-2">
-                <Button onClick={openReportModal} disabled={isExporting} className="bg-emerald-600 hover:bg-primary text-foreground rounded-xl shadow-lg shadow-primary/20 disabled:opacity-50">
-                  <Printer className="w-4 h-4 mr-2" />
-                  {isExporting ? 'Generating...' : `Export Report`}
-                </Button>
-              </div>
+              <Button onClick={openReportModal} disabled={isExporting} className="bg-emerald-600 hover:bg-primary text-foreground rounded-xl shadow-lg shadow-primary/20 disabled:opacity-50 w-full sm:w-auto">
+                <Printer className="w-4 h-4 mr-2" />
+                {isExporting ? 'Generating...' : `Export Report`}
+              </Button>
             )}
           </div>
+        </div>
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>

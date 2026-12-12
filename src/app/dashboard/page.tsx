@@ -162,7 +162,7 @@ export default async function DashboardOverview() {
           </Link>
         </div>
       ) : (
-        <div className="mb-6 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-2.5 flex items-center justify-between gap-3">
+        <div className="mb-6 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs font-medium text-emerald-400">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>All queued WhatsApp messages are sent (0 pending or failed).</span>

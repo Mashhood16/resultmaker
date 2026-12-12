@@ -81,7 +81,7 @@ export function UploadContactsForm({ classes }: { classes: { id: string, name: s
             </div>
             
             <div>
-              <div className="flex justify-between items-end mb-2 mt-6">
+              <div className="flex flex-wrap justify-between items-end gap-2 mb-2 mt-6">
                 <Label className="text-muted-foreground font-semibold text-xs uppercase tracking-wider">Spreadsheet File</Label>
                 <DownloadTemplateModal 
                   actionType="contacts"

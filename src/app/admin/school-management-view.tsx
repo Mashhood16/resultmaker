@@ -363,7 +363,7 @@ export function SchoolManagementView({ initialSchools }: { initialSchools: Admin
       {featuresSchool && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="bg-card border border-border rounded-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
-            <div className="p-4 border-b border-border flex items-center justify-between">
+            <div className="p-4 border-b border-border flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-semibold text-foreground">Feature Access — {featuresSchool.name}</h3>
               <button onClick={() => setFeaturesSchool(null)} className="text-muted-foreground hover:text-foreground">✕</button>
             </div>

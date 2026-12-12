@@ -207,7 +207,7 @@ export function SchoolSettingsForm({
     <div className="space-y-8">
       {/* Branding & WhatsApp Sender Settings */}
       <form onSubmit={handleSave} className="bg-card/70 border border-border rounded-2xl p-6 space-y-6">
-        <div className="flex items-center justify-between gap-4 border-b border-border pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
           <div className="flex items-center gap-2.5">
             <Building2 className="w-5 h-5 text-indigo-400" />
             <div>
@@ -580,7 +580,7 @@ export function SchoolSettingsForm({
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <span className="text-xs text-muted-foreground">
               Submitting for <strong className="text-foreground">{BILLING_PLANS.find((p) => p.id === selectedPlan)?.name}</strong> ({BILLING_PLANS.find((p) => p.id === selectedPlan)?.priceLabel})
             </span>

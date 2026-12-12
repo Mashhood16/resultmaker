@@ -32,7 +32,7 @@ export function ClassesView({ classes }: { classes: ClassData[] }) {
               {/* Border highlight */}
               <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-700" />
               
-              <CardHeader className="relative z-10 pb-2 flex flex-row items-center justify-between space-y-0">
+              <CardHeader className="relative z-10 pb-2 flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
                 <CardTitle className="text-4xl font-black text-foreground group-hover:text-primary transition-all duration-500 flex items-center gap-3">
                   <BookOpen className="w-8 h-8 text-muted-foreground group-hover:text-primary transition-colors duration-500" />
                   {c.name}

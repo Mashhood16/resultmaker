@@ -75,7 +75,7 @@ export function TestManagementView() {
         ) : (
           <div className="grid gap-4">
             {tests.map((t) => (
-              <div key={t.id} className="flex justify-between items-center bg-background/40 p-4 rounded-xl border border-border hover:border-border transition-colors group">
+              <div key={t.id} className="flex flex-wrap justify-between items-center gap-2 bg-background/40 p-4 rounded-xl border border-border hover:border-border transition-colors group">
                 <div>
                   <div className="font-bold text-lg text-foreground">{t.testName}</div>
                   <div className="text-sm text-muted-foreground font-medium mt-1">

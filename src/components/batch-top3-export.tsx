@@ -182,7 +182,7 @@ export function BatchTop3Export({ monthNames, className, subjectName, initialDat
     <>
       <Button
         variant="outline"
-        className="bg-indigo-600/10 text-indigo-400 border-indigo-500/30 hover:bg-indigo-600/20 shadow-sm whitespace-nowrap"
+        className="bg-indigo-600/10 text-indigo-400 border-indigo-500/30 hover:bg-indigo-600/20 shadow-sm whitespace-nowrap w-full sm:w-auto"
         onClick={() => setIsOpen(true)}
       >
         <Download className="w-4 h-4 mr-2" />

@@ -695,7 +695,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
       {editingStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in">
           <Card className="w-full max-w-md bg-card border-border shadow-2xl">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-4">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
               <CardTitle className="text-foreground text-lg">Edit Student</CardTitle>
               <Button variant="ghost" size="icon" onClick={() => setEditingStudent(null)} className="h-8 w-8 text-muted-foreground hover:text-foreground">
                 <X className="h-4 w-4" />
@@ -772,7 +772,7 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
       {isPromoteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in">
           <Card className="w-full max-w-sm bg-card border-border shadow-2xl">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-4">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
               <CardTitle className="text-foreground text-lg">Bulk Move Class</CardTitle>
               <Button variant="ghost" size="icon" onClick={() => setIsPromoteModalOpen(false)} className="h-8 w-8 text-muted-foreground hover:text-foreground">
                 <X className="h-4 w-4" />

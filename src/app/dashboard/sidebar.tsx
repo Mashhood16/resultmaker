@@ -57,7 +57,6 @@ const navItems: NavItem[] = [
   { name: "Branches", href: "/dashboard/branches", icon: Building2, roles: ["admin", "school"], group: "Settings", feature: "branches" },
   { name: "Class Settings", href: "/dashboard/class-settings", icon: Settings2, roles: ["admin", "school"], group: "Settings", feature: "class_settings" },
   { name: "Templates", href: "/dashboard/templates", icon: FileText, roles: ["admin", "school", "teacher"], group: "Settings", feature: "templates" },
-  { name: "Analytics", href: "/dashboard/analytics", icon: BarChart3, roles: ["admin", "school", "teacher"], group: "Settings", feature: "analytics" },
 ];
 
 const GROUP_ORDER = ["Main", "Academics", "People", "Content", "Finance", "Settings"];
