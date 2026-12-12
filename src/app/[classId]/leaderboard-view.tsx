@@ -619,10 +619,12 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
 
               {/* Month Filter */}
               {availableMonths.length > 0 && (
-                <Select value={selectedMonthFilter} onValueChange={(v) => setSelectedMonthFilter(v ?? '')}>
-                  <SelectTrigger className="w-full sm:w-[180px] h-11 bg-card/80 border-border rounded-xl">
-                    <SelectValue placeholder="All Time" />
-                  </SelectTrigger>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Month</label>
+                  <Select value={selectedMonthFilter} onValueChange={(v) => setSelectedMonthFilter(v ?? '')}>
+                    <SelectTrigger className="w-full sm:w-[180px] h-11 bg-card/80 border-border rounded-xl">
+                      <SelectValue placeholder="All Time" />
+                    </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Time</SelectItem>
                     {availableMonths.map(m => (
@@ -630,15 +632,18 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                     ))}
                   </SelectContent>
                 </Select>
+                </div>
               )}
 
 
               {/* Test / Date Dropdown Filter */}
               {(allClassTests && allClassTests.length > 0 ? allClassTests : uniqueTests).length > 0 && (
-                <Select value={selectedTestFilter} onValueChange={(v) => setSelectedTestFilter(v ?? '')}>
-                  <SelectTrigger className="w-full sm:w-[180px] h-11 bg-card/80 border-border rounded-xl">
-                    <SelectValue placeholder={isCopies ? "All Dates" : "All Tests"} />
-                  </SelectTrigger>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{isCopies ? 'Date' : 'Test'}</label>
+                  <Select value={selectedTestFilter} onValueChange={(v) => setSelectedTestFilter(v ?? '')}>
+                    <SelectTrigger className="w-full sm:w-[180px] h-11 bg-card/80 border-border rounded-xl">
+                      <SelectValue placeholder={isCopies ? "All Dates" : "All Tests"} />
+                    </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">{isCopies ? "All Dates" : "All Tests"}</SelectItem>
                     {(allClassTests && allClassTests.length > 0 ? allClassTests : uniqueTests).map(test => (
@@ -646,6 +651,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                     ))}
                   </SelectContent>
                 </Select>
+                </div>
               )}
 
           </div>

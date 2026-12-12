@@ -408,7 +408,8 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             />
           </div>
           
-          <div className="w-40">
+          <div className="w-40 space-y-1">
+            <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Class</label>
             <Select value={filterClass} onValueChange={(v) => setFilterClass(v ?? '')}>
               <SelectTrigger className="bg-background border-border text-foreground" aria-label="Filter by class">
                 <SelectValue placeholder="All Classes" />
@@ -422,7 +423,8 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
             </Select>
           </div>
 
-          <div className="w-36">
+          <div className="w-36 space-y-1">
+            <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Group</label>
             <Select value={filterGroup} onValueChange={(v) => setFilterGroup(v as any)}>
               <SelectTrigger className="bg-background border-border text-foreground" aria-label="Filter by group">
                 <SelectValue placeholder="All Groups" />
@@ -462,12 +464,15 @@ export function StudentRosterView({ initialStudents, role }: { initialStudents: 
         </div>
 
         <div className="flex flex-row flex-wrap gap-3 w-full md:w-auto items-center">
-          <Input 
-            placeholder="Class (e.g., Class 6)" 
-            value={selectedClass}
-            onChange={(e) => setSelectedClass(e.target.value)}
-            className="bg-background border-border text-foreground w-full sm:w-40"
-          />
+          <div className="space-y-1">
+            <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Class name</label>
+            <Input 
+              placeholder="Class (e.g., Class 6)" 
+              value={selectedClass}
+              onChange={(e) => setSelectedClass(e.target.value)}
+              className="bg-background border-border text-foreground w-full sm:w-40"
+            />
+          </div>
           <input
             type="file"
             accept=".xlsx, .xls, .csv"
