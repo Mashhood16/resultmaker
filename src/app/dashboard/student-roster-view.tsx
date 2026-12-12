@@ -545,7 +545,7 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
         }
       }
 
-      if (exportReportMode === 'combined') {
+      if (exportMode === 'combined') {
         pdf.setFillColor(bgHex)
         pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
         await captureAndAddTable()
@@ -1369,19 +1369,19 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
             <div className="space-y-1">
               <Label className="text-xs font-semibold uppercase text-muted-foreground">Mode</Label>
               <div className="flex gap-2">
-                <Button type="button" size="sm" variant={exportMode === 'combined' ? 'default' : 'outline'} onClick={() => { setExportMode('combined'); setExportPreset('basic'); setExportFields([...BASIC_EXPORT_KEYS]) }}>Combined (table)</Button>
-                <Button type="button" size="sm" variant={exportMode === 'detailed' ? 'default' : 'outline'} onClick={() => { setExportMode('detailed'); setExportPreset('all'); setExportFields(EXPORT_FIELDS.map(f => f.key)) }}>One per page (detailed)</Button>
+                <button type="button" ref={(el) => { if (el) el.onclick = () => { setExportMode('combined'); setExportPreset('basic'); setExportFields([...BASIC_EXPORT_KEYS]) } }} className={`px-3 py-1.5 rounded text-sm ${exportMode === 'combined' ? 'bg-primary text-primary-foreground' : 'border border-border bg-background text-foreground'}`}>Combined (table)</button>
+                <button type="button" ref={(el) => { if (el) el.onclick = () => { setExportMode('detailed'); setExportPreset('all'); setExportFields(EXPORT_FIELDS.map(f => f.key)) } }} className={`px-3 py-1.5 rounded text-sm ${exportMode === 'detailed' ? 'bg-primary text-primary-foreground' : 'border border-border bg-background text-foreground'}`}>One per page (detailed)</button>
               </div>
             </div>
             <div className="space-y-1">
               <Label className="text-xs font-semibold uppercase text-muted-foreground">Fields</Label>
               <div className="flex gap-2 mb-2">
                 {exportMode === 'combined' ? (
-                  <Button type="button" size="sm" variant={exportPreset === 'basic' ? 'default' : 'outline'} onClick={() => { setExportPreset('basic'); setExportFields([...BASIC_EXPORT_KEYS]) }}>Basic</Button>
+                  <button type="button" ref={(el) => { if (el) el.onclick = () => { setExportPreset('basic'); setExportFields([...BASIC_EXPORT_KEYS]) } }} className={`px-3 py-1.5 rounded text-sm ${exportPreset === 'basic' ? 'bg-primary text-primary-foreground' : 'border border-border bg-background text-foreground'}`}>Basic</button>
                 ) : (
-                  <Button type="button" size="sm" variant={exportPreset === 'all' ? 'default' : 'outline'} onClick={() => { setExportPreset('all'); setExportFields(EXPORT_FIELDS.map(f => f.key)) }}>All details</Button>
+                  <button type="button" ref={(el) => { if (el) el.onclick = () => { setExportPreset('all'); setExportFields(EXPORT_FIELDS.map(f => f.key)) } }} className={`px-3 py-1.5 rounded text-sm ${exportPreset === 'all' ? 'bg-primary text-primary-foreground' : 'border border-border bg-background text-foreground'}`}>All details</button>
                 )}
-                <Button type="button" size="sm" variant={exportPreset === 'custom' ? 'default' : 'outline'} onClick={() => setExportPreset('custom')}>Custom</Button>
+                <button type="button" ref={(el) => { if (el) el.onclick = () => setExportPreset('custom') }} className={`px-3 py-1.5 rounded text-sm ${exportPreset === 'custom' ? 'bg-primary text-primary-foreground' : 'border border-border bg-background text-foreground'}`}>Custom</button>
               </div>
               {exportPreset === 'custom' && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-1 max-h-48 overflow-y-auto border border-border rounded p-2">
