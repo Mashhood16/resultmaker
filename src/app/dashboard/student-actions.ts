@@ -1230,7 +1230,48 @@ export async function bulkUpdateRollNumbersAction(className: string, updates: { 
       return { success: false, error: 'One or more students were not found in this class.' }
     }
 
+    // Validate that no two updates share the same non-empty roll number.
+    const seenRolls = new Set<string>()
+    for (const u of updates) {
+      const rn = typeof u.rollNumber === 'string' ? u.rollNumber.trim() : ''
+      if (!rn) continue
+      if (seenRolls.has(rn)) {
+        return { success: false, error: `Duplicate roll number "${rn}" in the edited list.` }
+      }
+      seenRolls.add(rn)
+    }
+
+    // Validate that a new roll number is not already used by a student in this
+    // class who is not part of this update (and therefore keeps that roll number).
+    const classStudents = await prisma.student.findMany({
+      where: { classId: targetClass.id },
+      select: { id: true, rollNumber: true }
+    })
+    const updatingIds = new Set(studentIds)
+    for (const u of updates) {
+      const rn = typeof u.rollNumber === 'string' ? u.rollNumber.trim() : ''
+      if (!rn) continue
+      const conflict = classStudents.find(
+        s => s.id !== u.studentId && !updatingIds.has(s.id) && (s.rollNumber || '').trim() === rn
+      )
+      if (conflict) {
+        return { success: false, error: `Roll number "${rn}" is already used by another student in this class.` }
+      }
+    }
+
     await prisma.$transaction(async (tx) => {
+      const now = Date.now()
+      // Phase 1: move every updated student to a unique temporary roll number.
+      // This avoids unique-constraint violations when roll numbers are swapped
+      // or reordered within the same class.
+      for (let i = 0; i < updates.length; i++) {
+        await tx.student.update({
+          where: { id: updates[i].studentId },
+          data: { rollNumber: `__TMP_BULKROLL_${now}_${i}_${updates[i].studentId}` }
+        })
+      }
+
+      // Phase 2: write the final roll numbers.
       for (const u of updates) {
         const rn = typeof u.rollNumber === 'string' ? u.rollNumber.trim() : ''
         await tx.student.update({
