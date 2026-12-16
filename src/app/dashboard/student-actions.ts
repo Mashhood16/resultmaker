@@ -1197,6 +1197,57 @@ export async function uploadContactsAction(formData: FormData, className: string
   }
 }
 
+export async function bulkUpdateRollNumbersAction(className: string, updates: { studentId: string; rollNumber: string }[]) {
+  try {
+    if (!className || typeof className !== 'string' || className.trim().length === 0 || className.length > 100) {
+      return { success: false, error: 'Invalid class name.' }
+    }
+    if (!Array.isArray(updates) || updates.length === 0 || updates.length > 1000) {
+      return { success: false, error: 'Please provide between 1 and 1000 roll number updates.' }
+    }
+
+    const authRes = await requireSchoolOrTeacherAccess(className.trim())
+    const schoolId = authRes.schoolId as string
+
+    const targetClass = await prisma.class.findUnique({
+      where: { name_schoolId: { name: className.trim(), schoolId: schoolId as string } }
+    })
+    if (!targetClass) {
+      return { success: false, error: 'Class not found.' }
+    }
+    if (authRes.isTeacher) {
+      if (!authRes.classIds.includes(targetClass.id)) {
+        return { success: false, error: 'Forbidden: You cannot edit roll numbers for a class you are not assigned to.' }
+      }
+    }
+
+    const studentIds = updates.map(u => u.studentId)
+    const students = await prisma.student.findMany({
+      where: { id: { in: studentIds }, classId: targetClass.id },
+      select: { id: true }
+    })
+    if (students.length !== updates.length) {
+      return { success: false, error: 'One or more students were not found in this class.' }
+    }
+
+    await prisma.$transaction(async (tx) => {
+      for (const u of updates) {
+        const rn = typeof u.rollNumber === 'string' ? u.rollNumber.trim() : ''
+        await tx.student.update({
+          where: { id: u.studentId },
+          data: { rollNumber: rn || null }
+        })
+      }
+    })
+
+    revalidatePath('/dashboard')
+    return { success: true, message: `Successfully updated roll numbers for ${updates.length} students.` }
+  } catch (e: any) {
+    console.error('Bulk update roll numbers error:', e)
+    return { success: false, error: e.message || 'Failed to update roll numbers.' }
+  }
+}
+
 export async function appendStudentToClassAction(className: string, data: {
   name: string
   rollNumber?: string

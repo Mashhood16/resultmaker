@@ -9,8 +9,8 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Label } from '@/components/ui/label'
-import { UploadCloud, Trash2, Search, Loader2, Users, Pencil, Layers, X, Eye, EyeOff, Download, ListOrdered, Info, FileText } from 'lucide-react'
-import { uploadStudentRosterAction, deleteStudentAction, editStudentAction, bulkMoveStudentsAction, toggleStudentVisibilityAction, bulkToggleVisibilityAction, setStudentStudyGroupAction, bulkSetStudyGroupAction, deleteAllStudentsInClassAction, uploadSpecificClassRosterAction, renumberClassAction, appendStudentToClassAction } from './student-actions'
+import { UploadCloud, Trash2, Search, Loader2, Users, Pencil, Layers, X, Eye, EyeOff, Download, ListOrdered, Info, FileText, Hash } from 'lucide-react'
+import { uploadStudentRosterAction, deleteStudentAction, editStudentAction, bulkMoveStudentsAction, toggleStudentVisibilityAction, bulkToggleVisibilityAction, setStudentStudyGroupAction, bulkSetStudyGroupAction, deleteAllStudentsInClassAction, uploadSpecificClassRosterAction, renumberClassAction, appendStudentToClassAction, bulkUpdateRollNumbersAction } from './student-actions'
 import { toast } from 'sonner'
 import { Student, Class } from '@prisma/client'
 import * as xlsx from 'xlsx'
@@ -57,6 +57,9 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
   const [isSavingEdit, setIsSavingEdit] = useState(false)
   const [isDeletingAll, setIsDeletingAll] = useState(false)
   const [isRenumbering, setIsRenumbering] = useState(false)
+  const [isBulkRollOpen, setIsBulkRollOpen] = useState(false)
+  const [isSavingBulkRolls, setIsSavingBulkRolls] = useState(false)
+  const [bulkRollEntries, setBulkRollEntries] = useState<{ id: string; name: string; rollNumber: string }[]>([])
   
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -308,6 +311,35 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
       toast.error(e?.message || 'Failed to renumber class')
     } finally {
       setIsRenumbering(false)
+    }
+  }
+
+  function openBulkRollEdit() {
+    const list = students
+      .filter(s => s.class.name === filterClass)
+      .sort((a, b) => compareRollNumbers(a.rollNumber, b.rollNumber, a.name, b.name))
+      .map(s => ({ id: s.id, name: s.name, rollNumber: s.rollNumber || '' }))
+    setBulkRollEntries(list)
+    setIsBulkRollOpen(true)
+  }
+
+  async function handleSaveBulkRolls() {
+    if (bulkRollEntries.length === 0) return
+    setIsSavingBulkRolls(true)
+    try {
+      const updates = bulkRollEntries.map(e => ({ studentId: e.id, rollNumber: e.rollNumber }))
+      const res = await bulkUpdateRollNumbersAction(filterClass, updates)
+      if (res.success) {
+        toast.success(res.message)
+        setIsBulkRollOpen(false)
+        window.location.reload()
+      } else {
+        toast.error(res.error)
+      }
+    } catch (e) {
+      toast.error('Failed to update roll numbers')
+    } finally {
+      setIsSavingBulkRolls(false)
     }
   }
 
@@ -751,6 +783,16 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
           </div>
           {filterClass !== 'all' && (
             <div className="flex items-end gap-2 col-span-2 sm:col-span-2">
+              <Button
+                variant="outline"
+                onClick={openBulkRollEdit}
+                disabled={isRenumbering || isDeletingAll}
+                className="h-10 border-primary/40 text-primary hover:bg-primary/10 font-medium"
+                title="Edit roll numbers for all students in this class at once"
+              >
+                <Hash className="w-4 h-4 mr-2" />
+                Edit Roll Nos
+              </Button>
               <Button
                 variant="outline"
                 onClick={handleRenumberClass}
@@ -1817,6 +1859,49 @@ export function StudentRosterView({ initialStudents, role, school }: { initialSt
           )}
         </div>
       )}
+
+      {/* Bulk Roll Number Edit Modal */}
+      <Dialog open={isBulkRollOpen} onOpenChange={setIsBulkRollOpen}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-hidden flex flex-col">
+          <DialogHeader>
+            <DialogTitle>Bulk Edit Roll Numbers — {filterClass}</DialogTitle>
+            <DialogDescription>
+              Update roll numbers for all students in this class. Changes are saved together when you click Save.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="overflow-y-auto flex-1 space-y-2 py-2 pr-1">
+            {bulkRollEntries.length === 0 ? (
+              <p className="text-muted-foreground text-sm">No students in this class.</p>
+            ) : (
+              bulkRollEntries.map((entry, idx) => (
+                <div key={entry.id} className="flex items-center gap-3 border border-border rounded-lg px-3 py-2">
+                  <span className="text-xs text-muted-foreground w-6">{idx + 1}</span>
+                  <span className="flex-1 text-sm font-medium text-foreground truncate">{entry.name}</span>
+                  <Input
+                    value={entry.rollNumber}
+                    onChange={(e) => {
+                      const next = [...bulkRollEntries]
+                      next[idx] = { ...next[idx], rollNumber: e.target.value }
+                      setBulkRollEntries(next)
+                    }}
+                    className="w-24 bg-background border-border text-foreground"
+                    placeholder="Roll No"
+                  />
+                </div>
+              ))
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsBulkRollOpen(false)} disabled={isSavingBulkRolls}>
+              Cancel
+            </Button>
+            <Button onClick={handleSaveBulkRolls} disabled={isSavingBulkRolls || bulkRollEntries.length === 0}>
+              {isSavingBulkRolls ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+              Save All
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
     </div>
   )
