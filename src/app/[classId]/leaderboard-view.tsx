@@ -453,11 +453,13 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
 
     // Filter and recalculate ranks and scores for the selected test
     const testStudents = filteredStudents.map(student => {
-      const testScore = student.breakdown.find(b => b.testName === selectedTestFilter)
-      const obtained = testScore && !testScore.isAbsent ? testScore.obtained : 0
-      const total = testScore ? testScore.total : 0
-      const percentage = testScore && !testScore.isAbsent ? testScore.percentage : 0
-      const isAbsent = !testScore || testScore.isAbsent
+      const matchingTests = student.breakdown.filter(b => String(b.testName ?? '').trim().toLowerCase() === String(selectedTestFilter ?? '').trim().toLowerCase())
+      const hasMatch = matchingTests.length > 0
+      const allAbsent = hasMatch && matchingTests.every(t => t.isAbsent)
+      const obtained = allAbsent ? 0 : matchingTests.reduce((sum, t) => sum + (t.isAbsent ? 0 : (t.obtained || 0)), 0)
+      const total = matchingTests.reduce((sum, t) => sum + (t.total || 0), 0)
+      const percentage = total > 0 ? Number(((obtained / total) * 100).toFixed(2)) : 0
+      const isAbsent = !hasMatch || allAbsent
 
       return {
         ...student,

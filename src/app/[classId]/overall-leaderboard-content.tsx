@@ -61,7 +61,8 @@ export async function OverallLeaderboardContent({ classId, availableSubjects, is
 
     // Preserve individual tests to allow client-side month filtering to work
     sData.breakdown.push({
-      testName: `${score.subject.name} - ${score.testName}`,
+      testName: score.testName,
+      subjectName: score.subject.name,
       testDate: score.testDate,
       obtained: obtainedNum,
       total: totalNum,
