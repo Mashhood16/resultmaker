@@ -706,7 +706,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                   testName={selectedTestFilter}
                   className={classId}
                   subjectName={isOverallView ? "Overall Class Performance" : (selectedSubjectName || "Subject")}
-                  topStudents={top3Students.map(s => ({ name: s.name, percentage: s.percentage }))}
+                  topStudents={top3Students.map(s => ({ name: s.name, percentage: s.percentage, obtained: s.obtained, total: s.total }))}
                 />
               )}
 
