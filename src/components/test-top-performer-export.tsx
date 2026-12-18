@@ -58,7 +58,7 @@ export function TestTopPerformerExport({ testName, className, subjectName, topSt
   const topGroup = topStudents.filter(s => s.percentage === topPercentage)
   const displayName = topGroup.map(s => s.name).join(' & ')
   const topMarks = topGroup.length > 0
-    ? `${topGroup[0].obtained ?? 0}/${topGroup[0].total ?? 0}`
+    ? `${topGroup[0].obtained ?? 0} / ${topGroup[0].total ?? 0}`
     : ''
 
   let displayClass = className
@@ -130,7 +130,11 @@ export function TestTopPerformerExport({ testName, className, subjectName, topSt
                 <div className="bg-[#3a2a10] border-2 border-yellow-400 rounded-3xl p-8 w-full max-w-xl text-center shadow-[0_15px_30px_rgba(234,179,8,0.25)] relative">
                   <Trophy className="absolute -top-10 left-1/2 transform -translate-x-1/2 w-20 h-20 text-yellow-400 drop-shadow-[0_0_18px_rgba(234,179,8,0.75)] fill-yellow-400/20" />
                   <div className="text-4xl font-black text-white truncate px-2 mt-6 drop-shadow-md">{displayName}</div>
-                  <div className="text-yellow-300 font-black mt-4 text-3xl bg-black/40 rounded-xl py-2">{topMarks} and {topPercentage}%</div>
+                  <div className="flex items-center justify-center gap-4 mt-4 bg-black/40 rounded-xl py-2 px-6">
+                    <span className="text-zinc-200 font-bold text-2xl">{topMarks}</span>
+                    <span className="text-zinc-600 text-2xl font-light">|</span>
+                    <span className="text-yellow-300 font-black text-3xl">{topPercentage}%</span>
+                  </div>
                 </div>
               </div>
 
