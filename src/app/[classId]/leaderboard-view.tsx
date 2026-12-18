@@ -15,6 +15,7 @@ import { fetchComprehensiveScores, fetchOverallMonthlyTop3, fetchSchoolBranding,
 import type { SchoolReportBranding } from '@/components/consolidated-report'
 import { MonthlyCertificate } from '@/components/monthly-certificate'
 import { BatchTop3Export } from '@/components/batch-top3-export'
+import { TestTopPerformerExport } from '@/components/test-top-performer-export'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { LeaderboardPodium } from '@/components/leaderboard/leaderboard-podium'
 import { StudentDetailsModal } from '@/components/leaderboard/student-details-modal'
@@ -699,6 +700,14 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                     isOverallView={isOverallView}
                   />
                 </div>
+              )}
+              {selectedTestFilter !== 'all' && top3Students.length > 0 && (
+                <TestTopPerformerExport
+                  testName={selectedTestFilter}
+                  className={classId}
+                  subjectName={isOverallView ? "Overall Class Performance" : (selectedSubjectName || "Subject")}
+                  topStudents={top3Students.map(s => ({ name: s.name, percentage: s.percentage }))}
+                />
               )}
 
             {selectedStudents.size > 0 && (
