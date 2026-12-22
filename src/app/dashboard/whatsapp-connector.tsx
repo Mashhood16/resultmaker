@@ -47,11 +47,20 @@ export function WhatsAppConnector({
     }
   }
 
+  // Initial status fetch only
   useEffect(() => {
     fetchStatus()
-    const interval = setInterval(fetchStatus, 3000)
-    return () => clearInterval(interval)
   }, [accountId])
+
+  // Poll only while we are still waiting for a connection.
+  // Stop polling once connected or when config is missing.
+  useEffect(() => {
+    if (status === 'connected' || status === 'missing_config') {
+      return
+    }
+    const interval = setInterval(fetchStatus, 5000)
+    return () => clearInterval(interval)
+  }, [accountId, status])
 
   const handleResetSession = async () => {
     if (!apiUrl) return

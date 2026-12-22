@@ -3,7 +3,7 @@
 import prisma from '@/lib/prisma'
 import { auth } from '@/auth'
 import { logAudit } from '@/lib/audit'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 export async function getTestsAction() {
   const session = await auth()
@@ -85,6 +85,7 @@ export async function deleteTestAction(classId: string, subjectId: string, testN
     revalidatePath('/')
     revalidatePath('/dashboard')
     revalidatePath(`/${classId}`)
+    revalidateTag('leaderboard')
     return { success: true, message: `Successfully deleted ${result.count} scores.` }
   } catch (e) {
     console.error(e)

@@ -1,26 +1,40 @@
 import prisma from '@/lib/prisma'
+import { unstable_cache } from 'next/cache'
 import { LeaderboardView } from './leaderboard-view'
+
+const getCachedClassRecord = unstable_cache(
+  async (classId: string) => prisma.class.findUnique({ where: { id: classId }, select: { name: true } }),
+  ['leaderboard-class-record'],
+  { revalidate: 60, tags: ['leaderboard'] }
+)
+
+const getCachedScores = unstable_cache(
+  async (classId: string, subjectId: string) =>
+    prisma.score.findMany({
+      where: {
+        subjectId,
+        student: { classId, showInLeaderboard: true }
+      },
+      include: {
+        student: {
+          include: {
+            badges: true
+          }
+        }
+      },
+      orderBy: { createdAt: 'asc' }
+    }),
+  ['leaderboard-scores'],
+  { revalidate: 60, tags: ['leaderboard'] }
+)
 
 export async function LeaderboardContent({ classId, subjectId, availableSubjects, isReadOnly = false, className }: { classId: string, subjectId: string, availableSubjects: {id: string, name: string}[], isReadOnly?: boolean, className?: string }) {
   if (!subjectId) return null;
 
-  const classRecord = className ? null : await prisma.class.findUnique({ where: { id: classId }, select: { name: true } })
+  const classRecord = className ? null : await getCachedClassRecord(classId)
   const resolvedClassName = className || classRecord?.name || classId
 
-  const scores = await prisma.score.findMany({
-    where: {
-      subjectId,
-      student: { classId, showInLeaderboard: true }
-    },
-    include: {
-      student: {
-        include: {
-          badges: true
-        }
-      }
-    },
-    orderBy: { createdAt: 'asc' }
-  })
+  const scores = await getCachedScores(classId, subjectId)
 
   // Group by student
   const studentMap = new Map<string, {

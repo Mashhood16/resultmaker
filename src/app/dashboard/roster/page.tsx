@@ -5,7 +5,26 @@ import { getStudentsBySchool } from '../student-actions'
 import { auth } from '@/auth'
 import { redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
+import { unstable_cache } from 'next/cache'
 import { compareRollNumbers } from '@/lib/sort-utils'
+
+const getCachedSchoolInfo = unstable_cache(
+  async (schoolId: string) => prisma.school.findUnique({ where: { id: schoolId }, select: { name: true, logoUrl: true, institutionType: true } }),
+  ['roster-school'],
+  { revalidate: 60, tags: ['roster'] }
+)
+
+const getCachedTeacherStudents = unstable_cache(
+  async (schoolId: string, classIds: string[]) => {
+    return prisma.student.findMany({
+      where: { class: { schoolId, id: { in: classIds } } },
+      include: { class: true },
+      orderBy: [{ classId: 'asc' }, { name: 'asc' }]
+    })
+  },
+  ['roster-teacher-students'],
+  { revalidate: 60, tags: ['roster'] }
+)
 
 export default async function RosterPage() {
   const session = await auth()
@@ -19,15 +38,12 @@ export default async function RosterPage() {
 
   const schoolId = (role === 'school' ? session.user.id : session.user.schoolId) as string
 
-  const school = await prisma.school.findUnique({ where: { id: schoolId }, select: { name: true, logoUrl: true, institutionType: true } })
+  const school = await getCachedSchoolInfo(schoolId)
 
   let rawStudents = []
   if (role === 'teacher') {
-    rawStudents = await prisma.student.findMany({
-      where: { class: { schoolId, id: { in: session.user.classIds || [] } } },
-      include: { class: true },
-      orderBy: [{ classId: 'asc' }, { name: 'asc' }]
-    })
+    const classIds = session.user.classIds || []
+    rawStudents = await getCachedTeacherStudents(schoolId, classIds)
     rawStudents.sort((a, b) => {
       const classComp = a.class.name.localeCompare(b.class.name, undefined, { numeric: true })
       if (classComp !== 0) return classComp

@@ -3,7 +3,7 @@
 import prisma from '@/lib/prisma'
 import { translateToUrdu } from '@/lib/translate'
 import { auth } from '@/auth'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
 import { compareRollNumbers } from '@/lib/sort-utils'
 import { getSchoolMessageTemplates, formatMessageTemplate, resolveMessageSenderName } from '@/lib/message-templates'
@@ -199,6 +199,7 @@ export async function uploadManualMarksAction(data: {
     revalidatePath('/dashboard')
     revalidatePath(`/leaderboard/${encodeURIComponent(classRecord.name)}`, 'layout')
     revalidatePath(`/public/leaderboard/${classRecord.id}`, 'layout')
+    revalidateTag('leaderboard')
     return { success: true, message: `Successfully uploaded manual results for ${data.students.length} students.` }
   } catch (error: any) {
     return { success: false, error: error.message }

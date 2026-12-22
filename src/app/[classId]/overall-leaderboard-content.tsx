@@ -1,23 +1,37 @@
 import prisma from '@/lib/prisma'
+import { unstable_cache } from 'next/cache'
 import { LeaderboardView } from './leaderboard-view'
 
-export async function OverallLeaderboardContent({ classId, availableSubjects, isReadOnly = false, className }: { classId: string, availableSubjects: {id: string, name: string}[], isReadOnly?: boolean, className?: string }) {
-  const classRecord = className ? null : await prisma.class.findUnique({ where: { id: classId }, select: { name: true } })
-  const resolvedClassName = className || classRecord?.name || classId
-  const scores = await prisma.score.findMany({
-    where: {
-      student: { classId, showInLeaderboard: true }
-    },
-    include: {
-      student: {
-        include: {
-          badges: true
-        }
+const getCachedClassRecordOverall = unstable_cache(
+  async (classId: string) => prisma.class.findUnique({ where: { id: classId }, select: { name: true } }),
+  ['overall-class-record'],
+  { revalidate: 60, tags: ['leaderboard'] }
+)
+
+const getCachedOverallScores = unstable_cache(
+  async (classId: string) =>
+    prisma.score.findMany({
+      where: {
+        student: { classId, showInLeaderboard: true }
       },
-      subject: true
-    },
-    orderBy: { createdAt: 'asc' }
-  })
+      include: {
+        student: {
+          include: {
+            badges: true
+          }
+        },
+        subject: true
+      },
+      orderBy: { createdAt: 'asc' }
+    }),
+  ['overall-scores'],
+  { revalidate: 60, tags: ['leaderboard'] }
+)
+
+export async function OverallLeaderboardContent({ classId, availableSubjects, isReadOnly = false, className }: { classId: string, availableSubjects: {id: string, name: string}[], isReadOnly?: boolean, className?: string }) {
+  const classRecord = className ? null : await getCachedClassRecordOverall(classId)
+  const resolvedClassName = className || classRecord?.name || classId
+  const scores = await getCachedOverallScores(classId)
 
   // Group by student
   const studentMap = new Map<string, any>()

@@ -2,7 +2,7 @@
 
 import prisma from "@/lib/prisma";
 import { auth } from "@/auth";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 export async function getTermMarksStudents(classId: string) {
   const session = await auth();
@@ -85,6 +85,7 @@ export async function saveTermMarksAction(data: {
 
     revalidatePath("/dashboard/term-marks");
     revalidatePath("/dashboard");
+    revalidateTag('leaderboard')
     return { success: true, message: "Term marks saved successfully." };
   } catch (e: any) {
     return { success: false, error: e.message };

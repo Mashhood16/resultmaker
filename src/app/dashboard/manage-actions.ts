@@ -3,7 +3,7 @@
 import prisma from '@/lib/prisma'
 import { auth } from '@/auth'
 import { logAudit } from '@/lib/audit'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { compareRollNumbers } from '@/lib/sort-utils'
 
 export async function fetchFilterOptions() {
@@ -167,6 +167,7 @@ export async function updateScore(scoreId: string, marksObtained: number, totalM
 
   // Since we updated a score, we must revalidate the leaderboards
   revalidatePath('/', 'layout')
+  revalidateTag('leaderboard')
   
   return { success: true }
 }
@@ -314,5 +315,6 @@ export async function addSingleManualScore(data: {
   })
 
   revalidatePath('/', 'layout')
+  revalidateTag('leaderboard')
   return { success: true }
 }

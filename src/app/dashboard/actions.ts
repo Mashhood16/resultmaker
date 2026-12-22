@@ -6,7 +6,7 @@ import prisma from '@/lib/prisma'
 import { translateToUrdu } from '@/lib/translate'
 import { auth } from '@/auth'
 import { logAudit } from '@/lib/audit'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { requireSchoolOrTeacherAccess } from './auth-utils'
 import { extractPhoneNumbers } from '@/lib/phone-utils'
 import { getSchoolMessageTemplates, formatMessageTemplate, resolveMessageSenderName } from '@/lib/message-templates'
@@ -464,6 +464,7 @@ export async function uploadMarksAction(formData: FormData) {
     revalidatePath(`/${classRecordId}`)
     revalidatePath(`/leaderboard/${encodeURIComponent(classRecordName)}`, 'layout')
     revalidatePath(`/public/leaderboard/${classRecordId}`, 'layout')
+    revalidateTag('leaderboard')
     return { success: true, message: `Successfully processed ${validatedData.length} records${absentCount > 0 ? ` (${absentCount} roster students marked absent)` : ''}.` }
   } catch (error: any) {
     console.error('Upload Error:', error)
@@ -522,6 +523,7 @@ export async function deleteUploadedMarksAction(className: string, subjectName: 
     revalidatePath('/dashboard')
     revalidatePath(`/leaderboard/${encodeURIComponent(classRecord.name)}`, 'layout')
     revalidatePath(`/public/leaderboard/${classRecord.id}`, 'layout')
+    revalidateTag('leaderboard')
     return { success: true, message: `Deleted all scores for ${subjectName}.` }
   } catch (error: any) {
     console.error('Delete Error:', error)
@@ -797,6 +799,7 @@ export async function uploadMasterMarksAction(formData: FormData) {
     revalidatePath(`/${classRecordId}`)
     revalidatePath(`/leaderboard/${encodeURIComponent(classRecordName)}`, 'layout')
     revalidatePath(`/public/leaderboard/${classRecordId}`, 'layout')
+    revalidateTag('leaderboard')
     return { success: true, message: `Successfully processed ${validatedData.length} students across all subjects${absentStudentsCount > 0 ? ` (${absentStudentsCount} roster students marked absent)` : ''}.` }
   } catch (error: any) {
     console.error('Master Upload Error:', error)

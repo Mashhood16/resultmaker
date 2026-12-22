@@ -4,7 +4,8 @@ import * as xlsx from 'xlsx'
 import { z } from 'zod'
 import prisma from '@/lib/prisma'
 import { auth } from '@/auth'
-import { revalidatePath } from 'next/cache'
+import { unstable_cache } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { requireSchoolOrTeacherAccess } from './auth-utils'
 import { extractPhoneNumbers, formatPhoneList, mergePhoneInputs } from '@/lib/phone-utils'
 import { compareRollNumbers } from '@/lib/sort-utils'
@@ -459,7 +460,12 @@ export async function getStudentsBySchool(schoolId: string) {
     throw new Error('Forbidden: Access denied to this school roster.')
   }
 
-  const students = await prisma.student.findMany({
+  return getCachedStudentsBySchoolData(schoolId)
+}
+
+const getCachedStudentsBySchoolData = unstable_cache(
+  async (schoolId: string) => {
+    const students = await prisma.student.findMany({
     where: {
       class: {
         schoolId: schoolId
@@ -534,7 +540,10 @@ export async function getStudentsBySchool(schoolId: string) {
   })
 
   return result
-}
+  },
+  ['roster-students'],
+  { revalidate: 60, tags: ['roster'] }
+)
 
 export async function editStudentAction(studentId: string, data: {
   name: string
@@ -966,6 +975,7 @@ export async function setStudentStudyGroupAction(studentId: string, studyGroup: 
     revalidatePath('/dashboard')
     revalidatePath('/dashboard/roster')
     revalidatePath('/dashboard/uploads')
+    revalidateTag('roster')
     return { success: true }
   } catch (e: any) {
     return { success: false, error: e.message }
@@ -999,6 +1009,7 @@ export async function bulkSetStudyGroupAction(studentIds: string[], studyGroup: 
     revalidatePath('/dashboard')
     revalidatePath('/dashboard/roster')
     revalidatePath('/dashboard/uploads')
+    revalidateTag('roster')
     return { success: true }
   } catch (e: any) {
     return { success: false, error: e.message }

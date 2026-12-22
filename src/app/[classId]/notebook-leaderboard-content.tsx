@@ -1,6 +1,32 @@
 import prisma from '@/lib/prisma'
+import { unstable_cache } from 'next/cache'
 import { LeaderboardView } from './leaderboard-view'
 import { formatCheckStatus } from '@/lib/notebook-utils'
+
+const getCachedClassRecordNotebook = unstable_cache(
+  async (classId: string) => prisma.class.findUnique({ where: { id: classId }, select: { name: true } }),
+  ['notebook-class-record'],
+  { revalidate: 60, tags: ['leaderboard'] }
+)
+
+const getCachedNotebookChecks = unstable_cache(
+  async (classId: string, subjectId: string, isOverall: boolean) =>
+    prisma.notebookCheck.findMany({
+      where: {
+        student: { classId, showInLeaderboard: true },
+        ...(isOverall ? {} : { subjectId })
+      },
+      include: {
+        student: {
+          include: { badges: true }
+        },
+        subject: true
+      },
+      orderBy: { checkDate: 'desc' }
+    }),
+  ['notebook-checks'],
+  { revalidate: 60, tags: ['leaderboard'] }
+)
 
 export async function NotebookLeaderboardContent({ 
   classId, 
@@ -15,25 +41,14 @@ export async function NotebookLeaderboardContent({
   isReadOnly?: boolean
   className?: string
 }) {
-  const classRecord = className ? null : await prisma.class.findUnique({ where: { id: classId }, select: { name: true } })
-  const resolvedClassName = className || classRecord?.name || classId
   if (!subjectId) return null
 
   const isOverall = subjectId === 'overall'
 
-  const checks = await prisma.notebookCheck.findMany({
-    where: {
-      student: { classId, showInLeaderboard: true },
-      ...(isOverall ? {} : { subjectId })
-    },
-    include: {
-      student: {
-        include: { badges: true }
-      },
-      subject: true
-    },
-    orderBy: { checkDate: 'desc' }
-  })
+  const classRecord = className ? null : await getCachedClassRecordNotebook(classId)
+  const resolvedClassName = className || classRecord?.name || classId
+
+  const checks = await getCachedNotebookChecks(classId, subjectId, isOverall)
 
   // Group by student
   const studentMap = new Map<string, any>()
