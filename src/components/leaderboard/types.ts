@@ -45,6 +45,7 @@ export type StudentScore = {
 export interface LeaderboardViewProps {
   initialData: StudentScore[]
   classId: string
+  className?: string
   availableSubjects: { id: string; name: string }[]
   lastTestName?: string | null
   allClassTests?: string[]

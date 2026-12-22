@@ -1,8 +1,11 @@
 import prisma from '@/lib/prisma'
 import { LeaderboardView } from './leaderboard-view'
 
-export async function LeaderboardContent({ classId, subjectId, availableSubjects, isReadOnly = false }: { classId: string, subjectId: string, availableSubjects: {id: string, name: string}[], isReadOnly?: boolean }) {
+export async function LeaderboardContent({ classId, subjectId, availableSubjects, isReadOnly = false, className }: { classId: string, subjectId: string, availableSubjects: {id: string, name: string}[], isReadOnly?: boolean, className?: string }) {
   if (!subjectId) return null;
+
+  const classRecord = className ? null : await prisma.class.findUnique({ where: { id: classId }, select: { name: true } })
+  const resolvedClassName = className || classRecord?.name || classId
 
   const scores = await prisma.score.findMany({
     where: {
@@ -267,6 +270,7 @@ export async function LeaderboardContent({ classId, subjectId, availableSubjects
     <LeaderboardView 
       initialData={rankedData} 
       classId={classId} 
+      className={resolvedClassName}
       availableSubjects={availableSubjects} 
       lastTestName={lastTestName}
       allClassTests={allClassTests}

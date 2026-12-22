@@ -1,7 +1,9 @@
 import prisma from '@/lib/prisma'
 import { LeaderboardView } from './leaderboard-view'
 
-export async function OverallLeaderboardContent({ classId, availableSubjects, isReadOnly = false }: { classId: string, availableSubjects: {id: string, name: string}[], isReadOnly?: boolean }) {
+export async function OverallLeaderboardContent({ classId, availableSubjects, isReadOnly = false, className }: { classId: string, availableSubjects: {id: string, name: string}[], isReadOnly?: boolean, className?: string }) {
+  const classRecord = className ? null : await prisma.class.findUnique({ where: { id: classId }, select: { name: true } })
+  const resolvedClassName = className || classRecord?.name || classId
   const scores = await prisma.score.findMany({
     where: {
       student: { classId, showInLeaderboard: true }
@@ -87,6 +89,7 @@ export async function OverallLeaderboardContent({ classId, availableSubjects, is
     <LeaderboardView 
       initialData={finalData} 
       classId={classId} 
+      className={resolvedClassName}
       availableSubjects={availableSubjects} 
       allClassTests={Array.from(allClassTestsSet)}
       isReadOnly={isReadOnly}

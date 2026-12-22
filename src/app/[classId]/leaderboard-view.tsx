@@ -22,7 +22,7 @@ import { StudentDetailsModal } from '@/components/leaderboard/student-details-mo
 import { ExportReportModal } from '@/components/leaderboard/export-report-modal'
 import type { StudentScore, LeaderboardViewProps } from '@/components/leaderboard/types'
 
-export function LeaderboardView({ initialData, classId, availableSubjects, lastTestName, allClassTests, isReadOnly = false, isCopies = false, selectedSubjectName, isOverallView = false }: LeaderboardViewProps) {
+export function LeaderboardView({ initialData, classId, className, availableSubjects, lastTestName, allClassTests, isReadOnly = false, isCopies = false, selectedSubjectName, isOverallView = false }: LeaderboardViewProps) {
   const [search, setSearch] = useState('')
   const [selectedTestFilter, setSelectedTestFilter] = useState<string>('all')
   const [selectedMonthFilter, setSelectedMonthFilter] = useState<string>('all')
@@ -667,7 +667,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                   {selectedMonthFilter !== 'all' && !isOverallView && top3Students.length > 0 && (
                     <MonthlyCertificate 
                       monthName={selectedMonthFilter} 
-                      className={classId}
+                      className={className || classId}
                       subjectName={selectedSubjectName || "Subject"}
                       topStudents={top3Students.map(s => ({ name: s.name, percentage: s.percentage, rank: s.rank }))}
                       buttonLabel={
@@ -681,7 +681,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                   {selectedMonthFilter !== 'all' && isOverallView && overallMonthlyTop3.length > 0 && (
                     <MonthlyCertificate 
                       monthName={selectedMonthFilter} 
-                      className={classId} 
+                      className={className || classId} 
                       subjectName="Overall Class Performance"
                       topStudents={overallMonthlyTop3}
                       buttonLabel={
@@ -694,7 +694,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
                   )}
                   <BatchTop3Export
                     monthNames={availableMonths}
-                    className={classId}
+                    className={className || classId}
                     subjectName={isOverallView ? "Overall Class Performance" : (selectedSubjectName || "Subject")}
                     initialData={initialData}
                     isOverallView={isOverallView}
@@ -704,7 +704,7 @@ export function LeaderboardView({ initialData, classId, availableSubjects, lastT
               {selectedTestFilter !== 'all' && top3Students.length > 0 && (
                 <TestTopPerformerExport
                   testName={selectedTestFilter}
-                  className={classId}
+                  className={className || classId}
                   subjectName={isOverallView ? "Overall Class Performance" : (selectedSubjectName || "Subject")}
                   topStudents={top3Students.map(s => ({ name: s.name, percentage: s.percentage, obtained: s.obtained, total: s.total }))}
                 />

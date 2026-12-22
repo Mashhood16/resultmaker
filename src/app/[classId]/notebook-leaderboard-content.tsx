@@ -6,13 +6,17 @@ export async function NotebookLeaderboardContent({
   classId, 
   subjectId, 
   availableSubjects, 
-  isReadOnly = false 
+  isReadOnly = false,
+  className
 }: { 
   classId: string
   subjectId: string
   availableSubjects: { id: string, name: string }[]
-  isReadOnly?: boolean 
+  isReadOnly?: boolean
+  className?: string
 }) {
+  const classRecord = className ? null : await prisma.class.findUnique({ where: { id: classId }, select: { name: true } })
+  const resolvedClassName = className || classRecord?.name || classId
   if (!subjectId) return null
 
   const isOverall = subjectId === 'overall'
@@ -151,6 +155,7 @@ export async function NotebookLeaderboardContent({
   return (
     <LeaderboardView 
       classId={classId} 
+      className={resolvedClassName}
       initialData={finalStudents as any} 
       availableSubjects={availableSubjects} 
       isReadOnly={isReadOnly}

@@ -61,20 +61,12 @@ export function TestTopPerformerExport({ testName, className, subjectName, topSt
     ? `${topGroup[0].obtained ?? 0} / ${topGroup[0].total ?? 0}`
     : ''
 
-  let displayClass = className
-  let displaySubject = subjectName
-  try {
-    if (typeof window !== 'undefined') {
-      const parts = window.location.pathname.split('/')
-      const classIdx = parts.indexOf('leaderboard') + 1
-      if (classIdx > 0 && classIdx < parts.length && parts[classIdx]) {
-        displayClass = decodeURIComponent(parts[classIdx])
-      }
-      if (!subjectName && parts[classIdx + 1]) {
-        displaySubject = decodeURIComponent(parts[classIdx + 1])
-      }
-    }
-  } catch (e) {}
+  // Scale the name font down for long names so they never clip.
+  const nameFontSize =
+    displayName.length > 46 ? 'text-2xl' : displayName.length > 30 ? 'text-3xl' : 'text-4xl'
+
+  const displayClass = className
+  const displaySubject = subjectName
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -129,7 +121,7 @@ export function TestTopPerformerExport({ testName, className, subjectName, topSt
               <div className="flex items-center justify-center z-10 w-full px-8 flex-1">
                 <div className="bg-[#3a2a10] border-2 border-yellow-400 rounded-3xl p-8 w-full max-w-xl text-center shadow-[0_15px_30px_rgba(234,179,8,0.25)] relative">
                   <Trophy className="absolute -top-10 left-1/2 transform -translate-x-1/2 w-20 h-20 text-yellow-400 drop-shadow-[0_0_18px_rgba(234,179,8,0.75)] fill-yellow-400/20" />
-                  <div className="text-4xl font-black text-white truncate px-2 mt-6 drop-shadow-md">{displayName}</div>
+                  <div className={`${nameFontSize} font-black text-white px-2 mt-6 drop-shadow-md break-words leading-tight max-w-full`}>{displayName}</div>
                   <div className="flex items-center justify-center gap-4 mt-4 bg-black/40 rounded-xl py-2 px-6">
                     <span className="text-zinc-200 font-bold text-2xl">{topMarks}</span>
                     <span className="text-zinc-600 text-2xl font-light">|</span>

@@ -67,29 +67,8 @@ export function MonthlyCertificate({ monthName, className, subjectName, topStude
   const second = getGroup(1)
   const third = getGroup(2)
 
-  // Try to parse class and subject from URL if possible
-  let displayClass = className;
-  let displaySubject = subjectName;
-  
-  try {
-    if (typeof window !== 'undefined') {
-      const parts = window.location.pathname.split('/');
-      // The path might be something like /dashboard/leaderboard/[class]/[subject]
-      // or /leaderboard/[class]/[subject]
-      const classIdx = parts.indexOf('leaderboard') + 1;
-      if (classIdx > 0 && classIdx < parts.length) {
-         if (parts[classIdx]) {
-           const parsedClass = decodeURIComponent(parts[classIdx]);
-           // Only override if the original className looks like an ID (or just always override from URL since URL is human-readable)
-           displayClass = parsedClass;
-         }
-         // Only use URL subject if subjectName prop wasn't explicitly provided
-         if (!subjectName && parts[classIdx + 1]) {
-           displaySubject = decodeURIComponent(parts[classIdx + 1]);
-         }
-      }
-    }
-  } catch (e) {}
+  const displayClass = className;
+  const displaySubject = subjectName;
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
