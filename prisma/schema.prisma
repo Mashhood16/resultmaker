@@ -436,15 +436,20 @@ model Syllabus {
 }
 
 model LessonPlan {
-  id        String   @id @default(cuid())
-  schoolId  String
-  classId   String?
-  subjectId String?
-  title     String
-  content   String?  @db.Text
-  planDate  DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id             String   @id @default(cuid())
+  schoolId       String
+  classId        String?
+  subjectId      String?
+  teacherId      String?
+  title          String
+  content        String?  @db.Text
+  status         String   @default("draft")
+  visibility     String   @default("private")
+  durationMinutes Int?
+  planDate       DateTime?
+  data           String?  @db.Text
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }
 
 model Feedback {

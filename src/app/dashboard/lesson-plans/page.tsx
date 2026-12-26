@@ -27,14 +27,22 @@ export default async function LessonPlansPage() {
 
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
   const subjectMap = new Map(subjects.map((s) => [s.id, s.name]));
-  const displayItems = plans.map((p) => ({
-    id: p.id,
-    title: p.title,
-    content: p.content,
-    className: p.classId ? classMap.get(p.classId) || "—" : "—",
-    subjectName: p.subjectId ? subjectMap.get(p.subjectId) || "—" : "—",
-    planDate: p.planDate ? p.planDate.toISOString().slice(0, 10) : null,
-  }));
+  const displayItems = plans.map((p) => {
+    let parsed: any = null;
+    try { parsed = p.data ? JSON.parse(p.data) : null; } catch {}
+    return {
+      id: p.id,
+      title: p.title,
+      content: p.content,
+      className: p.classId ? classMap.get(p.classId) || "—" : "—",
+      subjectName: p.subjectId ? subjectMap.get(p.subjectId) || "—" : "—",
+      planDate: p.planDate ? p.planDate.toISOString().slice(0, 10) : null,
+      status: p.status,
+      visibility: p.visibility,
+      durationMinutes: p.durationMinutes,
+      data: parsed,
+    };
+  });
 
   return (
     <div className="space-y-6 max-w-4xl">
