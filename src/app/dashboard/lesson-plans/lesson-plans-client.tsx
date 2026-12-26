@@ -2,7 +2,14 @@
 
 import { useState, useTransition } from "react";
 import { addLessonPlanAction, deleteLessonPlanAction } from "./actions";
-import { Loader2, CheckCircle2, AlertCircle, Trash2, BookOpen } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { toast } from "sonner";
+import { Loader2, Trash2, BookOpen, Calendar } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 
 type Plan = {
@@ -23,87 +30,173 @@ export function LessonPlansClient({
   subjects: { id: string; name: string }[];
   plans: Plan[];
 }) {
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
   const [deleting, setDeleting] = useState<string | null>(null);
 
-  function handleAdd(e: React.FormEvent<HTMLFormElement>) {
+  const [title, setTitle] = useState("");
+  const [planDate, setPlanDate] = useState("");
+  const [classId, setClassId] = useState("all-classes");
+  const [subjectId, setSubjectId] = useState("all-subjects");
+  const [content, setContent] = useState("");
+
+  function handleAdd(e: React.FormEvent) {
     e.preventDefault();
-    setMessage(null);
-    const form = e.currentTarget;
-    const fd = new FormData(form);
+    if (!title.trim()) {
+      toast.error("Title is required.");
+      return;
+    }
+    const fd = new FormData();
+    fd.set("title", title.trim());
+    fd.set("planDate", planDate);
+    fd.set("classId", classId === "all-classes" ? "" : classId);
+    fd.set("subjectId", subjectId === "all-subjects" ? "" : subjectId);
+    fd.set("content", content.trim());
     startTransition(async () => {
       const res = await addLessonPlanAction(fd);
       if (res.success) {
-        setMessage({ type: "success", text: res.message || "Added." });
-        form.reset();
+        toast.success(res.message || "Lesson plan added.");
+        setTitle("");
+        setPlanDate("");
+        setContent("");
       } else {
-        setMessage({ type: "error", text: res.error || "Failed." });
+        toast.error(res.error || "Failed to add.");
       }
     });
   }
 
   function handleDelete(id: string) {
+    if (!confirm("Delete this lesson plan?")) return;
     setDeleting(id);
     const fd = new FormData();
     fd.set("id", id);
     startTransition(async () => {
-      await deleteLessonPlanAction(fd);
+      const res = await deleteLessonPlanAction(fd);
       setDeleting(null);
+      if (res && !res.success) toast.error(res.error || "Failed to delete.");
+      else toast.success("Deleted.");
     });
   }
 
   return (
-    <div className="space-y-6">
-      <form onSubmit={handleAdd} className="bg-card/70 border border-border rounded-2xl p-6 space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <input name="title" required placeholder="Title" className="px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm" />
-          <input name="planDate" type="date" className="px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm" />
-          <select name="classId" className="px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm">
-            <option value="">All classes</option>
-            {classes.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
-          <select name="subjectId" className="px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm">
-            <option value="">All subjects</option>
-            {subjects.map((s) => (
-              <option key={s.id} value={s.id}>{s.name}</option>
-            ))}
-          </select>
-        </div>
-        <textarea name="content" rows={4} placeholder="Lesson content / notes" className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm" />
-        {message && (
-          <div className={`p-3 rounded-xl text-sm flex items-center gap-2 ${message.type === "success" ? "bg-emerald-500/10 border border-emerald-500/30 text-emerald-300" : "bg-red-500/10 border border-red-500/30 text-red-300"}`}>
-            {message.type === "success" ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
-            {message.text}
-          </div>
-        )}
-        <div className="flex justify-end">
-          <button type="submit" disabled={isPending} className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 disabled:opacity-50 text-white text-sm font-semibold flex items-center gap-2">
-            {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+    <div className="space-y-8">
+      <Card className="bg-card border-border shadow-2xl overflow-hidden relative">
+        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 to-blue-500" />
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-indigo-400" />
             Add Lesson Plan
-          </button>
-        </div>
-      </form>
+          </CardTitle>
+          <CardDescription>Plan a lesson by class and subject.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleAdd} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Title</Label>
+                <Input
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="e.g. Introduction to Fractions"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Plan Date (Optional)</Label>
+                <Input
+                  type="date"
+                  value={planDate}
+                  onChange={(e) => setPlanDate(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Class</Label>
+                <Select value={classId} onValueChange={(v) => setClassId(v ?? "")}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="All classes">
+                      {classId === "all-classes" ? "All classes" : (classes.find((c) => c.id === classId)?.name || "All classes")}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all-classes">All classes</SelectItem>
+                    {classes.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Subject (Optional)</Label>
+                <Select value={subjectId} onValueChange={(v) => setSubjectId(v ?? "all-subjects")}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="All subjects">
+                      {subjectId === "all-subjects" ? "All subjects" : (subjects.find((s) => s.id === subjectId)?.name || "All subjects")}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all-subjects">All subjects</SelectItem>
+                    {subjects.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Lesson Content / Notes</Label>
+              <Textarea
+                rows={5}
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                placeholder="Lesson objectives, activities, materials needed..."
+              />
+            </div>
+
+            <Button type="submit" disabled={isPending} className="w-full">
+              {isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <BookOpen className="w-4 h-4 mr-2" />}
+              Add Lesson Plan
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
 
       {plans.length === 0 ? (
         <EmptyState icon={BookOpen} title="No lesson plans yet" description="Add a lesson plan above to get started." />
       ) : (
         <div className="space-y-3">
           {plans.map((p) => (
-            <div key={p.id} className="bg-card/70 border border-border rounded-2xl p-5">
-              <div className="flex items-center justify-between mb-2">
-                <div className="font-semibold text-foreground">{p.title}</div>
-                <button onClick={() => handleDelete(p.id)} disabled={deleting === p.id} className="text-xs text-rose-400 hover:text-rose-300 disabled:opacity-50">
-                  {deleting === p.id ? "..." : "Delete"}
-                </button>
-              </div>
-              <div className="text-xs text-muted-foreground mb-2">
-                {p.className} • {p.subjectName} {p.planDate ? `• ${p.planDate}` : ""}
-              </div>
-              {p.content && <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">{p.content}</p>}
-            </div>
+            <Card key={p.id} className="bg-card/70 border-border">
+              <CardContent className="p-5">
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <div className="font-semibold text-foreground flex items-center gap-2">
+                    <BookOpen className="w-4 h-4 text-indigo-400 shrink-0" />
+                    {p.title}
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDelete(p.id)}
+                    disabled={deleting === p.id}
+                    className="text-rose-400 hover:text-rose-300 h-8 px-2"
+                  >
+                    {deleting === p.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                  </Button>
+                </div>
+                <div className="text-xs text-muted-foreground mb-2 flex flex-wrap items-center gap-2">
+                  <span className="bg-primary/10 text-primary text-[10px] px-2 py-0.5 rounded-full">{p.className}</span>
+                  <span className="bg-primary/10 text-primary text-[10px] px-2 py-0.5 rounded-full">{p.subjectName}</span>
+                  {p.planDate && (
+                    <span className="flex items-center gap-1 text-muted-foreground">
+                      <Calendar className="w-3 h-3" /> {p.planDate}
+                    </span>
+                  )}
+                </div>
+                {p.content && <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap mt-2">{p.content}</p>}
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}
