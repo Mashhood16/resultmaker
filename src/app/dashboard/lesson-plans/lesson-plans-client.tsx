@@ -400,7 +400,7 @@ export function LessonPlansClient({ classes, subjects, plans }: {
         </CardHeader>
         <CardContent>
           <form onSubmit={(e) => { e.preventDefault(); submitWith(status); }} className="space-y-8">
-            <Tabs value={formMode} onValueChange={(v) => setFormMode((v as "compact" | "detailed") ?? "detailed")} className="w-full">
+            <Tabs value={formMode} onValueChange={(v) => setFormMode((v as "compact" | "detailed") ?? "detailed")} className="w-full flex-col">
               <TabsList className="mb-2">
                 <TabsTrigger value="detailed">Detailed</TabsTrigger>
                 <TabsTrigger value="compact">Compact</TabsTrigger>
