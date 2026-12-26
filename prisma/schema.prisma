@@ -65,6 +65,8 @@ model Subject {
   scores        Score[]
   teacherAccess TeacherSubjectAccess[]
   materials     ClassMaterial[]
+  homeworks     Homework[]
+  syllabuses    Syllabus[]
   createdAt     DateTime               @default(now())
   updatedAt     DateTime               @updatedAt
   NotebookCheck NotebookCheck[]
@@ -126,6 +128,7 @@ model Student {
   badges             Badge[]
   whatsappMessages   WhatsAppQueue[]
   attendanceRecords  AttendanceRecord[]
+  homeworkSubmissions HomeworkSubmission[]
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
   NotebookCheck      NotebookCheck[]
@@ -372,6 +375,25 @@ model Homework {
   dueDate     DateTime?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  submissions HomeworkSubmission[]
+  subject     Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+}
+
+model HomeworkSubmission {
+  id          String   @id @default(cuid())
+  homeworkId  String
+  studentId   String
+  status      String   @default("PENDING") // PENDING | SUBMITTED
+  submittedAt DateTime?
+  note        String?
+  homework    Homework @relation(fields: [homeworkId], references: [id], onDelete: Cascade)
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([homeworkId, studentId])
+  @@index([homeworkId])
+  @@index([studentId])
 }
 
 model Applicant {
@@ -408,6 +430,7 @@ model Syllabus {
   subjectId String?
   title     String
   content   String?  @db.Text
+  subject   Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

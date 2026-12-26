@@ -248,8 +248,8 @@ export default async function LandingPage() {
             { name: 'Academics', items: [
               { icon: BookOpen, title: 'Homework Management', desc: 'Assign and track homework.' },
               { icon: PenLine, title: 'Assignments Management', desc: 'Manage assignments and submissions.' },
-              { icon: ListChecks, title: 'Lesson Plans', desc: 'Plan lessons by subject and class.', soon: true },
-              { icon: BookMarked, title: 'Syllabus Management', desc: 'Manage syllabus and chapters.', soon: true },
+              { icon: ListChecks, title: 'Lesson Plans', desc: 'Plan lessons by subject and class.' },
+              { icon: BookMarked, title: 'Syllabus Management', desc: 'Manage syllabus and chapters.' },
               { icon: FileText, title: 'Worksheets', desc: 'Worksheets for practice.' },
               { icon: Puzzle, title: 'Practice Materials', desc: 'Practice resources for students.' },
               { icon: PlayCircle, title: 'Guided Video Tutorials', desc: 'Developer-provided help videos.' },

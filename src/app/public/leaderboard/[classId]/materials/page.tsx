@@ -138,7 +138,9 @@ export default async function PublicMaterialsPage({
             </p>
           </div>
 
-          <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
+          <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end flex-wrap">
+            <Link href={`/public/leaderboard/${classData.id}/homework`}><Button variant="outline" size="sm" className="border-border">Homework</Button></Link>
+            <Link href={`/public/leaderboard/${classData.id}/syllabus`}><Button variant="outline" size="sm" className="border-border">Syllabus</Button></Link>
             <ShareLeaderboardModal
               classId={classData.id}
               className={classData.name}

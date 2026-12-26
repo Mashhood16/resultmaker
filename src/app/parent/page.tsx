@@ -10,7 +10,9 @@ import {
   BookOpen,
   CalendarCheck,
   CheckCircle2,
+  ClipboardList,
   Clock,
+  FileText,
   LogOut,
   MessageSquare,
   XCircle,
@@ -198,6 +200,20 @@ export default async function ParentPortalPage() {
             >
               <BookOpen className="w-4 h-4" />
               Study Materials
+            </Link>
+            <Link
+              href={`/public/leaderboard/${student.classId}/homework`}
+              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5"
+            >
+              <ClipboardList className="w-4 h-4" />
+              Homework
+            </Link>
+            <Link
+              href={`/public/leaderboard/${student.classId}/syllabus`}
+              className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold flex items-center gap-1.5"
+            >
+              <FileText className="w-4 h-4" />
+              Syllabus
             </Link>
           </div>
         </section>
