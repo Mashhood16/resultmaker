@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import {
@@ -127,6 +128,7 @@ export function LessonPlansClient({ classes, subjects, plans }: {
 
   // template
   const [template, setTemplate] = useState("");
+  const [formMode, setFormMode] = useState<"compact" | "detailed">("detailed");
 
   // auto-save
   const [lastAutoSave, setLastAutoSave] = useState<string | null>(null);
@@ -398,6 +400,12 @@ export function LessonPlansClient({ classes, subjects, plans }: {
         </CardHeader>
         <CardContent>
           <form onSubmit={(e) => { e.preventDefault(); submitWith(status); }} className="space-y-8">
+            <Tabs value={formMode} onValueChange={(v) => setFormMode((v as "compact" | "detailed") ?? "detailed")} className="w-full">
+              <TabsList className="mb-2">
+                <TabsTrigger value="detailed">Detailed</TabsTrigger>
+                <TabsTrigger value="compact">Compact</TabsTrigger>
+              </TabsList>
+              <TabsContent value="detailed" className="space-y-8">
 
             {/* A. Core Metadata */}
             <section className="space-y-4">
@@ -707,6 +715,71 @@ export function LessonPlansClient({ classes, subjects, plans }: {
               <Label>Additional Notes</Label>
               <Textarea rows={4} value={content} onChange={(e) => setContent(e.target.value)} placeholder="Freeform notes..." />
             </section>
+            </TabsContent>
+
+            <TabsContent value="compact" className="space-y-6">
+              <section className="space-y-4">
+                <h3 className="text-sm font-semibold text-foreground border-b border-border pb-1">Quick Lesson Plan</h3>
+                <div className="space-y-2">
+                  <Label>Lesson Title / Topic *</Label>
+                  <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. States of Matter" required />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Grade / Class</Label>
+                    <Select value={classId} onValueChange={(v) => setClassId(v ?? "all-classes")}>
+                      <SelectTrigger><SelectValue>{classId === "all-classes" ? "All classes" : (classes.find((c) => c.id === classId)?.name || "All classes")}</SelectValue></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all-classes">All classes</SelectItem>
+                        {classes.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Subject</Label>
+                    <Select value={subjectId} onValueChange={(v) => setSubjectId(v ?? "all-subjects")}>
+                      <SelectTrigger><SelectValue>{subjectId === "all-subjects" ? "All subjects" : (subjects.find((s) => s.id === subjectId)?.name || "All subjects")}</SelectValue></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all-subjects">All subjects</SelectItem>
+                        {subjects.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label>Scheduled Date</Label>
+                    <Input type="date" value={planDate} onChange={(e) => setPlanDate(e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Duration (min)</Label>
+                    <Input type="number" min={1} value={duration} onChange={(e) => setDuration(Number(e.target.value) || 0)} />
+                    <div className="flex flex-wrap gap-1">
+                      {[35, 40, 45, 60].map((d) => (
+                        <button type="button" key={d} onClick={() => setDuration(d)} className={`text-xs px-2 py-0.5 rounded-full border ${duration === d ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:bg-accent"}`}>{d}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Status</Label>
+                    <Select value={status} onValueChange={(v) => setStatus(v ?? "draft")}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="draft">Draft</SelectItem>
+                        <SelectItem value="ready">Ready</SelectItem>
+                        <SelectItem value="taught">Taught</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>Lesson Notes</Label>
+                  <Textarea rows={6} value={content} onChange={(e) => setContent(e.target.value)} placeholder="Quick notes, key points, reminders..." />
+                </div>
+                <p className="text-xs text-muted-foreground">Switch to Detailed tab for objectives, phases, materials and more.</p>
+              </section>
+            </TabsContent>
+            </Tabs>
 
             <div className="flex gap-2 no-print">
               <Button type="button" variant="outline" className="flex-1" disabled={isPending} onClick={() => submitWith("draft")}>
