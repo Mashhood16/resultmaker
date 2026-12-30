@@ -85,10 +85,48 @@ export function LeaderboardView({ initialData, classId, className, availableSubj
     return Array.from(tests)
   }, [initialData])
 
+  const testMonths = useMemo(() => {
+    const map = new Map<string, Set<string>>()
+    initialData.forEach(student => {
+      student.breakdown.forEach(b => {
+        if (!b.testDate) return
+        const d = new Date(b.testDate)
+        if (isNaN(d.getTime())) return
+        const monthYear = d.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+        if (!map.has(b.testName)) map.set(b.testName, new Set())
+        map.get(b.testName)!.add(monthYear)
+      })
+    })
+    return map
+  }, [initialData])
+
+  const allTests = allClassTests && allClassTests.length > 0 ? allClassTests : uniqueTests
+
+  const testsInSelectedMonth = useMemo(() => {
+    if (selectedMonthFilter === 'all') return allTests
+    return allTests.filter(t => testMonths.get(t)?.has(selectedMonthFilter))
+  }, [allTests, selectedMonthFilter, testMonths])
+
   const modalTests = useMemo(() => {
     if (allClassTests && allClassTests.length > 0) return allClassTests
     return uniqueTests
   }, [allClassTests, uniqueTests])
+
+  // When a specific test is selected, disable the month filter
+  useEffect(() => {
+    if (selectedTestFilter !== 'all') {
+      setSelectedMonthFilter('all')
+    }
+  }, [selectedTestFilter])
+
+  // When the month changes, reset the test filter if it is no longer available
+  useEffect(() => {
+    if (selectedMonthFilter !== 'all' && selectedTestFilter !== 'all') {
+      if (!testsInSelectedMonth.includes(selectedTestFilter)) {
+        setSelectedTestFilter('all')
+      }
+    }
+  }, [selectedMonthFilter, selectedTestFilter, testsInSelectedMonth])
 
   const openReportModal = () => {
     setReportSelectedTests(new Set(modalTests))
@@ -400,8 +438,8 @@ export function LeaderboardView({ initialData, classId, className, availableSubj
       student.overallRank = initialRank;
     });
 
-    // Filter by Month first if selected
-    if (selectedMonthFilter !== 'all') {
+    // Filter by Month first if selected (only when no specific test is chosen)
+    if (selectedMonthFilter !== 'all' && selectedTestFilter === 'all') {
       filteredStudents = filteredStudents.map(student => {
         // Only keep breakdown items that match the month
         const filteredBreakdown = student.breakdown.filter(b => {
@@ -624,8 +662,8 @@ export function LeaderboardView({ initialData, classId, className, availableSubj
               {availableMonths.length > 0 && (
                 <div className="space-y-1 w-full sm:w-auto sm:shrink-0">
                   <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Month</label>
-                  <Select value={selectedMonthFilter} onValueChange={(v) => setSelectedMonthFilter(v ?? '')}>
-                    <SelectTrigger className="w-full sm:w-[180px] h-11 bg-card/80 border-border rounded-xl shrink-0">
+                  <Select value={selectedMonthFilter} onValueChange={(v) => setSelectedMonthFilter(v ?? '')} disabled={selectedTestFilter !== 'all'}>
+                    <SelectTrigger className="w-full sm:w-[180px] h-11 bg-card/80 border-border rounded-xl shrink-0 disabled:opacity-50">
                       <SelectValue placeholder="All Time" />
                     </SelectTrigger>
                   <SelectContent>
@@ -640,7 +678,7 @@ export function LeaderboardView({ initialData, classId, className, availableSubj
 
 
               {/* Test / Date Dropdown Filter */}
-              {(allClassTests && allClassTests.length > 0 ? allClassTests : uniqueTests).length > 0 && (
+              {allTests.length > 0 && (
                 <div className="space-y-1 w-full sm:w-auto sm:shrink-0">
                   <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{isCopies ? 'Date' : 'Test'}</label>
                   <Select value={selectedTestFilter} onValueChange={(v) => setSelectedTestFilter(v ?? '')}>
@@ -649,7 +687,7 @@ export function LeaderboardView({ initialData, classId, className, availableSubj
                     </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">{isCopies ? "All Dates" : "All Tests"}</SelectItem>
-                    {(allClassTests && allClassTests.length > 0 ? allClassTests : uniqueTests).map(test => (
+                    {testsInSelectedMonth.map(test => (
                       <SelectItem key={test} value={test}>{test}</SelectItem>
                     ))}
                   </SelectContent>
