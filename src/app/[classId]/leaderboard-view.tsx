@@ -605,10 +605,10 @@ export function LeaderboardView({ initialData, classId, className, availableSubj
       {/* Leaderboard Table */}
       <Card className="bg-card border-border max-w-6xl mx-auto overflow-hidden shadow-2xl backdrop-blur-2xl rounded-3xl">
         <CardContent className="p-0">
-          <div className="p-6 border-b border-border bg-background/20 flex flex-row flex-nowrap gap-4 overflow-x-auto items-end">
+          <div className="p-6 border-b border-border bg-background/20 flex flex-col md:flex-row gap-4 items-stretch md:items-end">
 
-            <div className="flex flex-1 flex-row flex-nowrap gap-3 overflow-x-auto items-end min-w-0">
-              <div className="relative shrink-0 w-48 sm:w-64 group">
+            <div className="flex flex-1 flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-end min-w-0">
+              <div className="relative w-full sm:w-48 md:w-64 group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                   <Search className="w-5 h-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
                 </div>
@@ -622,10 +622,10 @@ export function LeaderboardView({ initialData, classId, className, availableSubj
 
               {/* Month Filter */}
               {availableMonths.length > 0 && (
-                <div className="space-y-1 shrink-0">
+                <div className="space-y-1 w-full sm:w-auto sm:shrink-0">
                   <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Month</label>
                   <Select value={selectedMonthFilter} onValueChange={(v) => setSelectedMonthFilter(v ?? '')}>
-                    <SelectTrigger className="w-[180px] h-11 bg-card/80 border-border rounded-xl shrink-0">
+                    <SelectTrigger className="w-full sm:w-[180px] h-11 bg-card/80 border-border rounded-xl shrink-0">
                       <SelectValue placeholder="All Time" />
                     </SelectTrigger>
                   <SelectContent>
@@ -641,10 +641,10 @@ export function LeaderboardView({ initialData, classId, className, availableSubj
 
               {/* Test / Date Dropdown Filter */}
               {(allClassTests && allClassTests.length > 0 ? allClassTests : uniqueTests).length > 0 && (
-                <div className="space-y-1 shrink-0">
+                <div className="space-y-1 w-full sm:w-auto sm:shrink-0">
                   <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{isCopies ? 'Date' : 'Test'}</label>
                   <Select value={selectedTestFilter} onValueChange={(v) => setSelectedTestFilter(v ?? '')}>
-                    <SelectTrigger className="w-[180px] h-11 bg-card/80 border-border rounded-xl shrink-0">
+                    <SelectTrigger className="w-full sm:w-[180px] h-11 bg-card/80 border-border rounded-xl shrink-0">
                       <SelectValue placeholder={isCopies ? "All Dates" : "All Tests"} />
                     </SelectTrigger>
                   <SelectContent>
@@ -660,7 +660,7 @@ export function LeaderboardView({ initialData, classId, className, availableSubj
           </div>
 
           {/* Action buttons group */}
-          <div className="flex flex-nowrap items-center gap-2 shrink-0 overflow-x-auto">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             {/* Monthly / Yearly Export Buttons */}
             {availableMonths.length > 0 && (
               <div className="flex flex-wrap gap-2">
