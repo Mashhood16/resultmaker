@@ -55,7 +55,7 @@ export async function requireSchoolOrTeacherAccess(className?: string, classId?:
 
     if (subjectName && targetClassId) {
       const subject = await prisma.subject.findUnique({
-        where: { name_schoolId: { name: subjectName, schoolId } }
+        where: { name_schoolId: { name: subjectName.trim(), schoolId } }
       })
       if (!subject) {
         // If subject doesn't exist, teacher cannot create it implicitly

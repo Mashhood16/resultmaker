@@ -191,9 +191,9 @@ export async function uploadCopyCheckingAction(formData: FormData) {
       }
 
       const subjectRecord = await tx.subject.upsert({
-        where: { name_schoolId: { name: subjectName, schoolId: schoolId as string } },
+        where: { name_schoolId: { name: subjectName.trim(), schoolId: schoolId as string } },
         update: {},
-        create: { name: subjectName, schoolId }
+        create: { name: subjectName.trim(), schoolId }
       })
 
       const formattedDate = new Date(checkDate).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -495,9 +495,9 @@ export async function saveInteractiveCopyChecksAction(data: {
 
     await prisma.$transaction(async (tx) => {
       const subject = await tx.subject.upsert({
-        where: { name_schoolId: { name: data.subjectName, schoolId: schoolId as string } },
+        where: { name_schoolId: { name: data.subjectName.trim(), schoolId: schoolId as string } },
         update: {},
-        create: { name: data.subjectName, schoolId }
+        create: { name: data.subjectName.trim(), schoolId }
       })
 
       const { startOfDay, endOfDay, targetDate } = normalizeDateRange(data.checkDate)

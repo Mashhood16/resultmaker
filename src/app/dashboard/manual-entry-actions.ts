@@ -66,9 +66,9 @@ export async function uploadManualMarksAction(data: {
 
     // Upsert Subject
     const subjectRecord = await prisma.subject.upsert({
-      where: { name_schoolId: { name: data.subjectName, schoolId } },
+      where: { name_schoolId: { name: data.subjectName.trim(), schoolId } },
       update: {},
-      create: { name: data.subjectName, schoolId }
+      create: { name: data.subjectName.trim(), schoolId }
     })
 
     const classRecord = await prisma.class.findUnique({ where: { id: data.classId } })

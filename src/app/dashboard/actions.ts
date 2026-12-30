@@ -180,9 +180,9 @@ export async function uploadMarksAction(formData: FormData) {
       })
 
       const subjectRecord = await tx.subject.upsert({
-        where: { name_schoolId: { name: subjectName, schoolId } },
+        where: { name_schoolId: { name: subjectName.trim(), schoolId } },
         update: {},
-        create: { name: subjectName, schoolId }
+        create: { name: subjectName.trim(), schoolId }
       })
 
       const processedStudentIds = new Set<string>()
