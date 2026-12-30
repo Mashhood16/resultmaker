@@ -67,6 +67,7 @@ model Subject {
   materials     ClassMaterial[]
   homeworks     Homework[]
   syllabuses    Syllabus[]
+  classTests    ClassTest[]
   createdAt     DateTime               @default(now())
   updatedAt     DateTime               @updatedAt
   NotebookCheck NotebookCheck[]
@@ -439,6 +440,19 @@ model Syllabus {
   subject     Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model ClassTest {
+  id        String   @id @default(cuid())
+  schoolId  String
+  classId   String?
+  subjectId String?
+  title     String
+  testDate  DateTime?
+  syllabus  String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  subject   Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
 }
 
 model LessonPlan {

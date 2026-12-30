@@ -50,6 +50,7 @@ const navItems: NavItem[] = [
   { name: "Admissions", href: "/dashboard/admissions", icon: UserPlus, roles: ["admin", "school"], group: "People", feature: "admissions" },
   { name: "Lesson Plans", href: "/dashboard/lesson-plans", icon: BookOpen, roles: ["admin", "school", "teacher"], group: "Content", feature: "lesson_plans" },
   { name: "Syllabus", href: "/dashboard/syllabus", icon: FileText, roles: ["admin", "school", "teacher"], group: "Content", feature: "syllabus" },
+  { name: "Class Tests", href: "/dashboard/class-tests", icon: ClipboardList, roles: ["admin", "school", "teacher"], group: "Content", feature: "class_tests" },
   { name: "Homework", href: "/dashboard/homework", icon: ClipboardList, roles: ["admin", "school", "teacher"], group: "Content", feature: "homework" },
   { name: "Materials", href: "/dashboard/materials", icon: FileText, roles: ["admin", "school", "teacher"], group: "Content", feature: "materials" },
   { name: "Fees", href: "/dashboard/fees", icon: Receipt, roles: ["admin", "school"], group: "Finance", feature: "fees" },

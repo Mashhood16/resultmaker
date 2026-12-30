@@ -19,6 +19,7 @@ const FEATURE_ROUTE_MAP: { prefix: string; feature: string }[] = [
   { prefix: "/dashboard/admissions", feature: "admissions" },
   { prefix: "/dashboard/lesson-plans", feature: "lesson_plans" },
   { prefix: "/dashboard/syllabus", feature: "syllabus" },
+  { prefix: "/dashboard/class-tests", feature: "class_tests" },
   { prefix: "/dashboard/homework", feature: "homework" },
   { prefix: "/dashboard/fees", feature: "fees" },
   { prefix: "/dashboard/finance", feature: "finance" },
