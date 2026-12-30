@@ -273,6 +273,14 @@ export default async function PublicSubjectLeaderboardPage({
                   Resources
                 </Button>
               </Link>
+              <Link href={`/public/leaderboard/${classData.id}/syllabus`}>
+                <Button 
+                  variant="outline"
+                  className="whitespace-nowrap rounded-xl transition-all bg-card border-border text-muted-foreground hover:text-foreground"
+                >
+                  Syllabus
+                </Button>
+              </Link>
             </div>
           </div>
 

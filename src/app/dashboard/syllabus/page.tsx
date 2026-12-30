@@ -31,8 +31,14 @@ export default async function SyllabusPage() {
     id: i.id,
     title: i.title,
     content: i.content,
-    className: i.classId ? classMap.get(i.classId) || "—" : "—",
-    subjectName: i.subjectId ? subjectMap.get(i.subjectId) || "—" : "—",
+    chapters: (i as any).chapters || null,
+    session: (i as any).session || null,
+    status: (i as any).status || "published",
+    fileUrl: (i as any).fileUrl || null,
+    fileName: (i as any).fileName || null,
+    fileType: (i as any).fileType || null,
+    className: i.classId ? classMap.get(i.classId) || "—" : "All classes",
+    subjectName: i.subjectId ? subjectMap.get(i.subjectId) || "—" : "General",
   }));
 
   return (

@@ -23,7 +23,12 @@ const getCachedPublicClass = unstable_cache(
 
 const getCachedSyllabus = unstable_cache(
   async (classId: string) => prisma.syllabus.findMany({
-    where: { classId },
+    where: {
+      OR: [
+        { classId, status: { notIn: ['draft', 'archived'] } },
+        { classId: null, status: { notIn: ['draft', 'archived'] } },
+      ],
+    },
     include: { subject: true },
     orderBy: { createdAt: 'desc' },
   }),
@@ -79,11 +84,44 @@ export default async function PublicSyllabusPage({ params }: { params: { classId
           </div>
         ) : (
           <div className="space-y-3">
-            {items.map((s) => (
+            {items.map((s: any) => (
               <div key={s.id} className="bg-card/70 border border-border rounded-2xl p-5">
                 <div className="font-semibold text-foreground mb-1">{s.title}</div>
-                <div className="text-xs text-muted-foreground mb-2">{s.subject?.name || 'General'}</div>
+                <div className="text-xs text-muted-foreground mb-2 flex flex-wrap gap-2">
+                  <span>{s.subject?.name || 'General'}</span>
+                  {(s as any).session && <span>• {(s as any).session}</span>}
+                </div>
+                {(s as any).chapters && (
+                  <div className="mb-2">
+                    {(() => {
+                      try {
+                        const chs = JSON.parse((s as any).chapters);
+                        if (!Array.isArray(chs) || chs.length === 0) return null;
+                        return (
+                          <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
+                            {chs.map((c: any, idx: number) => (
+                              <li key={idx}>
+                                {c.title}
+                                {c.marks ? ` — ${c.marks} marks` : ""}
+                                {c.hours ? ` (${c.hours} hrs)` : ""}
+                              </li>
+                            ))}
+                          </ul>
+                        );
+                      } catch {
+                        return null;
+                      }
+                    })()}
+                  </div>
+                )}
                 {s.content && <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">{s.content}</p>}
+                {(s as any).fileUrl && (
+                  <div className="mt-2">
+                    <a href={(s as any).fileUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-500 hover:underline inline-flex items-center gap-1">
+                      <FileText className="w-3.5 h-3.5" /> {(s as any).fileName || "Attached file"}
+                    </a>
+                  </div>
+                )}
               </div>
             ))}
           </div>
